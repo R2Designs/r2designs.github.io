@@ -1,0 +1,829 @@
+{
+ "meta": {
+  "generated": "2026-12-19T11:42:42.075Z",
+  "source": "OpenStreetMap contributors, via Overpass API",
+  "licence": "ODbL 1.0"
+ },
+ "issues": [
+  {
+   "kind": "station-not-on-any-route",
+   "subject": "Mahashrishi Dayanand Park",
+   "detail": "way/278178771 is tagged as a Delhi Metro station but no route stops there. Golden Line (Aerocity–Tughlakabad) stations are under construction; kept out of routing until it opens"
+  },
+  {
+   "kind": "station-not-on-any-route",
+   "subject": "Shaheed Sthal (New Bus Adda)",
+   "detail": "way/1234027259 is tagged as a Delhi Metro station but no route stops there. Golden Line (Aerocity–Tughlakabad) stations are under construction; kept out of routing until it opens"
+  },
+  {
+   "kind": "station-not-on-any-route",
+   "subject": "Mahipalpur",
+   "detail": "way/1594643438 is tagged as a Delhi Metro station but no route stops there. Golden Line (Aerocity–Tughlakabad) stations are under construction; kept out of routing until it opens"
+  },
+  {
+   "kind": "station-not-on-any-route",
+   "subject": "Vasant Kunj",
+   "detail": "way/1594643439 is tagged as a Delhi Metro station but no route stops there. Golden Line (Aerocity–Tughlakabad) stations are under construction; kept out of routing until it opens"
+  },
+  {
+   "kind": "station-not-on-any-route",
+   "subject": "Kishangarh",
+   "detail": "way/1594643440 is tagged as a Delhi Metro station but no route stops there. Golden Line (Aerocity–Tughlakabad) stations are under construction; kept out of routing until it opens"
+  },
+  {
+   "kind": "station-not-on-any-route",
+   "subject": "Chhattarpur Mandir",
+   "detail": "way/1594643441 is tagged as a Delhi Metro station but no route stops there. Golden Line (Aerocity–Tughlakabad) stations are under construction; kept out of routing until it opens"
+  },
+  {
+   "kind": "station-not-on-any-route",
+   "subject": "IGNOU",
+   "detail": "way/1594643442 is tagged as a Delhi Metro station but no route stops there. Golden Line (Aerocity–Tughlakabad) stations are under construction; kept out of routing until it opens"
+  },
+  {
+   "kind": "station-not-on-any-route",
+   "subject": "Neb Sarai",
+   "detail": "way/1594643443 is tagged as a Delhi Metro station but no route stops there. Golden Line (Aerocity–Tughlakabad) stations are under construction; kept out of routing until it opens"
+  },
+  {
+   "kind": "line-split",
+   "subject": "Magenta Line",
+   "detail": "magenta-majlis-park (7 stns) doesn't connect to the main Magenta Line. This matches DMRC's published network (two separate sections), so it's routed as its own service"
+  },
+  {
+   "kind": "possible-walking-interchange",
+   "subject": "New Delhi ↔ New Delhi Airport Express Terminal",
+   "detail": "117 m apart, different names/lines; linked as a walking transfer"
+  },
+  {
+   "kind": "dmrc-gate-unplaced",
+   "subject": "NAGR Gate 1",
+   "detail": "Workbook row 342 (\"East End Appartment, Chilla Gaon, Nagarjun Appartment\") couldn't be tied to a station"
+  },
+  {
+   "kind": "gate-position-conflict",
+   "subject": "Chirag Delhi",
+   "detail": "Gate 1: OSM and DMRC positions are 555 m apart (DMRC \"Chirag Delhi Village\", workbook row 156). Kept OSM's position"
+  },
+  {
+   "kind": "gate-position-conflict",
+   "subject": "Chirag Delhi",
+   "detail": "Gate 2: OSM and DMRC positions are 486 m apart (DMRC \"Rockland hotel\", workbook row 157). Kept OSM's position"
+  },
+  {
+   "kind": "gate-position-conflict",
+   "subject": "Chirag Delhi",
+   "detail": "Gate 5: OSM and DMRC positions are 164 m apart (DMRC \"Chirag Delhi Village,Jahapanah city forest\", workbook row 160). Kept OSM's position"
+  },
+  {
+   "kind": "gate-position-conflict",
+   "subject": "Dabri Mor - Janakpuri South",
+   "detail": "Gate 2: OSM and DMRC positions are 349 m apart (DMRC \"Janakpuri C-2\", workbook row 194). Kept OSM's position"
+  },
+  {
+   "kind": "gate-position-conflict",
+   "subject": "Dabri Mor - Janakpuri South",
+   "detail": "Gate 3: OSM and DMRC positions are 356 m apart (DMRC \"Dabri Village\", workbook row 195). Kept OSM's position"
+  },
+  {
+   "kind": "gate-position-conflict",
+   "subject": "ESI - Basaidarapur",
+   "detail": "Gate 2: OSM and DMRC positions are 192 m apart (DMRC \"ESI Hospital,Iskon Punjabi bagh,Sudarshan park,Bali nagar,ESI colony,Punjabi bagh club\", workbook row 208). Kept OSM's position"
+  },
+  {
+   "kind": "gate-position-conflict",
+   "subject": "Delhi Cantt",
+   "detail": "Gate 1: OSM and DMRC positions are 202 m apart (DMRC \"Army Medical College\", workbook row 213). Kept OSM's position"
+  },
+  {
+   "kind": "gate-position-conflict",
+   "subject": "Sir M. Vishweshwaraiah Moti Bagh",
+   "detail": "Gate 2: OSM and DMRC positions are 197 m apart (DMRC \"Sector -3 Shanti Niketan\", workbook row 218). Kept OSM's position"
+  },
+  {
+   "kind": "gate-position-conflict",
+   "subject": "New Delhi",
+   "detail": "Gate 1: OSM and DMRC positions are 224 m apart (DMRC \"Bhavbhuti Marg\", workbook row 278). Kept OSM's position"
+  },
+  {
+   "kind": "gate-position-conflict",
+   "subject": "Khan Market",
+   "detail": "Gate 1: OSM and DMRC positions are 199 m apart (DMRC \"R.S. Junior Modern School, Shahjahan Road\", workbook row 497). Kept OSM's position"
+  },
+  {
+   "kind": "gate-position-conflict",
+   "subject": "Seva Teerth",
+   "detail": "Gate 3: OSM and DMRC positions are 461 m apart (DMRC \"K Kamraj Marg\", workbook row 569). Kept OSM's position"
+  },
+  {
+   "kind": "gate-position-conflict",
+   "subject": "Green Park",
+   "detail": "Gate 1: OSM and DMRC positions are 165 m apart (DMRC \"Yusuf Sarai,Indian Oil Building\", workbook row 586). Kept OSM's position"
+  },
+  {
+   "kind": "gate-position-conflict",
+   "subject": "Green Park",
+   "detail": "Gate 2: OSM and DMRC positions are 169 m apart (DMRC \"Sirifort Auditorium,Nift,Hauz Khas Market,Gulmohar Enclave,Indian Oil Building\", workbook row 587). Kept OSM's position"
+  },
+  {
+   "kind": "same-gate-number",
+   "subject": "Rajiv Chowk",
+   "detail": "Gate 4 appears 2 times (OSM 928597611, OSM 5578451970). Kept as separate entrances: they may be different station sections or arms of one gate"
+  },
+  {
+   "kind": "same-gate-number",
+   "subject": "Ramakrishna Ashram Marg",
+   "detail": "Gate 4 appears 2 times (OSM 3171969268, OSM 12833065115). Kept as separate entrances: they may be different station sections or arms of one gate"
+  },
+  {
+   "kind": "same-gate-number",
+   "subject": "Ramakrishna Ashram Marg",
+   "detail": "Gate 3 appears 2 times (OSM 3171969269, OSM 12833065116). Kept as separate entrances: they may be different station sections or arms of one gate"
+  },
+  {
+   "kind": "same-gate-number",
+   "subject": "Munirka",
+   "detail": "Gate 2 appears 2 times (OSM 5677933256, OSM 5848638308). Kept as separate entrances: they may be different station sections or arms of one gate"
+  },
+  {
+   "kind": "same-gate-number",
+   "subject": "Seva Teerth",
+   "detail": "Gate 4 appears 2 times (OSM 5677934280, OSM 7262908476). Kept as separate entrances: they may be different station sections or arms of one gate"
+  },
+  {
+   "kind": "same-gate-number",
+   "subject": "Nehru Enclave",
+   "detail": "Gate 3 appears 2 times (OSM 5694131520, OSM 5794949115). Kept as separate entrances: they may be different station sections or arms of one gate"
+  },
+  {
+   "kind": "same-gate-number",
+   "subject": "Nehru Enclave",
+   "detail": "Gate 5 appears 2 times (OSM 5794949354, OSM 5794949355). Kept as separate entrances: they may be different station sections or arms of one gate"
+  },
+  {
+   "kind": "same-gate-number",
+   "subject": "Anand Vihar",
+   "detail": "Gate 1 appears 2 times (OSM 5818161570, OSM 12845777716). Kept as separate entrances: they may be different station sections or arms of one gate"
+  },
+  {
+   "kind": "same-gate-number",
+   "subject": "Mayur Vihar - I",
+   "detail": "Gate 1 appears 3 times (OSM 5950267737, OSM 11034898964, OSM 13626310592). Kept as separate entrances: they may be different station sections or arms of one gate"
+  },
+  {
+   "kind": "same-gate-number",
+   "subject": "Kashmere Gate",
+   "detail": "Gate 7 appears 2 times (OSM 6161686875, OSM 6168885114). Kept as separate entrances: they may be different station sections or arms of one gate"
+  },
+  {
+   "kind": "same-gate-number",
+   "subject": "Shree Ram Mandir Mayur Vihar",
+   "detail": "Gate 1 appears 2 times (OSM 6354435922, OSM 6699181081). Kept as separate entrances: they may be different station sections or arms of one gate"
+  },
+  {
+   "kind": "same-gate-number",
+   "subject": "Akshardham",
+   "detail": "Gate 1 appears 2 times (OSM 6537347632, OSM 6537356066). Kept as separate entrances: they may be different station sections or arms of one gate"
+  },
+  {
+   "kind": "same-gate-number",
+   "subject": "ITO",
+   "detail": "Gate 5 appears 2 times (OSM 6699155481, OSM 12593027564). Kept as separate entrances: they may be different station sections or arms of one gate"
+  },
+  {
+   "kind": "same-gate-number",
+   "subject": "Anand Vihar",
+   "detail": "Gate 3 appears 2 times (OSM 6869949766, OSM 12845381186). Kept as separate entrances: they may be different station sections or arms of one gate"
+  },
+  {
+   "kind": "same-gate-number",
+   "subject": "Samaypur Badli",
+   "detail": "Gate 1 appears 2 times (OSM 7890523556, OSM 11432262705). Kept as separate entrances: they may be different station sections or arms of one gate"
+  },
+  {
+   "kind": "same-gate-number",
+   "subject": "Lal Quila",
+   "detail": "Gate 2 appears 2 times (OSM 9100588455, OSM 12753522220). Kept as separate entrances: they may be different station sections or arms of one gate"
+  },
+  {
+   "kind": "same-gate-number",
+   "subject": "Lal Quila",
+   "detail": "Gate 1 appears 2 times (OSM 9100600429, OSM 12753522238). Kept as separate entrances: they may be different station sections or arms of one gate"
+  },
+  {
+   "kind": "same-gate-number",
+   "subject": "Sarai Kale Khan - Nizamuddin",
+   "detail": "Gate 2 appears 3 times (OSM 9548099883, OSM 14074234759, OSM 13440112165). Kept as separate entrances: they may be different station sections or arms of one gate"
+  },
+  {
+   "kind": "same-gate-number",
+   "subject": "Sarai Kale Khan - Nizamuddin",
+   "detail": "Gate 1 appears 2 times (OSM 9548099884, OSM 13440112156). Kept as separate entrances: they may be different station sections or arms of one gate"
+  },
+  {
+   "kind": "same-gate-number",
+   "subject": "Nehru Place",
+   "detail": "Gate 3 appears 2 times (OSM 11697454698, OSM 12853642205). Kept as separate entrances: they may be different station sections or arms of one gate"
+  },
+  {
+   "kind": "same-gate-number",
+   "subject": "Rohini East",
+   "detail": "Gate 3 appears 2 times (OSM 12552579071, OSM 12552579097). Kept as separate entrances: they may be different station sections or arms of one gate"
+  },
+  {
+   "kind": "same-gate-number",
+   "subject": "Chawri Bazaar",
+   "detail": "Gate 2 appears 2 times (OSM 12588445751, OSM 12588445755). Kept as separate entrances: they may be different station sections or arms of one gate"
+  },
+  {
+   "kind": "same-gate-number",
+   "subject": "Harkesh Nagar Okhla",
+   "detail": "Gate 3 appears 2 times (OSM 13051305262, OSM 13051305447). Kept as separate entrances: they may be different station sections or arms of one gate"
+  },
+  {
+   "kind": "same-gate-number",
+   "subject": "Harkesh Nagar Okhla",
+   "detail": "Gate 4 appears 2 times (OSM 13051305399, OSM 13051305404). Kept as separate entrances: they may be different station sections or arms of one gate"
+  },
+  {
+   "kind": "same-gate-number",
+   "subject": "Netaji Subhash Place",
+   "detail": "Gate 2 appears 3 times (OSM 13410744414, OSM 14420015956, DMRC NSHP-7). Kept as separate entrances: they may be different station sections or arms of one gate"
+  },
+  {
+   "kind": "same-gate-number",
+   "subject": "Madhuban Chowk",
+   "detail": "Gate 1 appears 2 times (OSM 13608873628, OSM 13661161190). Kept as separate entrances: they may be different station sections or arms of one gate"
+  },
+  {
+   "kind": "same-gate-number",
+   "subject": "Mayur Vihar - I",
+   "detail": "Gate 2 appears 2 times (OSM 13626290459, OSM 13626290461). Kept as separate entrances: they may be different station sections or arms of one gate"
+  },
+  {
+   "kind": "same-gate-number",
+   "subject": "Sikanderpur",
+   "detail": "Gate 3 appears 2 times (OSM 13246127691, OSM 13246127694). Kept as separate entrances: they may be different station sections or arms of one gate"
+  },
+  {
+   "kind": "same-gate-number",
+   "subject": "Jasola Apollo",
+   "detail": "Gate 1 appears 2 times (DMRC JLA8, DMRC JLA). Kept as separate entrances: they may be different station sections or arms of one gate"
+  },
+  {
+   "kind": "same-gate-number",
+   "subject": "Jasola Apollo",
+   "detail": "Gate 2 appears 2 times (DMRC JLA8, DMRC JLA). Kept as separate entrances: they may be different station sections or arms of one gate"
+  },
+  {
+   "kind": "same-gate-number",
+   "subject": "Rajouri Garden",
+   "detail": "Gate 1 appears 2 times (DMRC RG-3, DMRC RG-7). Kept as separate entrances: they may be different station sections or arms of one gate"
+  },
+  {
+   "kind": "same-gate-number",
+   "subject": "Rajouri Garden",
+   "detail": "Gate 2 appears 2 times (DMRC RG-3, DMRC RG-7). Kept as separate entrances: they may be different station sections or arms of one gate"
+  },
+  {
+   "kind": "same-gate-number",
+   "subject": "Netaji Subhash Place",
+   "detail": "Gate 1 appears 2 times (DMRC NSHP-1, DMRC NSHP-7). Kept as separate entrances: they may be different station sections or arms of one gate"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Pratap Nagar",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Pul Bangash",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Tis Hazari",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "gate-without-number",
+   "subject": "Shastri Nagar",
+   "detail": "2 of 4 entrances have no ref (gate number)"
+  },
+  {
+   "kind": "gate-without-number",
+   "subject": "Inderlok",
+   "detail": "1 of 7 entrances have no ref (gate number)"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Keshav Puram",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "gate-without-number",
+   "subject": "Ramesh Nagar",
+   "detail": "2 of 7 entrances have no ref (gate number)"
+  },
+  {
+   "kind": "gate-without-number",
+   "subject": "Patel Nagar",
+   "detail": "2 of 8 entrances have no ref (gate number)"
+  },
+  {
+   "kind": "single-gate",
+   "subject": "Kirti Nagar",
+   "detail": "Only one entrance mapped; real stations usually have more"
+  },
+  {
+   "kind": "gate-without-number",
+   "subject": "Moti Nagar",
+   "detail": "2 of 6 entrances have no ref (gate number)"
+  },
+  {
+   "kind": "gate-without-number",
+   "subject": "Sikanderpur",
+   "detail": "1 of 5 entrances have no ref (gate number)"
+  },
+  {
+   "kind": "gate-without-number",
+   "subject": "Shivaji Stadium",
+   "detail": "1 of 3 entrances have no ref (gate number)"
+  },
+  {
+   "kind": "gate-without-number",
+   "subject": "New Delhi",
+   "detail": "1 of 7 entrances have no ref (gate number)"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Shastri Park",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Seelampur",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Welcome",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "gate-without-number",
+   "subject": "Netaji Subhash Place",
+   "detail": "1 of 6 entrances have no ref (gate number)"
+  },
+  {
+   "kind": "gate-without-number",
+   "subject": "IGI Airport",
+   "detail": "1 of 1 entrances have no ref (gate number)"
+  },
+  {
+   "kind": "gate-without-number",
+   "subject": "Kalkaji Mandir",
+   "detail": "1 of 5 entrances have no ref (gate number)"
+  },
+  {
+   "kind": "gate-without-number",
+   "subject": "New Delhi Airport Express Terminal",
+   "detail": "2 of 2 entrances have no ref (gate number)"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Satguru Ramsingh Marg",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "single-gate",
+   "subject": "Kalindi Kunj",
+   "detail": "Only one entrance mapped; real stations usually have more"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Karkarduma",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "gate-without-number",
+   "subject": "IP Extension",
+   "detail": "2 of 4 entrances have no ref (gate number)"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Karkarduma Court",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "single-gate",
+   "subject": "Mandawali - West Vinod Nagar",
+   "detail": "Only one entrance mapped; real stations usually have more"
+  },
+  {
+   "kind": "no-gates",
+   "subject": "Deepali Chowk",
+   "detail": "No entrances in OSM or other sources"
+  },
+  {
+   "kind": "gate-without-number",
+   "subject": "Haiderpur Village",
+   "detail": "1 of 1 entrances have no ref (gate number)"
+  },
+  {
+   "kind": "gate-without-number",
+   "subject": "North Pitampura - Prashant Vihar",
+   "detail": "1 of 1 entrances have no ref (gate number)"
+  },
+  {
+   "kind": "no-gates",
+   "subject": "Bhalaswa",
+   "detail": "No entrances in OSM or other sources"
+  },
+  {
+   "kind": "no-gates",
+   "subject": "Burari",
+   "detail": "No entrances in OSM or other sources"
+  },
+  {
+   "kind": "no-gates",
+   "subject": "Jagatpur - Wazirabad",
+   "detail": "No entrances in OSM or other sources"
+  },
+  {
+   "kind": "no-gates",
+   "subject": "Khajuri Khas",
+   "detail": "No entrances in OSM or other sources"
+  },
+  {
+   "kind": "no-gates",
+   "subject": "Yamuna Vihar",
+   "detail": "No entrances in OSM or other sources"
+  },
+  {
+   "kind": "no-gates",
+   "subject": "Bhajanpura",
+   "detail": "No entrances in OSM or other sources"
+  },
+  {
+   "kind": "no-gates",
+   "subject": "Soorghat",
+   "detail": "No entrances in OSM or other sources"
+  },
+  {
+   "kind": "gate-without-number",
+   "subject": "Rajendra Place",
+   "detail": "1 of 5 entrances have no ref (gate number)"
+  },
+  {
+   "kind": "gate-without-number",
+   "subject": "Nehru Enclave",
+   "detail": "1 of 8 entrances have no ref (gate number)"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Shiv Vihar",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Johri Enclave",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Jaffrabad",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "gate-without-number",
+   "subject": "Saket",
+   "detail": "1 of 4 entrances have no ref (gate number)"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Majlis Park",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "gate-without-number",
+   "subject": "Vinobapuri",
+   "detail": "1 of 3 entrances have no ref (gate number)"
+  },
+  {
+   "kind": "gate-without-number",
+   "subject": "Ashram",
+   "detail": "1 of 4 entrances have no ref (gate number)"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Arthala",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Shaheed Nagar",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Mohan Nagar",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Shyam Park",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Rajendra Nagar",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Raj Bagh",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "gate-without-number",
+   "subject": "Dilli Haat - INA",
+   "detail": "2 of 8 entrances have no ref (gate number)"
+  },
+  {
+   "kind": "gate-without-number",
+   "subject": "South Extension",
+   "detail": "2 of 6 entrances have no ref (gate number)"
+  },
+  {
+   "kind": "gate-without-number",
+   "subject": "Rajouri Garden",
+   "detail": "2 of 12 entrances have no ref (gate number)"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Udyog Nagar",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Rajdhani Park",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Mundka",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "single-gate",
+   "subject": "Indraprastha",
+   "detail": "Only one entrance mapped; real stations usually have more"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Yamuna Bank",
+   "detail": "Gate numbers known from dmrcGateWorkbook, dmrcInterchange, dmiYamunaBank, but not their positions"
+  },
+  {
+   "kind": "no-gates",
+   "subject": "New Ashok Nagar",
+   "detail": "No entrances in OSM or other sources"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Noida Golf Course",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Noida Sector 16",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Noida Sector 15",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "gate-without-number",
+   "subject": "Rajiv Chowk",
+   "detail": "1 of 10 entrances have no ref (gate number)"
+  },
+  {
+   "kind": "gate-without-number",
+   "subject": "Mandi House",
+   "detail": "2 of 6 entrances have no ref (gate number)"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Supreme Court",
+   "detail": "Gate numbers known from dmrcGateWorkbook, dmiSupremeCourt, but not their positions"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Dwarka Sector 21",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Noida Sector 59",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Noida Sector 61",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "gate-without-number",
+   "subject": "Noida Sector 52",
+   "detail": "5 of 8 entrances have no ref (gate number)"
+  },
+  {
+   "kind": "gate-without-number",
+   "subject": "Noida Sector 34",
+   "detail": "1 of 3 entrances have no ref (gate number)"
+  },
+  {
+   "kind": "gate-without-number",
+   "subject": "Uttam Nagar East",
+   "detail": "2 of 5 entrances have no ref (gate number)"
+  },
+  {
+   "kind": "gate-without-number",
+   "subject": "Uttam Nagar West",
+   "detail": "2 of 6 entrances have no ref (gate number)"
+  },
+  {
+   "kind": "gate-without-number",
+   "subject": "Nawada",
+   "detail": "2 of 7 entrances have no ref (gate number)"
+  },
+  {
+   "kind": "gate-without-number",
+   "subject": "Janakpuri East",
+   "detail": "1 of 4 entrances have no ref (gate number)"
+  },
+  {
+   "kind": "gate-without-number",
+   "subject": "Green Park",
+   "detail": "1 of 5 entrances have no ref (gate number)"
+  },
+  {
+   "kind": "gate-without-number",
+   "subject": "Millennium City Centre Gurugram",
+   "detail": "2 of 6 entrances have no ref (gate number)"
+  },
+  {
+   "kind": "gate-without-number",
+   "subject": "Jor Bagh",
+   "detail": "2 of 5 entrances have no ref (gate number)"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Nangli",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "gate-without-number",
+   "subject": "Laxmi Nagar",
+   "detail": "1 of 6 entrances have no ref (gate number)"
+  },
+  {
+   "kind": "gate-without-number",
+   "subject": "Preet Vihar",
+   "detail": "1 of 5 entrances have no ref (gate number)"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Badhkal Mor",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Moolchand",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "gate-without-number",
+   "subject": "Jawaharlal Nehru Stadium",
+   "detail": "1 of 6 entrances have no ref (gate number)"
+  },
+  {
+   "kind": "gate-without-number",
+   "subject": "Govind Puri",
+   "detail": "1 of 3 entrances have no ref (gate number)"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Kaushambi",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Mansarovar Park",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "gate-without-number",
+   "subject": "Yashobhoomi Dwarka Sector 25",
+   "detail": "4 of 4 entrances have no ref (gate number)"
+  },
+  {
+   "kind": "no-gates",
+   "subject": "Nanaksar - Sonia Vihar",
+   "detail": "No entrances in OSM or other sources"
+  },
+  {
+   "kind": "no-gates",
+   "subject": "Jharoda Majra",
+   "detail": "No entrances in OSM or other sources"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Mohan Estate",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Mewala Maharajpur",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "gate-without-number",
+   "subject": "Akshardham",
+   "detail": "1 of 5 entrances have no ref (gate number)"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Badarpur",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "single-gate",
+   "subject": "Tughlakabad",
+   "detail": "Only one entrance mapped; real stations usually have more"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Mayur Vihar Extension",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Sarita Vihar",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Dilshad Garden",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Sarai",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Jasola Apollo",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Escorts Mujesar",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Bata Chowk",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "Sector 28",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "gate-without-number",
+   "subject": "Old Faridabad",
+   "detail": "1 of 4 entrances have no ref (gate number)"
+  },
+  {
+   "kind": "gates-position-unknown",
+   "subject": "N.H.P.C. Chowk",
+   "detail": "Gate numbers known from dmrcGateWorkbook, but not their positions"
+  },
+  {
+   "kind": "landmark-no-gate",
+   "subject": "Airport Terminal 2",
+   "detail": "IGI Airport has no numbered gates"
+  },
+  {
+   "kind": "landmark-no-gate",
+   "subject": "Airport Terminal 3",
+   "detail": "IGI Airport has no numbered gates"
+  }
+ ]
+}

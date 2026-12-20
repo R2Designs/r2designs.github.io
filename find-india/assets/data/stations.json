@@ -1,0 +1,3258 @@
+{
+ "meta": {
+  "generated": "2026-12-19T11:42:42.075Z",
+  "source": "OpenStreetMap contributors, via Overpass API",
+  "licence": "ODbL 1.0"
+ },
+ "stations": [
+  {
+   "id": "a-i-i-m-s",
+   "name": "A.I.I.M.S.",
+   "nameHi": "एम्ज़",
+   "coords": [
+    28.56686,
+    77.20781
+   ],
+   "lines": [
+    "yellow"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "adarsh-nagar",
+   "name": "Adarsh Nagar",
+   "nameHi": "आदर्श नगर",
+   "coords": [
+    28.71658,
+    77.17042
+   ],
+   "lines": [
+    "yellow"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "akshardham",
+   "name": "Akshardham",
+   "nameHi": "अक्षरधाम",
+   "coords": [
+    28.61793,
+    77.27942
+   ],
+   "lines": [
+    "blue"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "anand-vihar",
+   "name": "Anand Vihar",
+   "nameHi": "आनंद विहार",
+   "coords": [
+    28.64683,
+    77.31587
+   ],
+   "lines": [
+    "blue-vaishali",
+    "pink"
+   ],
+   "interchange": true
+  },
+  {
+   "id": "arjan-garh",
+   "name": "Arjan Garh",
+   "nameHi": "अरजन गढ़",
+   "coords": [
+    28.48074,
+    77.12576
+   ],
+   "lines": [
+    "yellow"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "arthala",
+   "name": "Arthala",
+   "nameHi": "अर्थला",
+   "coords": [
+    28.677,
+    77.39189
+   ],
+   "lines": [
+    "red"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "ashok-park-main",
+   "name": "Ashok Park Main",
+   "nameHi": "अशोक पार्क मेन",
+   "coords": [
+    28.6716,
+    77.15529
+   ],
+   "lines": [
+    "green-kirti-nagar",
+    "green"
+   ],
+   "interchange": true
+  },
+  {
+   "id": "ashram",
+   "name": "Ashram",
+   "nameHi": "आश्रम",
+   "coords": [
+    28.57242,
+    77.2586
+   ],
+   "lines": [
+    "pink"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "azadpur",
+   "name": "Azadpur",
+   "nameHi": "आजादपुर",
+   "coords": [
+    28.70578,
+    77.18195
+   ],
+   "lines": [
+    "yellow",
+    "pink"
+   ],
+   "interchange": true
+  },
+  {
+   "id": "badarpur",
+   "name": "Badarpur",
+   "nameHi": "बदरपुर",
+   "coords": [
+    28.49326,
+    77.30303
+   ],
+   "lines": [
+    "violet"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "badhkal-mor",
+   "name": "Badhkal Mor",
+   "nameHi": "बड़खल मोड़",
+   "coords": [
+    28.42271,
+    77.31035
+   ],
+   "lines": [
+    "violet"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "bahadurgarh-city",
+   "name": "Bahadurgarh City",
+   "nameHi": "बहादुरगढ़ सिटी",
+   "coords": [
+    28.69078,
+    76.93548
+   ],
+   "lines": [
+    "green"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "barakhambha-road",
+   "name": "Barakhambha Road",
+   "nameHi": "बाराखम्बा रोड",
+   "coords": [
+    28.62977,
+    77.225
+   ],
+   "lines": [
+    "blue"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "bata-chowk",
+   "name": "Bata Chowk",
+   "nameHi": "बाटा चौक",
+   "coords": [
+    28.38595,
+    77.31344
+   ],
+   "lines": [
+    "violet"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "bhajanpura",
+   "name": "Bhajanpura",
+   "nameHi": "भजनपुरा",
+   "coords": [
+    28.7036,
+    77.26265
+   ],
+   "lines": [
+    "pink"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "bhalaswa",
+   "name": "Bhalaswa",
+   "nameHi": "भलस्वा",
+   "coords": [
+    28.73696,
+    77.16809
+   ],
+   "lines": [
+    "magenta-majlis-park"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "bhikaji-cama-place",
+   "name": "Bhikaji Cama Place",
+   "nameHi": "भीकाजी कामा प्लेस",
+   "coords": [
+    28.57026,
+    77.18787
+   ],
+   "lines": [
+    "pink"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "botanical-garden",
+   "name": "Botanical Garden",
+   "nameHi": "बोटैनिकल गार्डन",
+   "coords": [
+    28.56391,
+    77.33384
+   ],
+   "lines": [
+    "blue",
+    "magenta"
+   ],
+   "interchange": true
+  },
+  {
+   "id": "brigadier-hoshiyar-singh",
+   "name": "Brigadier Hoshiyar Singh",
+   "nameHi": "ब्रिगेडियर होशियार सिंह",
+   "coords": [
+    28.69746,
+    76.9192
+   ],
+   "lines": [
+    "green"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "burari",
+   "name": "Burari",
+   "nameHi": "बुराड़ी",
+   "coords": [
+    28.72983,
+    77.19957
+   ],
+   "lines": [
+    "pink"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "central-secretariat",
+   "name": "Central Secretariat",
+   "nameHi": "सेंट्रल सेक्रेटेरिएट",
+   "coords": [
+    28.61588,
+    77.21228
+   ],
+   "lines": [
+    "yellow",
+    "violet"
+   ],
+   "interchange": true
+  },
+  {
+   "id": "chandni-chowk",
+   "name": "Chandni Chowk",
+   "nameHi": "चाँदनी चौक",
+   "coords": [
+    28.65842,
+    77.23034
+   ],
+   "lines": [
+    "yellow"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "chawri-bazaar",
+   "name": "Chawri Bazaar",
+   "nameHi": "चावड़ी बाज़ार",
+   "coords": [
+    28.64926,
+    77.22652
+   ],
+   "lines": [
+    "yellow"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "chhatarpur",
+   "name": "Chhatarpur",
+   "nameHi": "छत्तरपुर",
+   "coords": [
+    28.50672,
+    77.175
+   ],
+   "lines": [
+    "yellow"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "chirag-delhi",
+   "name": "Chirag Delhi",
+   "nameHi": "चिराग दिल्ली",
+   "coords": [
+    28.54111,
+    77.23032
+   ],
+   "lines": [
+    "magenta"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "civil-lines",
+   "name": "Civil Lines",
+   "nameHi": "सिविल लाइन्स",
+   "coords": [
+    28.67685,
+    77.22503
+   ],
+   "lines": [
+    "yellow"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "dabri-mor-janakpuri-south",
+   "name": "Dabri Mor - Janakpuri South",
+   "nameHi": "डाबरी मोड़ - जनकपुरी साउथ",
+   "coords": [
+    28.61572,
+    77.08519
+   ],
+   "lines": [
+    "magenta"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "dashrath-puri",
+   "name": "Dashrath Puri",
+   "nameHi": "दशरथ पुरी",
+   "coords": [
+    28.60185,
+    77.08238
+   ],
+   "lines": [
+    "magenta"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "deepali-chowk",
+   "name": "Deepali Chowk",
+   "nameHi": "दीपाली चौक",
+   "coords": [
+    28.6981,
+    77.11828
+   ],
+   "lines": [
+    "magenta-majlis-park"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "delhi-aerocity",
+   "name": "Delhi Aerocity",
+   "nameHi": "दिल्ली एरोसिटी",
+   "coords": [
+    28.54878,
+    77.12079
+   ],
+   "lines": [
+    "airport-express"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "delhi-cantt",
+   "name": "Delhi Cantt",
+   "nameHi": "दिल्ली कैंट",
+   "coords": [
+    28.60862,
+    77.14042
+   ],
+   "lines": [
+    "pink"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "delhi-gate",
+   "name": "Delhi Gate",
+   "nameHi": "दिल्ली गेट",
+   "coords": [
+    28.63922,
+    77.24078
+   ],
+   "lines": [
+    "violet"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "dhansa-bus-stand",
+   "name": "Dhansa Bus Stand",
+   "nameHi": "ढांसा बस स्टैंड",
+   "coords": [
+    28.61191,
+    76.97853
+   ],
+   "lines": [
+    "grey"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "dhaula-kuan",
+   "name": "Dhaula Kuan",
+   "nameHi": "धौला कुआँ",
+   "coords": [
+    28.59187,
+    77.16172
+   ],
+   "lines": [
+    "airport-express"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "dilli-haat-ina",
+   "name": "Dilli Haat - INA",
+   "nameHi": "दिल्ली हाट - आई एन ए",
+   "coords": [
+    28.57365,
+    77.20759
+   ],
+   "lines": [
+    "yellow",
+    "pink"
+   ],
+   "interchange": true
+  },
+  {
+   "id": "dilshad-garden",
+   "name": "Dilshad Garden",
+   "nameHi": "दिलशाद गार्डन",
+   "coords": [
+    28.67587,
+    77.32145
+   ],
+   "lines": [
+    "red"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "durgabai-deshmukh-south-campus",
+   "name": "Durgabai Deshmukh South Campus",
+   "nameHi": "दुर्गाबाई देशमुख साउथ कैंपस",
+   "coords": [
+    28.58937,
+    77.16939
+   ],
+   "lines": [
+    "pink"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "dwarka-kakrola",
+   "name": "Dwarka - Kakrola",
+   "nameHi": "द्वारका",
+   "aliases": [
+    "Dwarka"
+   ],
+   "coords": [
+    28.61589,
+    77.02243
+   ],
+   "lines": [
+    "blue",
+    "grey"
+   ],
+   "interchange": true
+  },
+  {
+   "id": "dwarka-mor",
+   "name": "Dwarka Mor",
+   "nameHi": "द्वारका मोड़",
+   "coords": [
+    28.61931,
+    77.03328
+   ],
+   "lines": [
+    "blue"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "dwarka-sector-10",
+   "name": "Dwarka Sector 10",
+   "nameHi": "द्वारका सेक्टर 10",
+   "coords": [
+    28.58106,
+    77.0575
+   ],
+   "lines": [
+    "blue"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "dwarka-sector-11",
+   "name": "Dwarka Sector 11",
+   "nameHi": "द्वारका सेक्टर 11",
+   "coords": [
+    28.58644,
+    77.04944
+   ],
+   "lines": [
+    "blue"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "dwarka-sector-12",
+   "name": "Dwarka Sector 12",
+   "nameHi": "द्वारका सेक्टर 12",
+   "coords": [
+    28.59224,
+    77.04073
+   ],
+   "lines": [
+    "blue"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "dwarka-sector-13",
+   "name": "Dwarka Sector 13",
+   "nameHi": "द्वारका सेक्टर 13",
+   "coords": [
+    28.59701,
+    77.03354
+   ],
+   "lines": [
+    "blue"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "dwarka-sector-14",
+   "name": "Dwarka Sector 14",
+   "nameHi": "द्वारका सेक्टर 14",
+   "coords": [
+    28.60222,
+    77.02598
+   ],
+   "lines": [
+    "blue"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "dwarka-sector-21",
+   "name": "Dwarka Sector 21",
+   "nameHi": "द्वारका सेक्टर 21",
+   "coords": [
+    28.55192,
+    77.05856
+   ],
+   "lines": [
+    "blue",
+    "airport-express"
+   ],
+   "interchange": true
+  },
+  {
+   "id": "dwarka-sector-8",
+   "name": "Dwarka Sector 8",
+   "nameHi": "द्वारका सेक्टर 8",
+   "coords": [
+    28.56561,
+    77.06704
+   ],
+   "lines": [
+    "blue"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "dwarka-sector-9",
+   "name": "Dwarka Sector 9",
+   "nameHi": "द्वारका सेक्टर 9",
+   "coords": [
+    28.57427,
+    77.06533
+   ],
+   "lines": [
+    "blue"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "east-azad-nagar",
+   "name": "East Azad Nagar",
+   "nameHi": "आज़ाद नगर पूर्व",
+   "coords": [
+    28.66468,
+    77.28484
+   ],
+   "lines": [
+    "pink"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "east-vinod-nagar-mayur-vihar-ii",
+   "name": "East Vinod Nagar - Mayur Vihar - II",
+   "nameHi": "पूर्वी विनोद नगर - मयूर विहार - II",
+   "coords": [
+    28.62004,
+    77.30541
+   ],
+   "lines": [
+    "pink"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "escorts-mujesar",
+   "name": "Escorts Mujesar",
+   "nameHi": "एस्कॉर्ट्स मुजेसर",
+   "coords": [
+    28.3701,
+    77.31492
+   ],
+   "lines": [
+    "violet"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "esi-basaidarapur",
+   "name": "ESI - Basaidarapur",
+   "nameHi": "ई एस आई - बसैदरापुर",
+   "coords": [
+    28.65807,
+    77.12727
+   ],
+   "lines": [
+    "pink"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "ghevra",
+   "name": "Ghevra",
+   "nameHi": "घेवरा मेट्रो स्टेशन",
+   "coords": [
+    28.68524,
+    76.99616
+   ],
+   "lines": [
+    "green"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "ghitorni",
+   "name": "Ghitorni",
+   "nameHi": "घिटोरनी",
+   "coords": [
+    28.49375,
+    77.14919
+   ],
+   "lines": [
+    "yellow"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "gokulpuri",
+   "name": "Gokulpuri",
+   "nameHi": "गोकुलपुरी",
+   "coords": [
+    28.70248,
+    77.28613
+   ],
+   "lines": [
+    "pink"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "govind-puri",
+   "name": "Govind Puri",
+   "nameHi": "गोविंद पुरी",
+   "coords": [
+    28.54455,
+    77.26428
+   ],
+   "lines": [
+    "violet"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "greater-kailash",
+   "name": "Greater Kailash",
+   "nameHi": "ग्रेटर कैलाश हॉस्पिटल",
+   "coords": [
+    28.54191,
+    77.23849
+   ],
+   "lines": [
+    "magenta"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "green-park",
+   "name": "Green Park",
+   "nameHi": "ग्रीन पार्क",
+   "coords": [
+    28.55801,
+    77.20679
+   ],
+   "lines": [
+    "yellow"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "gtb-nagar",
+   "name": "GTB Nagar",
+   "nameHi": "गुरु तेग बहादुर नगर",
+   "coords": [
+    28.69813,
+    77.2064
+   ],
+   "lines": [
+    "yellow"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "guru-dronacharya",
+   "name": "Guru Dronacharya",
+   "nameHi": "गुरु द्रोणाचार्य",
+   "coords": [
+    28.48202,
+    77.10227
+   ],
+   "lines": [
+    "yellow"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "haiderpur-badli-mor",
+   "name": "Haiderpur Badli Mor",
+   "nameHi": "हैदरपुर बादली मोड़",
+   "coords": [
+    28.72994,
+    77.1491
+   ],
+   "lines": [
+    "yellow",
+    "magenta-majlis-park"
+   ],
+   "interchange": true
+  },
+  {
+   "id": "haiderpur-village",
+   "name": "Haiderpur Village",
+   "nameHi": "हैदरपुर गांव",
+   "coords": [
+    28.7249,
+    77.14247
+   ],
+   "lines": [
+    "magenta-majlis-park"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "harkesh-nagar-okhla",
+   "name": "Harkesh Nagar Okhla",
+   "nameHi": "हरकेश नगर",
+   "coords": [
+    28.54293,
+    77.27504
+   ],
+   "lines": [
+    "violet"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "hauz-khas",
+   "name": "Hauz Khas",
+   "nameHi": "हौज़ खास",
+   "coords": [
+    28.54426,
+    77.20671
+   ],
+   "lines": [
+    "yellow",
+    "magenta"
+   ],
+   "interchange": true
+  },
+  {
+   "id": "hindon-river",
+   "name": "Hindon River",
+   "nameHi": "हिंडन रिवर",
+   "coords": [
+    28.67343,
+    77.40654
+   ],
+   "lines": [
+    "red"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "iffco-chowk",
+   "name": "IFFCO Chowk",
+   "nameHi": "इफ़को चॉक",
+   "coords": [
+    28.47233,
+    77.07242
+   ],
+   "lines": [
+    "yellow"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "igi-airport",
+   "name": "IGI Airport",
+   "nameHi": "आई.जी.आई एयरपोर्ट",
+   "aliases": [
+    "Terminal 3",
+    "T3",
+    "Airport T3"
+   ],
+   "coords": [
+    28.55646,
+    77.0867
+   ],
+   "lines": [
+    "airport-express"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "iit-delhi",
+   "name": "IIT Delhi",
+   "nameHi": "आईआईटी दिल्ली",
+   "coords": [
+    28.54701,
+    77.19455
+   ],
+   "lines": [
+    "magenta"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "inderlok",
+   "name": "Inderlok",
+   "nameHi": "इंद्रलोक",
+   "coords": [
+    28.67359,
+    77.17035
+   ],
+   "lines": [
+    "red",
+    "green"
+   ],
+   "interchange": true
+  },
+  {
+   "id": "indraprastha",
+   "name": "Indraprastha",
+   "nameHi": "इंद्रप्रस्थ",
+   "coords": [
+    28.6206,
+    77.24955
+   ],
+   "lines": [
+    "blue"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "ip-extension",
+   "name": "IP Extension",
+   "nameHi": "आईपी एक्सटेंशन",
+   "coords": [
+    28.6319,
+    77.31072
+   ],
+   "lines": [
+    "pink"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "ito",
+   "name": "ITO",
+   "nameHi": "आईटीओ",
+   "coords": [
+    28.62819,
+    77.24104
+   ],
+   "lines": [
+    "violet"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "jaffrabad",
+   "name": "Jaffrabad",
+   "nameHi": "जाफ़राबाद",
+   "coords": [
+    28.68268,
+    77.27481
+   ],
+   "lines": [
+    "pink"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "jagatpur-wazirabad",
+   "name": "Jagatpur - Wazirabad",
+   "nameHi": "जगतपुर - वज़ीराबाद",
+   "coords": [
+    28.72112,
+    77.224
+   ],
+   "lines": [
+    "pink"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "jahangirpuri",
+   "name": "Jahangirpuri",
+   "nameHi": "जहांगीरपुरी",
+   "coords": [
+    28.72597,
+    77.16266
+   ],
+   "lines": [
+    "yellow"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "jama-masjid",
+   "name": "Jama Masjid",
+   "nameHi": "जामा मस्जिद",
+   "coords": [
+    28.65001,
+    77.23768
+   ],
+   "lines": [
+    "violet"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "jamia-millia-islamia",
+   "name": "Jamia Millia Islamia",
+   "nameHi": "जामिया मिलिया इस्लामिया",
+   "coords": [
+    28.56305,
+    77.28634
+   ],
+   "lines": [
+    "magenta"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "janakpuri-east",
+   "name": "Janakpuri East",
+   "nameHi": "जनकपुरी पूर्व",
+   "coords": [
+    28.63302,
+    77.08676
+   ],
+   "lines": [
+    "blue"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "janakpuri-west",
+   "name": "Janakpuri West",
+   "nameHi": "जनकपुरी वेस्ट",
+   "coords": [
+    28.62895,
+    77.07795
+   ],
+   "lines": [
+    "blue",
+    "magenta"
+   ],
+   "interchange": true
+  },
+  {
+   "id": "jangpura",
+   "name": "Jangpura",
+   "nameHi": "जंगपुरा",
+   "coords": [
+    28.58304,
+    77.23932
+   ],
+   "lines": [
+    "violet"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "janpath",
+   "name": "Janpath",
+   "nameHi": "जनपथ",
+   "coords": [
+    28.62405,
+    77.21926
+   ],
+   "lines": [
+    "violet"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "jasola-apollo",
+   "name": "Jasola Apollo",
+   "nameHi": "जसोला अपोलो",
+   "coords": [
+    28.53818,
+    77.28327
+   ],
+   "lines": [
+    "violet"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "jasola-vihar-shaheen-bagh",
+   "name": "Jasola Vihar Shaheen Bagh",
+   "nameHi": "जसोला विहार शाहीन बाग",
+   "coords": [
+    28.54583,
+    77.29666
+   ],
+   "lines": [
+    "magenta"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "jawaharlal-nehru-stadium",
+   "name": "Jawaharlal Nehru Stadium",
+   "nameHi": "जवाहर लाल नेहरू स्टेडियम",
+   "coords": [
+    28.58823,
+    77.23378
+   ],
+   "lines": [
+    "violet"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "jhandewalan",
+   "name": "Jhandewalan",
+   "nameHi": "झंडेवालान",
+   "coords": [
+    28.64432,
+    77.19992
+   ],
+   "lines": [
+    "blue"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "jharoda-majra",
+   "name": "Jharoda Majra",
+   "nameHi": "झड़ौदा माजरा",
+   "coords": [
+    28.72496,
+    77.21371
+   ],
+   "lines": [
+    "pink"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "jhilmil",
+   "name": "Jhilmil",
+   "nameHi": "झिलमिल",
+   "coords": [
+    28.67572,
+    77.31239
+   ],
+   "lines": [
+    "red"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "johri-enclave",
+   "name": "Johri Enclave",
+   "nameHi": "जौहरी एनक्लेव",
+   "coords": [
+    28.71288,
+    77.29013
+   ],
+   "lines": [
+    "pink"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "jor-bagh",
+   "name": "Jor Bagh",
+   "nameHi": "जोर बाग",
+   "coords": [
+    28.58651,
+    77.21253
+   ],
+   "lines": [
+    "yellow"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "kailash-colony",
+   "name": "Kailash Colony",
+   "nameHi": "कैलाश कॉलोनी",
+   "coords": [
+    28.55533,
+    77.24196
+   ],
+   "lines": [
+    "violet"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "kalindi-kunj",
+   "name": "Kalindi Kunj",
+   "nameHi": "कालिंदी कुंज",
+   "coords": [
+    28.54292,
+    77.31011
+   ],
+   "lines": [
+    "magenta"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "kalkaji-mandir",
+   "name": "Kalkaji Mandir",
+   "nameHi": "कालकाजी मंदिर",
+   "coords": [
+    28.54948,
+    77.25909
+   ],
+   "lines": [
+    "violet",
+    "magenta"
+   ],
+   "interchange": true
+  },
+  {
+   "id": "kanhaiya-nagar",
+   "name": "Kanhaiya Nagar",
+   "nameHi": "कन्हैया नगर",
+   "coords": [
+    28.68241,
+    77.16478
+   ],
+   "lines": [
+    "red"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "karkarduma",
+   "name": "Karkarduma",
+   "nameHi": "कड़कड़डूमा",
+   "coords": [
+    28.64934,
+    77.30607
+   ],
+   "lines": [
+    "blue-vaishali",
+    "pink"
+   ],
+   "interchange": true
+  },
+  {
+   "id": "karkarduma-court",
+   "name": "Karkarduma Court",
+   "nameHi": "कड़कड़डूमा कोर्ट",
+   "coords": [
+    28.6536,
+    77.29579
+   ],
+   "lines": [
+    "pink"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "karol-bagh",
+   "name": "Karol Bagh",
+   "nameHi": "करोल बाग",
+   "coords": [
+    28.64401,
+    77.18852
+   ],
+   "lines": [
+    "blue"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "kashmere-gate",
+   "name": "Kashmere Gate",
+   "nameHi": "कश्मीरी गेट",
+   "coords": [
+    28.66745,
+    77.22825
+   ],
+   "lines": [
+    "yellow",
+    "red",
+    "violet"
+   ],
+   "interchange": true
+  },
+  {
+   "id": "kaushambi",
+   "name": "Kaushambi",
+   "nameHi": "कौशाम्बी",
+   "coords": [
+    28.64529,
+    77.32434
+   ],
+   "lines": [
+    "blue-vaishali"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "keshav-puram",
+   "name": "Keshav Puram",
+   "nameHi": "केशव पुरम",
+   "coords": [
+    28.68893,
+    77.16168
+   ],
+   "lines": [
+    "red"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "khajuri-khas",
+   "name": "Khajuri Khas",
+   "nameHi": "खजूरी ख़ास",
+   "coords": [
+    28.70526,
+    77.2545
+   ],
+   "lines": [
+    "pink"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "khan-market",
+   "name": "Khan Market",
+   "nameHi": "खान मार्किट",
+   "coords": [
+    28.60224,
+    77.22913
+   ],
+   "lines": [
+    "violet"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "kirti-nagar",
+   "name": "Kirti Nagar",
+   "nameHi": "कीर्ति नगर",
+   "coords": [
+    28.65575,
+    77.15066
+   ],
+   "lines": [
+    "blue",
+    "green-kirti-nagar"
+   ],
+   "interchange": true
+  },
+  {
+   "id": "kohat-enclave",
+   "name": "Kohat Enclave",
+   "nameHi": "कोहाट एनक्लेव",
+   "coords": [
+    28.69804,
+    77.14054
+   ],
+   "lines": [
+    "red"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "krishna-nagar",
+   "name": "Krishna Nagar",
+   "nameHi": "कृष्णा नगर",
+   "coords": [
+    28.65781,
+    77.29012
+   ],
+   "lines": [
+    "pink"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "krishna-park-extension",
+   "name": "Krishna Park Extension",
+   "nameHi": "कृष्णा पार्क एक्सटेंशन",
+   "coords": [
+    28.64779,
+    77.08434
+   ],
+   "lines": [
+    "magenta"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "lajpat-nagar",
+   "name": "Lajpat Nagar",
+   "nameHi": "लाजपत नगर",
+   "coords": [
+    28.56958,
+    77.23851
+   ],
+   "lines": [
+    "violet",
+    "pink"
+   ],
+   "interchange": true
+  },
+  {
+   "id": "lal-quila",
+   "name": "Lal Quila",
+   "nameHi": "लाल किला",
+   "aliases": [
+    "Lal Qila",
+    "Red Fort"
+   ],
+   "coords": [
+    28.65748,
+    77.23666
+   ],
+   "lines": [
+    "violet"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "laxmi-nagar",
+   "name": "Laxmi Nagar",
+   "nameHi": "लक्ष्मी नगर",
+   "coords": [
+    28.6306,
+    77.27752
+   ],
+   "lines": [
+    "blue-vaishali"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "lok-kalyan-marg",
+   "name": "Lok Kalyan Marg",
+   "nameHi": "लोक कल्याण मार्ग",
+   "coords": [
+    28.59735,
+    77.2111
+   ],
+   "lines": [
+    "yellow"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "m-g-road",
+   "name": "M G Road",
+   "nameHi": "एम जी रोड",
+   "coords": [
+    28.47955,
+    77.07989
+   ],
+   "lines": [
+    "yellow"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "madhuban-chowk",
+   "name": "Madhuban Chowk",
+   "nameHi": "मधुबन चौक",
+   "coords": [
+    28.70327,
+    77.13225
+   ],
+   "lines": [
+    "red",
+    "magenta-majlis-park"
+   ],
+   "interchange": true
+  },
+  {
+   "id": "madipur",
+   "name": "Madipur",
+   "nameHi": "मादीपुर",
+   "coords": [
+    28.67648,
+    77.11936
+   ],
+   "lines": [
+    "green"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "majlis-park",
+   "name": "Majlis Park",
+   "nameHi": "मजलिस पार्क",
+   "coords": [
+    28.7244,
+    77.18184
+   ],
+   "lines": [
+    "pink",
+    "magenta-majlis-park"
+   ],
+   "interchange": true
+  },
+  {
+   "id": "malviya-nagar",
+   "name": "Malviya Nagar",
+   "nameHi": "मालवीय नगर",
+   "coords": [
+    28.52907,
+    77.20482
+   ],
+   "lines": [
+    "yellow"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "mandawali-west-vinod-nagar",
+   "name": "Mandawali - West Vinod Nagar",
+   "nameHi": "मंडावली- वेस्ट विनोद नगर",
+   "coords": [
+    28.62498,
+    77.30445
+   ],
+   "lines": [
+    "pink"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "mandi-house",
+   "name": "Mandi House",
+   "nameHi": "मंडी हाउस",
+   "coords": [
+    28.62561,
+    77.2342
+   ],
+   "lines": [
+    "blue",
+    "violet"
+   ],
+   "interchange": true
+  },
+  {
+   "id": "mansarovar-park",
+   "name": "Mansarovar Park",
+   "nameHi": "मानसरोवर पार्क",
+   "coords": [
+    28.67539,
+    77.30087
+   ],
+   "lines": [
+    "red"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "maujpur-babarpur",
+   "name": "Maujpur - Babarpur",
+   "nameHi": "मौजपुर - बाबरपुर",
+   "coords": [
+    28.69208,
+    77.2797
+   ],
+   "lines": [
+    "pink"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "mayapuri",
+   "name": "Mayapuri",
+   "nameHi": "मायापुरी",
+   "coords": [
+    28.63718,
+    77.12973
+   ],
+   "lines": [
+    "pink"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "mayur-vihar-i",
+   "name": "Mayur Vihar - I",
+   "nameHi": "मयूर विहार-१",
+   "coords": [
+    28.60364,
+    77.29093
+   ],
+   "lines": [
+    "blue",
+    "pink"
+   ],
+   "interchange": true
+  },
+  {
+   "id": "mayur-vihar-extension",
+   "name": "Mayur Vihar Extension",
+   "nameHi": "मयूर विहार एक्सटेंशन",
+   "coords": [
+    28.59419,
+    77.29462
+   ],
+   "lines": [
+    "blue"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "mewala-maharajpur",
+   "name": "Mewala Maharajpur",
+   "nameHi": "मेवला महाराजपुर",
+   "coords": [
+    28.44848,
+    77.30829
+   ],
+   "lines": [
+    "violet"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "millennium-city-centre-gurugram",
+   "name": "Millennium City Centre Gurugram",
+   "nameHi": "मिलेनियम सिटी सेंटर गुरूग्राम",
+   "coords": [
+    28.45934,
+    77.07266
+   ],
+   "lines": [
+    "yellow"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "model-town",
+   "name": "Model Town",
+   "nameHi": "मॉडल टाउन",
+   "coords": [
+    28.70271,
+    77.19399
+   ],
+   "lines": [
+    "yellow"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "mohan-estate",
+   "name": "Mohan Estate",
+   "nameHi": "मोहन इस्टेट",
+   "coords": [
+    28.51958,
+    77.2946
+   ],
+   "lines": [
+    "violet"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "mohan-nagar",
+   "name": "Mohan Nagar",
+   "nameHi": "मोहन नगर",
+   "coords": [
+    28.67854,
+    77.384
+   ],
+   "lines": [
+    "red"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "moolchand",
+   "name": "Moolchand",
+   "nameHi": "मूलचंद",
+   "coords": [
+    28.5644,
+    77.23426
+   ],
+   "lines": [
+    "violet"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "moti-nagar",
+   "name": "Moti Nagar",
+   "nameHi": "मोती नगर",
+   "coords": [
+    28.65786,
+    77.14243
+   ],
+   "lines": [
+    "blue"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "mundka",
+   "name": "Mundka",
+   "nameHi": "मुण्डका",
+   "coords": [
+    28.68243,
+    77.03057
+   ],
+   "lines": [
+    "green"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "mundka-industrial-area",
+   "name": "Mundka Industrial Area",
+   "nameHi": "मुण्डका औद्योगिक क्षेत्र",
+   "coords": [
+    28.68337,
+    77.01715
+   ],
+   "lines": [
+    "green"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "munirka",
+   "name": "Munirka",
+   "nameHi": "मुनिरका",
+   "coords": [
+    28.5569,
+    77.17506
+   ],
+   "lines": [
+    "magenta"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "n-h-p-c-chowk",
+   "name": "N.H.P.C. Chowk",
+   "nameHi": "एनएचपीसी चौक",
+   "coords": [
+    28.45769,
+    77.3074
+   ],
+   "lines": [
+    "violet"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "najafgarh",
+   "name": "Najafgarh",
+   "nameHi": "नजफगढ़",
+   "coords": [
+    28.61245,
+    76.98651
+   ],
+   "lines": [
+    "grey"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "nanaksar-sonia-vihar",
+   "name": "Nanaksar - Sonia Vihar",
+   "nameHi": "नानकसर - सोनिया विहार",
+   "coords": [
+    28.70872,
+    77.24251
+   ],
+   "lines": [
+    "pink"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "nangli",
+   "name": "Nangli",
+   "nameHi": "नांगली",
+   "coords": [
+    28.6173,
+    77.01044
+   ],
+   "lines": [
+    "grey"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "nangloi",
+   "name": "Nangloi",
+   "nameHi": "नांगलोई",
+   "coords": [
+    28.6824,
+    77.06473
+   ],
+   "lines": [
+    "green"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "nangloi-railway-station",
+   "name": "Nangloi Railway Station",
+   "nameHi": "नांगलोई रेलवे स्टेशन",
+   "coords": [
+    28.6822,
+    77.05625
+   ],
+   "lines": [
+    "green"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "naraina-vihar",
+   "name": "Naraina Vihar",
+   "nameHi": "नारायणा विहार",
+   "coords": [
+    28.62439,
+    77.13644
+   ],
+   "lines": [
+    "pink"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "nawada",
+   "name": "Nawada",
+   "nameHi": "नवादा",
+   "coords": [
+    28.62028,
+    77.04508
+   ],
+   "lines": [
+    "blue"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "neelam-chowk-ajronda",
+   "name": "Neelam Chowk Ajronda",
+   "nameHi": "नीलम चौक अज्रोंडा",
+   "coords": [
+    28.39766,
+    77.31236
+   ],
+   "lines": [
+    "violet"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "nehru-enclave",
+   "name": "Nehru Enclave",
+   "nameHi": "नेहरू एन्क्लेव",
+   "coords": [
+    28.54606,
+    77.25151
+   ],
+   "lines": [
+    "magenta"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "nehru-place",
+   "name": "Nehru Place",
+   "nameHi": "नेहरू प्लेस",
+   "coords": [
+    28.55142,
+    77.25174
+   ],
+   "lines": [
+    "violet"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "netaji-subhash-place",
+   "name": "Netaji Subhash Place",
+   "nameHi": "नेताजी सुभाष प्लेस",
+   "coords": [
+    28.69605,
+    77.15249
+   ],
+   "lines": [
+    "red",
+    "pink"
+   ],
+   "interchange": true
+  },
+  {
+   "id": "new-ashok-nagar",
+   "name": "New Ashok Nagar",
+   "nameHi": "नया अशोक नगर",
+   "coords": [
+    28.58909,
+    77.30151
+   ],
+   "lines": [
+    "blue"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "new-delhi",
+   "name": "New Delhi",
+   "nameHi": "नई दिल्ली",
+   "aliases": [
+    "NDLS",
+    "New Delhi Railway Station"
+   ],
+   "coords": [
+    28.64348,
+    77.22274
+   ],
+   "lines": [
+    "yellow"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "new-delhi-airport-express-terminal",
+   "name": "New Delhi Airport Express Terminal",
+   "nameHi": "नई दिल्ली एयरपोर्ट एक्सप्रेस टर्मिनल",
+   "aliases": [
+    "NDLS Airport Express"
+   ],
+   "coords": [
+    28.64248,
+    77.22311
+   ],
+   "lines": [
+    "airport-express"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "nirman-vihar",
+   "name": "Nirman Vihar",
+   "nameHi": "निर्माण विहार",
+   "coords": [
+    28.63646,
+    77.28681
+   ],
+   "lines": [
+    "blue-vaishali"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "noida-city-centre",
+   "name": "Noida City Centre",
+   "nameHi": "नोएडा सिटी सेंटर",
+   "coords": [
+    28.57473,
+    77.35616
+   ],
+   "lines": [
+    "blue"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "noida-electronic-city",
+   "name": "Noida Electronic City",
+   "nameHi": "नोएडा इलेक्ट्रॉनिक सिटी",
+   "coords": [
+    28.62826,
+    77.375
+   ],
+   "lines": [
+    "blue"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "noida-golf-course",
+   "name": "Noida Golf Course",
+   "nameHi": "नोएडा गोल्फ़ कोर्स",
+   "coords": [
+    28.56738,
+    77.34632
+   ],
+   "lines": [
+    "blue"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "noida-sector-15",
+   "name": "Noida Sector 15",
+   "coords": [
+    28.58488,
+    77.31161
+   ],
+   "lines": [
+    "blue"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "noida-sector-16",
+   "name": "Noida Sector 16",
+   "nameHi": "नोएडा सेक्टर 16",
+   "coords": [
+    28.57808,
+    77.31778
+   ],
+   "lines": [
+    "blue"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "noida-sector-18",
+   "name": "Noida Sector 18",
+   "nameHi": "नोएडा सेक्टर 18",
+   "coords": [
+    28.57076,
+    77.32608
+   ],
+   "lines": [
+    "blue"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "noida-sector-34",
+   "name": "Noida Sector 34",
+   "coords": [
+    28.58025,
+    77.36349
+   ],
+   "lines": [
+    "blue"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "noida-sector-52",
+   "name": "Noida Sector 52",
+   "coords": [
+    28.58687,
+    77.37302
+   ],
+   "lines": [
+    "blue"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "noida-sector-59",
+   "name": "Noida Sector 59",
+   "coords": [
+    28.60653,
+    77.37268
+   ],
+   "lines": [
+    "blue"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "noida-sector-61",
+   "name": "Noida Sector 61",
+   "coords": [
+    28.59759,
+    77.37227
+   ],
+   "lines": [
+    "blue"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "noida-sector-62",
+   "name": "Noida Sector 62",
+   "coords": [
+    28.61699,
+    77.37359
+   ],
+   "lines": [
+    "blue"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "north-pitampura-prashant-vihar",
+   "name": "North Pitampura - Prashant Vihar",
+   "nameHi": "उत्तरी पीतमपुरा - प्रशांत विहार",
+   "coords": [
+    28.71307,
+    77.13873
+   ],
+   "lines": [
+    "magenta-majlis-park"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "okhla-bird-sanctuary",
+   "name": "Okhla Bird Sanctuary",
+   "nameHi": "ओखला पक्षी विहार",
+   "coords": [
+    28.55294,
+    77.3216
+   ],
+   "lines": [
+    "magenta"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "okhla-nsic",
+   "name": "Okhla NSIC",
+   "nameHi": "एनएसआईसी ओख्ला",
+   "coords": [
+    28.55449,
+    77.26488
+   ],
+   "lines": [
+    "magenta"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "okhla-vihar",
+   "name": "Okhla Vihar",
+   "nameHi": "ओखला विहार",
+   "coords": [
+    28.5613,
+    77.29188
+   ],
+   "lines": [
+    "magenta"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "old-faridabad",
+   "name": "Old Faridabad",
+   "nameHi": "फ़रीदाबाद ओल्ड",
+   "coords": [
+    28.41083,
+    77.31141
+   ],
+   "lines": [
+    "violet"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "palam",
+   "name": "Palam",
+   "nameHi": "पालम",
+   "coords": [
+    28.58891,
+    77.08308
+   ],
+   "lines": [
+    "magenta"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "panchsheel-park",
+   "name": "Panchsheel Park",
+   "nameHi": "पंचशील पार्क",
+   "coords": [
+    28.54237,
+    77.22109
+   ],
+   "lines": [
+    "magenta"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "pandit-shree-ram-sharma",
+   "name": "Pandit Shree Ram Sharma",
+   "nameHi": "पंडित श्री राम शर्मा",
+   "coords": [
+    28.68928,
+    76.9512
+   ],
+   "lines": [
+    "green"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "paschim-vihar-east",
+   "name": "Paschim Vihar East",
+   "nameHi": "पश्चिम विहार पूर्व",
+   "coords": [
+    28.67736,
+    77.11228
+   ],
+   "lines": [
+    "green"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "paschim-vihar-west",
+   "name": "Paschim Vihar West",
+   "nameHi": "पश्चिम विहार पश्चिम",
+   "coords": [
+    28.6786,
+    77.10222
+   ],
+   "lines": [
+    "green"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "patel-chowk",
+   "name": "Patel Chowk",
+   "nameHi": "पटेल चौक",
+   "coords": [
+    28.62297,
+    77.21403
+   ],
+   "lines": [
+    "yellow"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "patel-nagar",
+   "name": "Patel Nagar",
+   "nameHi": "पटेल नगर",
+   "coords": [
+    28.64501,
+    77.16928
+   ],
+   "lines": [
+    "blue"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "peera-garhi",
+   "name": "Peera Garhi",
+   "nameHi": "पीरागढ़ी",
+   "coords": [
+    28.67981,
+    77.09268
+   ],
+   "lines": [
+    "green"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "pratap-nagar",
+   "name": "Pratap Nagar",
+   "nameHi": "प्रताप नगर",
+   "coords": [
+    28.66672,
+    77.1989
+   ],
+   "lines": [
+    "red"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "preet-vihar",
+   "name": "Preet Vihar",
+   "nameHi": "प्रीत विहार",
+   "coords": [
+    28.64142,
+    77.29528
+   ],
+   "lines": [
+    "blue-vaishali"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "pul-bangash",
+   "name": "Pul Bangash",
+   "nameHi": "पुल बंगश",
+   "coords": [
+    28.66641,
+    77.20742
+   ],
+   "lines": [
+    "red"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "punjabi-bagh",
+   "name": "Punjabi Bagh",
+   "nameHi": "पंजाबी बाग़",
+   "coords": [
+    28.673,
+    77.14612
+   ],
+   "lines": [
+    "green"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "punjabi-bagh-west",
+   "name": "Punjabi Bagh West",
+   "nameHi": "पंजाबी बाग पश्चिम",
+   "coords": [
+    28.67277,
+    77.1392
+   ],
+   "lines": [
+    "green",
+    "pink"
+   ],
+   "interchange": true
+  },
+  {
+   "id": "qutab-minar",
+   "name": "Qutab Minar",
+   "nameHi": "क़ुतुब मिनार",
+   "aliases": [
+    "Qutub Minar",
+    "Qutb Minar"
+   ],
+   "coords": [
+    28.51295,
+    77.18645
+   ],
+   "lines": [
+    "yellow"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "r-k-puram",
+   "name": "R. K. Puram",
+   "nameHi": "आर. के. पुरम",
+   "coords": [
+    28.55038,
+    77.18552
+   ],
+   "lines": [
+    "magenta"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "raj-bagh",
+   "name": "Raj Bagh",
+   "nameHi": "राज बाग",
+   "coords": [
+    28.67709,
+    77.34683
+   ],
+   "lines": [
+    "red"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "raja-nahar-singh",
+   "name": "Raja Nahar Singh",
+   "nameHi": "राजा नाहर सिंह (बल्लभगढ़)",
+   "coords": [
+    28.34,
+    77.31645
+   ],
+   "lines": [
+    "violet"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "rajdhani-park",
+   "name": "Rajdhani Park",
+   "nameHi": "राजधानी पार्क",
+   "coords": [
+    28.68231,
+    77.04394
+   ],
+   "lines": [
+    "green"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "rajendra-nagar",
+   "name": "Rajendra Nagar",
+   "nameHi": "राजेंद्र नगर",
+   "coords": [
+    28.67761,
+    77.35814
+   ],
+   "lines": [
+    "red"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "rajendra-place",
+   "name": "Rajendra Place",
+   "nameHi": "राजेंद्र प्लेस",
+   "coords": [
+    28.6425,
+    77.17828
+   ],
+   "lines": [
+    "blue"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "rajiv-chowk",
+   "name": "Rajiv Chowk",
+   "nameHi": "राजीव चौक",
+   "coords": [
+    28.63271,
+    77.21931
+   ],
+   "lines": [
+    "blue",
+    "yellow"
+   ],
+   "interchange": true
+  },
+  {
+   "id": "rajouri-garden",
+   "name": "Rajouri Garden",
+   "nameHi": "राजौरी गार्डन",
+   "coords": [
+    28.65119,
+    77.12426
+   ],
+   "lines": [
+    "blue",
+    "pink"
+   ],
+   "interchange": true
+  },
+  {
+   "id": "ramakrishna-ashram-marg",
+   "name": "Ramakrishna Ashram Marg",
+   "nameHi": "रामकृष्ण आश्रम मार्ग",
+   "coords": [
+    28.63924,
+    77.20858
+   ],
+   "lines": [
+    "blue"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "ramesh-nagar",
+   "name": "Ramesh Nagar",
+   "nameHi": "रमेश नगर",
+   "coords": [
+    28.65274,
+    77.13165
+   ],
+   "lines": [
+    "blue"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "rithala",
+   "name": "Rithala",
+   "nameHi": "रिठाला",
+   "coords": [
+    28.72081,
+    77.10718
+   ],
+   "lines": [
+    "red"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "rohini-east",
+   "name": "Rohini East",
+   "nameHi": "रोहिणी ईस्ट",
+   "coords": [
+    28.70758,
+    77.126
+   ],
+   "lines": [
+    "red"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "rohini-sector-18-19",
+   "name": "Rohini Sector 18, 19",
+   "nameHi": "रोहिणी सेक्टर 18, 19",
+   "coords": [
+    28.73838,
+    77.13985
+   ],
+   "lines": [
+    "yellow"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "rohini-west",
+   "name": "Rohini West",
+   "nameHi": "रोहिणी वेस्ट",
+   "coords": [
+    28.71496,
+    77.11539
+   ],
+   "lines": [
+    "red"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "sadar-bazar-cantonment",
+   "name": "Sadar Bazar Cantonment",
+   "nameHi": "सदर बाज़ार छावनी",
+   "coords": [
+    28.57711,
+    77.11113
+   ],
+   "lines": [
+    "magenta"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "saket",
+   "name": "Saket",
+   "nameHi": "साकेत",
+   "coords": [
+    28.52117,
+    77.20222
+   ],
+   "lines": [
+    "yellow"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "samaypur-badli",
+   "name": "Samaypur Badli",
+   "nameHi": "समयपुर बादली",
+   "coords": [
+    28.74464,
+    77.13827
+   ],
+   "lines": [
+    "yellow"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "sant-surdas-sihi",
+   "name": "Sant Surdas (Sihi)",
+   "nameHi": "संत सूरदास - सिही (एनसीबी कॉलोनी - गुड ईयर)",
+   "coords": [
+    28.35469,
+    77.31625
+   ],
+   "lines": [
+    "violet"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "sarai",
+   "name": "Sarai",
+   "nameHi": "सराय",
+   "coords": [
+    28.47808,
+    77.30483
+   ],
+   "lines": [
+    "violet"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "sarai-kale-khan-nizamuddin",
+   "name": "Sarai Kale Khan - Nizamuddin",
+   "nameHi": "सराय काले खां - निजामुद्दीन",
+   "coords": [
+    28.58875,
+    77.25725
+   ],
+   "lines": [
+    "pink"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "sarita-vihar",
+   "name": "Sarita Vihar",
+   "nameHi": "सरिता विहार",
+   "coords": [
+    28.52864,
+    77.28835
+   ],
+   "lines": [
+    "violet"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "sarojini-nagar",
+   "name": "Sarojini Nagar",
+   "nameHi": "सरोजिनी नगर",
+   "coords": [
+    28.57582,
+    77.19808
+   ],
+   "lines": [
+    "pink"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "satguru-ramsingh-marg",
+   "name": "Satguru Ramsingh Marg",
+   "nameHi": "सतगुरु राम सिंह मार्ग",
+   "coords": [
+    28.66205,
+    77.1577
+   ],
+   "lines": [
+    "green-kirti-nagar"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "sector-28",
+   "name": "Sector 28",
+   "nameHi": "सेक्टर 28",
+   "coords": [
+    28.43821,
+    77.30906
+   ],
+   "lines": [
+    "violet"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "seelampur",
+   "name": "Seelampur",
+   "nameHi": "सीलमपुर",
+   "coords": [
+    28.66982,
+    77.26681
+   ],
+   "lines": [
+    "red"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "seva-teerth",
+   "name": "Seva Teerth",
+   "nameHi": "सेवा तीर्थ",
+   "coords": [
+    28.60951,
+    77.2118
+   ],
+   "lines": [
+    "yellow"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "shadipur",
+   "name": "Shadipur",
+   "nameHi": "शादीपुर",
+   "coords": [
+    28.65158,
+    77.15826
+   ],
+   "lines": [
+    "blue"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "shahdara",
+   "name": "Shahdara",
+   "nameHi": "शाहदरा",
+   "coords": [
+    28.67343,
+    77.28989
+   ],
+   "lines": [
+    "red"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "shaheed-nagar",
+   "name": "Shaheed Nagar",
+   "nameHi": "शहीद नगर",
+   "coords": [
+    28.67666,
+    77.33392
+   ],
+   "lines": [
+    "red"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "shaheed-sthal",
+   "name": "Shaheed Sthal",
+   "nameHi": "शहीद स्थल न्यू बस अड्डा",
+   "coords": [
+    28.67064,
+    77.41547
+   ],
+   "lines": [
+    "red"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "shakurpur",
+   "name": "Shakurpur",
+   "nameHi": "शकूरपुर",
+   "coords": [
+    28.68577,
+    77.14961
+   ],
+   "lines": [
+    "pink"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "shalimar-bagh",
+   "name": "Shalimar Bagh",
+   "nameHi": "शालीमार बाग",
+   "coords": [
+    28.70196,
+    77.16543
+   ],
+   "lines": [
+    "pink"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "shankar-vihar",
+   "name": "Shankar Vihar",
+   "nameHi": "शंकर विहार",
+   "coords": [
+    28.56085,
+    77.14028
+   ],
+   "lines": [
+    "magenta"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "shastri-nagar",
+   "name": "Shastri Nagar",
+   "nameHi": "शास्त्री नगर",
+   "coords": [
+    28.67009,
+    77.18186
+   ],
+   "lines": [
+    "red"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "shastri-park",
+   "name": "Shastri Park",
+   "nameHi": "शास्त्री पार्क",
+   "coords": [
+    28.66843,
+    77.25053
+   ],
+   "lines": [
+    "red"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "shiv-vihar",
+   "name": "Shiv Vihar",
+   "nameHi": "शिव विहार",
+   "coords": [
+    28.72138,
+    77.28946
+   ],
+   "lines": [
+    "pink"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "shivaji-park",
+   "name": "Shivaji Park",
+   "nameHi": "शिवाजी पार्क",
+   "coords": [
+    28.67503,
+    77.13047
+   ],
+   "lines": [
+    "green"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "shivaji-stadium",
+   "name": "Shivaji Stadium",
+   "nameHi": "शिवाजी स्टेडियम",
+   "coords": [
+    28.6289,
+    77.21132
+   ],
+   "lines": [
+    "airport-express"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "shree-ram-mandir-mayur-vihar",
+   "name": "Shree Ram Mandir Mayur Vihar",
+   "nameHi": "श्री राम मंदिर मयूर विहार",
+   "coords": [
+    28.60586,
+    77.2987
+   ],
+   "lines": [
+    "pink"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "shyam-park",
+   "name": "Shyam Park",
+   "nameHi": "श्याम पार्क",
+   "coords": [
+    28.67823,
+    77.37065
+   ],
+   "lines": [
+    "red"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "sikanderpur",
+   "name": "Sikanderpur",
+   "nameHi": "सिकंदरपुर",
+   "coords": [
+    28.48127,
+    77.093
+   ],
+   "lines": [
+    "yellow"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "sir-m-vishweshwaraiah-moti-bagh",
+   "name": "Sir M. Vishweshwaraiah Moti Bagh",
+   "nameHi": "सर एम. विश्वेश्वरय्या मोती बाग",
+   "coords": [
+    28.57853,
+    77.17574
+   ],
+   "lines": [
+    "pink"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "soorghat",
+   "name": "Soorghat",
+   "nameHi": "सूरघाट",
+   "coords": [
+    28.71022,
+    77.22745
+   ],
+   "lines": [
+    "pink"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "south-extension",
+   "name": "South Extension",
+   "nameHi": "साउथ एक्सटेंशन",
+   "coords": [
+    28.56857,
+    77.22057
+   ],
+   "lines": [
+    "pink"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "subhash-nagar",
+   "name": "Subhash Nagar",
+   "nameHi": "सुभाष नगर",
+   "coords": [
+    28.64046,
+    77.10518
+   ],
+   "lines": [
+    "blue"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "sukhdev-vihar",
+   "name": "Sukhdev Vihar",
+   "nameHi": "सुखदेव विहार",
+   "coords": [
+    28.55975,
+    77.2749
+   ],
+   "lines": [
+    "magenta"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "sultanpur",
+   "name": "Sultanpur",
+   "nameHi": "सुल्तानपुर",
+   "coords": [
+    28.49912,
+    77.16137
+   ],
+   "lines": [
+    "yellow"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "supreme-court",
+   "name": "Supreme Court",
+   "nameHi": "सुप्रीम कोर्ट",
+   "coords": [
+    28.62348,
+    77.24253
+   ],
+   "lines": [
+    "blue"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "surajmal-stadium",
+   "name": "Surajmal Stadium",
+   "nameHi": "सूरजमल स्टेडियम",
+   "coords": [
+    28.68188,
+    77.074
+   ],
+   "lines": [
+    "green"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "tagore-garden",
+   "name": "Tagore Garden",
+   "nameHi": "टैगोर गार्डन",
+   "coords": [
+    28.64373,
+    77.11282
+   ],
+   "lines": [
+    "blue"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "terminal-1-igi-airport",
+   "name": "Terminal 1 IGI Airport",
+   "nameHi": "टर्मिनल 1 आईजीआई एयरपोर्ट",
+   "coords": [
+    28.56484,
+    77.12266
+   ],
+   "lines": [
+    "magenta"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "tikri-border",
+   "name": "Tikri Border",
+   "nameHi": "टीकरी बॉर्डर",
+   "coords": [
+    28.68803,
+    76.96408
+   ],
+   "lines": [
+    "green"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "tikri-kalan",
+   "name": "Tikri Kalan",
+   "nameHi": "टीकरी कलाँ",
+   "coords": [
+    28.68688,
+    76.97721
+   ],
+   "lines": [
+    "green"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "tilak-nagar",
+   "name": "Tilak Nagar",
+   "nameHi": "तिलक नगर",
+   "coords": [
+    28.63655,
+    77.0965
+   ],
+   "lines": [
+    "blue"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "tis-hazari",
+   "name": "Tis Hazari",
+   "nameHi": "तीस हजा़री मेट्रो स्टेशन",
+   "coords": [
+    28.66716,
+    77.21663
+   ],
+   "lines": [
+    "red"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "trilokpuri-sanjay-lake",
+   "name": "Trilokpuri Sanjay Lake",
+   "nameHi": "त्रिलोकपुरी संजय झील",
+   "coords": [
+    28.61345,
+    77.30885
+   ],
+   "lines": [
+    "pink"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "tughlakabad",
+   "name": "Tughlakabad",
+   "nameHi": "तुगलकाबाद",
+   "coords": [
+    28.50244,
+    77.29931
+   ],
+   "lines": [
+    "violet"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "udyog-nagar",
+   "name": "Udyog Nagar",
+   "nameHi": "उद्योग नगर",
+   "coords": [
+    28.6811,
+    77.08085
+   ],
+   "lines": [
+    "green"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "uttam-nagar-east",
+   "name": "Uttam Nagar East",
+   "nameHi": "उत्तम नगर पूर्व",
+   "coords": [
+    28.62485,
+    77.06529
+   ],
+   "lines": [
+    "blue"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "uttam-nagar-west",
+   "name": "Uttam Nagar West",
+   "nameHi": "उत्तम नगर पश्चिम",
+   "coords": [
+    28.62176,
+    77.05571
+   ],
+   "lines": [
+    "blue"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "vaishali",
+   "name": "Vaishali",
+   "nameHi": "वैशाली",
+   "coords": [
+    28.64967,
+    77.33958
+   ],
+   "lines": [
+    "blue-vaishali"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "vasant-vihar",
+   "name": "Vasant Vihar",
+   "nameHi": "वसंत विहार",
+   "coords": [
+    28.55783,
+    77.16112
+   ],
+   "lines": [
+    "magenta"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "vidhan-sabha",
+   "name": "Vidhan Sabha",
+   "nameHi": "विधान सभा",
+   "coords": [
+    28.68632,
+    77.22173
+   ],
+   "lines": [
+    "yellow"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "vinobapuri",
+   "name": "Vinobapuri",
+   "nameHi": "विनोबापुरी",
+   "coords": [
+    28.56587,
+    77.2493
+   ],
+   "lines": [
+    "pink"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "vishwa-vidyalaya",
+   "name": "Vishwa Vidyalaya",
+   "nameHi": "विश्व विद्यालय",
+   "coords": [
+    28.69508,
+    77.21475
+   ],
+   "lines": [
+    "yellow"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "welcome",
+   "name": "Welcome",
+   "nameHi": "वेलकम",
+   "coords": [
+    28.67179,
+    77.27785
+   ],
+   "lines": [
+    "red",
+    "pink"
+   ],
+   "interchange": true
+  },
+  {
+   "id": "yamuna-bank",
+   "name": "Yamuna Bank",
+   "nameHi": "यमुना बैंक",
+   "coords": [
+    28.62331,
+    77.26801
+   ],
+   "lines": [
+    "blue",
+    "blue-vaishali"
+   ],
+   "interchange": true
+  },
+  {
+   "id": "yamuna-vihar",
+   "name": "Yamuna Vihar",
+   "nameHi": "यमुना विहार",
+   "coords": [
+    28.70238,
+    77.27731
+   ],
+   "lines": [
+    "pink"
+   ],
+   "interchange": false
+  },
+  {
+   "id": "yashobhoomi-dwarka-sector-25",
+   "name": "Yashobhoomi Dwarka Sector 25",
+   "nameHi": "यशोभूमि द्वारका सेक्टर - २५",
+   "coords": [
+    28.55083,
+    77.04531
+   ],
+   "lines": [
+    "airport-express"
+   ],
+   "interchange": false
+  }
+ ],
+ "walkLinks": [
+  {
+   "a": "new-delhi",
+   "b": "new-delhi-airport-express-terminal",
+   "metres": 117,
+   "sources": [
+    "osm"
+   ]
+  },
+  {
+   "a": "dhaula-kuan",
+   "b": "durgabai-deshmukh-south-campus",
+   "metres": 1200,
+   "note": "1.2 km skywalk with travelators",
+   "sources": [
+    "duacSkywalk"
+   ]
+  }
+ ]
+}

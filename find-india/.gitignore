@@ -1,0 +1,5 @@
+node_modules
+dist
+scripts/.cache
+# DMRC workbook: keep out of git until its licence terms are checked
+scripts/sources/*.xlsx

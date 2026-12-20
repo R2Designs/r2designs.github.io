@@ -1,0 +1,691 @@
+{
+ "meta": {
+  "generated": "2026-12-19T11:42:42.075Z",
+  "source": "OpenStreetMap contributors, via Overpass API",
+  "licence": "ODbL 1.0"
+ },
+ "landmarks": [
+  {
+   "id": "red-fort",
+   "name": "Red Fort",
+   "category": "monument",
+   "coords": [
+    28.6562,
+    77.241
+   ],
+   "station": "lal-quila",
+   "gate": "4",
+   "walkMetres": 393,
+   "candidates": [
+    {
+     "station": "lal-quila",
+     "gates": [
+      "lal-quila:4"
+     ],
+     "walkMetres": 393
+    }
+   ],
+   "verified": false
+  },
+  {
+   "id": "qutub-minar",
+   "name": "Qutub Minar",
+   "category": "monument",
+   "coords": [
+    28.5245,
+    77.1855
+   ],
+   "station": "qutab-minar",
+   "gate": "1",
+   "walkMetres": 1267,
+   "candidates": [
+    {
+     "station": "qutab-minar",
+     "gates": [
+      "qutab-minar:1"
+     ],
+     "walkMetres": 1267
+    }
+   ],
+   "verified": false
+  },
+  {
+   "id": "india-gate",
+   "name": "India Gate",
+   "category": "monument",
+   "coords": [
+    28.6129,
+    77.2295
+   ],
+   "station": "khan-market",
+   "gate": "1",
+   "walkMetres": 1092,
+   "candidates": [
+    {
+     "station": "khan-market",
+     "gates": [
+      "khan-market:1"
+     ],
+     "walkMetres": 1092
+    }
+   ],
+   "verified": false
+  },
+  {
+   "id": "lotus-temple",
+   "name": "Lotus Temple",
+   "category": "worship",
+   "coords": [
+    28.5535,
+    77.2588
+   ],
+   "station": "kalkaji-mandir",
+   "gate": "2",
+   "walkMetres": 405,
+   "candidates": [
+    {
+     "station": "kalkaji-mandir",
+     "gates": [
+      "kalkaji-mandir:2"
+     ],
+     "walkMetres": 405
+    }
+   ],
+   "verified": false
+  },
+  {
+   "id": "akshardham-temple",
+   "name": "Akshardham Temple",
+   "category": "worship",
+   "coords": [
+    28.6127,
+    77.2773
+   ],
+   "station": "akshardham",
+   "gate": "2",
+   "walkMetres": 618,
+   "candidates": [
+    {
+     "station": "akshardham",
+     "gates": [
+      "akshardham:2"
+     ],
+     "walkMetres": 618
+    }
+   ],
+   "verified": false
+  },
+  {
+   "id": "humayun-s-tomb",
+   "name": "Humayun's Tomb",
+   "category": "monument",
+   "coords": [
+    28.5933,
+    77.2507
+   ],
+   "station": "sarai-kale-khan-nizamuddin",
+   "gate": "3",
+   "walkMetres": 726,
+   "candidates": [
+    {
+     "station": "sarai-kale-khan-nizamuddin",
+     "gates": [
+      "sarai-kale-khan-nizamuddin:3"
+     ],
+     "walkMetres": 726
+    }
+   ],
+   "verified": false
+  },
+  {
+   "id": "chandni-chowk",
+   "name": "Chandni Chowk",
+   "category": "market",
+   "coords": [
+    28.6506,
+    77.2303
+   ],
+   "station": "chandni-chowk",
+   "gate": "5",
+   "walkMetres": 717,
+   "candidates": [
+    {
+     "station": "chandni-chowk",
+     "gates": [
+      "chandni-chowk:5"
+     ],
+     "walkMetres": 717
+    }
+   ],
+   "verified": false
+  },
+  {
+   "id": "connaught-place",
+   "name": "Connaught Place",
+   "category": "market",
+   "coords": [
+    28.6315,
+    77.2167
+   ],
+   "station": "rajiv-chowk",
+   "gate": "4",
+   "walkMetres": 181,
+   "candidates": [
+    {
+     "station": "rajiv-chowk",
+     "gates": [
+      "rajiv-chowk:4-b"
+     ],
+     "walkMetres": 181
+    }
+   ],
+   "verified": false
+  },
+  {
+   "id": "hauz-khas-village",
+   "name": "Hauz Khas Village",
+   "category": "park",
+   "coords": [
+    28.5541,
+    77.194
+   ],
+   "station": "iit-delhi",
+   "gate": "1",
+   "walkMetres": 787,
+   "candidates": [
+    {
+     "station": "iit-delhi",
+     "gates": [
+      "iit-delhi:1"
+     ],
+     "walkMetres": 787
+    }
+   ],
+   "verified": false
+  },
+  {
+   "id": "lodhi-garden",
+   "name": "Lodhi Garden",
+   "category": "park",
+   "coords": [
+    28.5931,
+    77.2197
+   ],
+   "station": "lok-kalyan-marg",
+   "gate": "1",
+   "walkMetres": 971,
+   "candidates": [
+    {
+     "station": "lok-kalyan-marg",
+     "gates": [
+      "lok-kalyan-marg:1"
+     ],
+     "walkMetres": 971
+    }
+   ],
+   "verified": false
+  },
+  {
+   "id": "jama-masjid",
+   "name": "Jama Masjid",
+   "category": "worship",
+   "coords": [
+    28.6507,
+    77.2334
+   ],
+   "station": "jama-masjid",
+   "gate": "2",
+   "walkMetres": 362,
+   "candidates": [
+    {
+     "station": "jama-masjid",
+     "gates": [
+      "jama-masjid:2"
+     ],
+     "walkMetres": 362
+    }
+   ],
+   "verified": false
+  },
+  {
+   "id": "rashtrapati-bhavan",
+   "name": "Rashtrapati Bhavan",
+   "category": "monument",
+   "coords": [
+    28.6143,
+    77.1994
+   ],
+   "station": "central-secretariat",
+   "gate": "5",
+   "walkMetres": 1206,
+   "candidates": [
+    {
+     "station": "central-secretariat",
+     "gates": [
+      "central-secretariat:5"
+     ],
+     "walkMetres": 1206
+    }
+   ],
+   "verified": false
+  },
+  {
+   "id": "jantar-mantar",
+   "name": "Jantar Mantar",
+   "category": "monument",
+   "coords": [
+    28.6271,
+    77.2166
+   ],
+   "station": "janpath",
+   "gate": "4",
+   "walkMetres": 236,
+   "candidates": [
+    {
+     "station": "janpath",
+     "gates": [
+      "janpath:4"
+     ],
+     "walkMetres": 236
+    }
+   ],
+   "verified": false
+  },
+  {
+   "id": "agrasen-ki-baoli",
+   "name": "Agrasen ki Baoli",
+   "category": "monument",
+   "coords": [
+    28.6262,
+    77.225
+   ],
+   "station": "barakhambha-road",
+   "gate": "3",
+   "walkMetres": 383,
+   "candidates": [
+    {
+     "station": "barakhambha-road",
+     "gates": [
+      "barakhambha-road:3"
+     ],
+     "walkMetres": 383
+    }
+   ],
+   "verified": false
+  },
+  {
+   "id": "gurudwara-bangla-sahib",
+   "name": "Gurudwara Bangla Sahib",
+   "category": "worship",
+   "coords": [
+    28.6264,
+    77.2091
+   ],
+   "station": "patel-chowk",
+   "gate": "3",
+   "walkMetres": 627,
+   "candidates": [
+    {
+     "station": "patel-chowk",
+     "gates": [
+      "patel-chowk:3"
+     ],
+     "walkMetres": 627
+    },
+    {
+     "station": "shivaji-stadium",
+     "gates": [
+      "shivaji-stadium:1"
+     ],
+     "walkMetres": 352
+    }
+   ],
+   "verified": false
+  },
+  {
+   "id": "raj-ghat",
+   "name": "Raj Ghat",
+   "category": "monument",
+   "coords": [
+    28.6406,
+    77.2495
+   ],
+   "station": "delhi-gate",
+   "gate": "4",
+   "walkMetres": 807,
+   "candidates": [
+    {
+     "station": "delhi-gate",
+     "gates": [
+      "delhi-gate:4"
+     ],
+     "walkMetres": 807
+    }
+   ],
+   "verified": false
+  },
+  {
+   "id": "national-museum",
+   "name": "National Museum",
+   "category": "museum",
+   "coords": [
+    28.6118,
+    77.2194
+   ],
+   "station": "seva-teerth",
+   "gate": "2",
+   "walkMetres": 691,
+   "candidates": [
+    {
+     "station": "seva-teerth",
+     "gates": [
+      "seva-teerth:2"
+     ],
+     "walkMetres": 691
+    }
+   ],
+   "verified": false
+  },
+  {
+   "id": "dilli-haat-ina",
+   "name": "Dilli Haat INA",
+   "category": "market",
+   "coords": [
+    28.5733,
+    77.2075
+   ],
+   "station": "dilli-haat-ina",
+   "gate": "4",
+   "walkMetres": 66,
+   "candidates": [
+    {
+     "station": "dilli-haat-ina",
+     "gates": [
+      "dilli-haat-ina:4"
+     ],
+     "walkMetres": 66
+    }
+   ],
+   "verified": false
+  },
+  {
+   "id": "khan-market",
+   "name": "Khan Market",
+   "category": "market",
+   "coords": [
+    28.6003,
+    77.227
+   ],
+   "station": "khan-market",
+   "gate": "4",
+   "walkMetres": 249,
+   "candidates": [
+    {
+     "station": "khan-market",
+     "gates": [
+      "khan-market:4"
+     ],
+     "walkMetres": 249
+    }
+   ],
+   "verified": false
+  },
+  {
+   "id": "sarojini-nagar-market",
+   "name": "Sarojini Nagar Market",
+   "category": "market",
+   "coords": [
+    28.577,
+    77.196
+   ],
+   "station": "sarojini-nagar",
+   "gate": "1",
+   "walkMetres": 225,
+   "candidates": [
+    {
+     "station": "sarojini-nagar",
+     "gates": [
+      "sarojini-nagar:1"
+     ],
+     "walkMetres": 225
+    }
+   ],
+   "verified": false
+  },
+  {
+   "id": "paharganj-main-bazaar",
+   "name": "Paharganj Main Bazaar",
+   "category": "market",
+   "coords": [
+    28.6431,
+    77.2133
+   ],
+   "station": "ramakrishna-ashram-marg",
+   "gate": "2",
+   "walkMetres": 574,
+   "candidates": [
+    {
+     "station": "ramakrishna-ashram-marg",
+     "gates": [
+      "ramakrishna-ashram-marg:2"
+     ],
+     "walkMetres": 574
+    }
+   ],
+   "verified": false
+  },
+  {
+   "id": "iskcon-temple",
+   "name": "ISKCON Temple",
+   "category": "worship",
+   "coords": [
+    28.5571,
+    77.2436
+   ],
+   "station": "kailash-colony",
+   "gate": "1",
+   "walkMetres": 236,
+   "candidates": [
+    {
+     "station": "kailash-colony",
+     "gates": [
+      "kailash-colony:1"
+     ],
+     "walkMetres": 236
+    }
+   ],
+   "verified": false
+  },
+  {
+   "id": "safdarjung-s-tomb",
+   "name": "Safdarjung's Tomb",
+   "category": "monument",
+   "coords": [
+    28.5893,
+    77.2106
+   ],
+   "station": "jor-bagh",
+   "gate": "2",
+   "walkMetres": 379,
+   "candidates": [
+    {
+     "station": "jor-bagh",
+     "gates": [
+      "jor-bagh:2"
+     ],
+     "walkMetres": 379
+    }
+   ],
+   "verified": false
+  },
+  {
+   "id": "bharat-mandapam-pragati-maidan",
+   "name": "Bharat Mandapam (Pragati Maidan)",
+   "category": "museum",
+   "coords": [
+    28.6176,
+    77.2433
+   ],
+   "station": "supreme-court",
+   "gate": "3",
+   "walkMetres": 658,
+   "candidates": [
+    {
+     "station": "supreme-court",
+     "gates": [
+      "supreme-court:3",
+      "supreme-court:4"
+     ],
+     "walkMetres": 658
+    }
+   ],
+   "note": "Metro Gate 3 opens straight towards Bharat Mandapam Gate No. 10 (exit only, 08:00–17:00). Outside those hours use Gate 4 and the skywalk.",
+   "noteSources": [
+    "dmiSupremeCourt"
+   ],
+   "verified": false
+  },
+  {
+   "id": "lajpat-nagar-central-market",
+   "name": "Lajpat Nagar Central Market",
+   "category": "market",
+   "coords": [
+    28.5677,
+    77.2433
+   ],
+   "station": "lajpat-nagar",
+   "gate": "5",
+   "walkMetres": 464,
+   "candidates": [
+    {
+     "station": "lajpat-nagar",
+     "gates": [
+      "lajpat-nagar:5"
+     ],
+     "walkMetres": 464
+    }
+   ],
+   "verified": false
+  },
+  {
+   "id": "airport-terminal-1",
+   "name": "Airport Terminal 1",
+   "category": "transport",
+   "coords": [
+    28.5562,
+    77.118
+   ],
+   "station": "terminal-1-igi-airport",
+   "gate": "4",
+   "walkMetres": 895,
+   "candidates": [
+    {
+     "station": "terminal-1-igi-airport",
+     "gates": [
+      "terminal-1-igi-airport:4"
+     ],
+     "walkMetres": 895
+    }
+   ],
+   "verified": false
+  },
+  {
+   "id": "airport-terminal-2",
+   "name": "Airport Terminal 2",
+   "category": "transport",
+   "coords": [
+    28.558,
+    77.088
+   ],
+   "station": "igi-airport",
+   "gate": null,
+   "walkMetres": 213,
+   "candidates": [
+    {
+     "station": "igi-airport",
+     "gates": [],
+     "walkMetres": 213
+    }
+   ],
+   "note": "The metro stops at Terminal 3. From there, follow the signs for Terminal 2: the two terminals are connected on foot.",
+   "noteSources": [
+    "airportT3",
+    "airportT2"
+   ],
+   "verified": false
+  },
+  {
+   "id": "airport-terminal-3",
+   "name": "Airport Terminal 3",
+   "category": "transport",
+   "coords": [
+    28.555,
+    77.085
+   ],
+   "station": "igi-airport",
+   "gate": null,
+   "walkMetres": 232,
+   "candidates": [
+    {
+     "station": "igi-airport",
+     "gates": [],
+     "walkMetres": 232
+    }
+   ],
+   "note": "The Airport Express station connects directly to Terminal 3.",
+   "noteSources": [
+    "airportT3"
+   ],
+   "verified": false
+  },
+  {
+   "id": "new-delhi-railway-station",
+   "name": "New Delhi Railway Station",
+   "category": "transport",
+   "coords": [
+    28.643,
+    77.2194
+   ],
+   "station": "new-delhi",
+   "gate": "1",
+   "walkMetres": 264,
+   "candidates": [
+    {
+     "station": "new-delhi",
+     "gates": [
+      "new-delhi:1",
+      "new-delhi:5"
+     ],
+     "walkMetres": 264
+    }
+   ],
+   "note": "Gate 1 is opposite the railway station on the Ajmeri Gate side; Gate 5 comes out at the station's main exit, also Ajmeri Gate side.",
+   "noteSources": [
+    "dmrcInterchange"
+   ],
+   "verified": false
+  },
+  {
+   "id": "hazrat-nizamuddin-railway-station",
+   "name": "Hazrat Nizamuddin Railway Station",
+   "category": "transport",
+   "coords": [
+    28.5885,
+    77.2537
+   ],
+   "station": "sarai-kale-khan-nizamuddin",
+   "gate": "2",
+   "walkMetres": 297,
+   "candidates": [
+    {
+     "station": "sarai-kale-khan-nizamuddin",
+     "gates": [
+      "sarai-kale-khan-nizamuddin:2"
+     ],
+     "walkMetres": 297
+    }
+   ],
+   "verified": false
+  }
+ ]
+}
