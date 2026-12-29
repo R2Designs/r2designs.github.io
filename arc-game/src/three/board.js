@@ -7,7 +7,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { HEX, VERT, EDGE } from '../shared/engine.js';
 import { Space } from './space.js';
-import { loadArt, tileTop, rockBase, rng, piece, ghost, singularity, token, dock, dockLabel, die, FACE_ROT, COLORS, TINT, FRAME, tileMaterial, tileFrame, tileTrim } from './models.js';
+import { loadArt, tileTop, rockBase, rng, piece, ghost, singularity, token, dock, dockLabel, die, FACE_ROT, FACING, COLORS, TINT, FRAME, tileMaterial, tileFrame, tileTrim } from './models.js';
 
 export const VIEWS = [
   { id: 'orbit', name: 'Command', hint: 'Angled view of the whole board' },
@@ -98,7 +98,7 @@ export class Board {
     const id = JSON.stringify(S.hexes) + JSON.stringify(S.docks); this.state = S;
     if (id !== this.id) { this.id = id; this.buildMap(S); }
     const keep = new Set();
-    for (const v in S.vert) { const [p, l] = S.vert[v], k = 'v' + v; keep.add(k); this.put(k, l === 2 ? 'city' : 'settle', p, VERT[v].x, VERT[v].z, (+v * 1.047) % 6.28); }
+    for (const v in S.vert) { const [p, l] = S.vert[v], k = 'v' + v; keep.add(k); this.put(k, l === 2 ? 'city' : 'settle', p, VERT[v].x, VERT[v].z, FACING); }
     for (const e in S.edge) { const k = 'e' + e, E = EDGE[e]; keep.add(k); this.put(k, 'road', S.edge[e], E.x, E.z, -Math.atan2(VERT[E.b].z - VERT[E.a].z, VERT[E.b].x - VERT[E.a].x)); }
     for (const k in this.have) if (!keep.has(k)) { this.built.remove(this.have[k]); delete this.have[k]; }
     this.moveRobber(S.robber); this.fresh = false;
@@ -125,7 +125,7 @@ export class Board {
     // docks with light bridges to their two corners
     this.docks = S.docks.map((d) => {
       const E = EDGE[d.e], h = HEX[E.h[0]], n = V(E.x - h.x, 0, E.z - h.z).normalize(), g = dock(d.t); g.position.set(E.x + n.x * 0.62, -0.02, E.z + n.z * 0.62); this.map.add(g);
-      const l = dockLabel(d.t); l.position.set(E.x + n.x * 0.78, 0.42, E.z + n.z * 0.78); this.map.add(l);
+      const l = dockLabel(d.t); l.position.set(E.x + n.x * 0.78, 0.42, E.z + n.z * 0.78); this.map.add(l); g.userData.label = l;
       for (const v of [E.a, E.b]) { const a = g.position, b = VERT[v], dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz) - 0.3, k = new THREE.Mesh(new THREE.BoxGeometry(L, 0.012, 0.03), new THREE.MeshBasicMaterial({ color: d.t === 5 ? '#7f8fb8' : TINT[d.t], transparent: true, opacity: 0.45 })); k.position.set(a.x + dx * 0.53, -0.01, a.z + dz * 0.53); k.rotation.y = -Math.atan2(dz, dx); this.map.add(k); }
       return g;
     });
@@ -167,7 +167,7 @@ export class Board {
   }
   setGhost(id) {
     if (this.gId === id) return; this.gId = id; if (this.gh) { this.marks.remove(this.gh); this.gh = null; } this.spots?.forEach((s) => s.m.scale.setScalar(s.id === id ? 1.35 : 1)); const t = this.targets; if (id == null || !t || t.kind === 'hex') return;
-    const s = this.spots.find((x) => x.id === id); this.gh = ghost(t.piece, t.color); if (t.kind === 'vert') this.gh.scale.setScalar(1.25); this.gh.position.set(s.x, 0.01, s.z); this.gh.rotation.y = t.kind === 'edge' ? s.m.rotation.y : (id * 1.047) % 6.28; this.marks.add(this.gh);
+    const s = this.spots.find((x) => x.id === id); this.gh = ghost(t.piece, t.color); if (t.kind === 'vert') this.gh.scale.setScalar(1.25); this.gh.position.set(s.x, 0.01, s.z); this.gh.rotation.y = t.kind === 'edge' ? s.m.rotation.y : FACING; this.marks.add(this.gh);
   }
   near(ev, max) {
     if (!this.targets) return null; const b = this.el.getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top; let best = null, d = this.targets.kind === 'hex' ? Math.max(max, 60) : max;
@@ -198,8 +198,7 @@ export class Board {
     const c = this.cam.position, look = V(0, 0, 0);
     for (const k of this.tokens) { look.copy(c).sub(k.position); const flat = Math.hypot(look.x, look.z), el = Math.atan2(look.y, flat), tilt = Math.max(0.5, Math.min(1.57, el * 0.85 + 0.35)); const az = this.ctl.getAzimuthalAngle(); k.rotation.set(0, 0, 0); k.rotation.order = 'YXZ'; k.rotation.y = az; k.rotation.x = -tilt; const z = Math.min(1, 0.25 + look.length() * 0.19); k.position.y = 0.075 + Math.cos(tilt) * 0.24 * z; if (!k.userData.pop) k.scale.setScalar(z); }
     if (this.rob) { const u = this.rob.userData; u.disc.uniforms.t.value = t; u.d.rotation.z = t * 0.2; u.rim.lookAt(c); if (this.robBase && ![...this.anim].some((a) => a.d === 1.3)) this.rob.position.copy(this.robBase).setY(0.62 + Math.sin(t * 1.4) * 0.03); }
-    this.docks?.forEach((d, i) => { d.rotation.y = t * 0.25 + i; });
-    for (const k in this.have) { const r = this.have[k].userData.ring; if (r) r.rotation.z = t * 0.5; }
+    this.docks?.forEach((d, i) => { d.rotation.y = t * 0.25 + i; const l = d.userData.label, k = Math.min(1, Math.max(0, l.position.distanceTo(c) - 1.8)); l.material.opacity = k; l.visible = k > 0; }); // signs fade out of the way when the camera is right behind them
     if (this.tMat) { this.tMat.opacity = 0.6 + 0.35 * Math.sin(t * 4); }
     this.hints.children.forEach((g, i) => { g.position.y = g.userData.y + Math.sin(t * 3.2 + i) * 0.05; g.rotation.y = t * 1.5; });
     const now = performance.now(); this.govern(now - (this.last ?? now)); this.last = now;

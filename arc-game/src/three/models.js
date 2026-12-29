@@ -68,37 +68,25 @@ export function rockBase() {
 
 // ---------- pieces ----------
 const HULL = new THREE.MeshStandardMaterial({ color: '#6a7088', metalness: 0.6, roughness: 0.4 });
-const TRIM = new THREE.MeshStandardMaterial({ color: '#d9b26a', metalness: 0.9, roughness: 0.3 });
-const glowMat = COLORS.map((c) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.6, roughness: 0.4 }));
-const glassMat = COLORS.map((c) => new THREE.MeshPhysicalMaterial({ color: c, emissive: c, emissiveIntensity: 0.24, metalness: 0.25, roughness: 0.12, clearcoat: 1 }));
+// Roads and buildings are solid blocks like classic wooden pieces: one shape, one soft matte colour per player.
+export const PIECE = ['#6fc3d3', '#b0a0e0', '#d9b56c', '#e59b8e'];
+const wood = PIECE.map((c) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.2, roughness: 0.8, metalness: 0, envMapIntensity: 0.4 }));
 const G = {};
 const geo = (k, f) => (G[k] ??= f());
-const ring6 = (r, f) => Array.from({ length: 6 }, (_, i) => f(Math.cos((i * Math.PI) / 3) * r, Math.sin((i * Math.PI) / 3) * r, i));
 
-function parts(kind) {
-  if (kind === 'settle') return [
-    [HULL, geo('sh', () => merge([at(cyl(0.2, 0.225, 0.045, 6), 0, 0.022, 0), at(cyl(0.125, 0.15, 0.08, 36), 0, 0.085, 0), ...[0, 2, 4].map((i) => at(cyl(0.048, 0.055, 0.075, 20), Math.cos(i * 1.047 + 0.52) * 0.145, 0.08, Math.sin(i * 1.047 + 0.52) * 0.145)), at(cyl(0.004, 0.007, 0.11, 5), 0, 0.275, 0)]))],
-    [TRIM, geo('st', () => merge([at(new THREE.TorusGeometry(0.122, 0.009, 8, 48), 0, 0.128, 0, Math.PI / 2), ...[0, 1, 2].map((i) => at(new THREE.TorusGeometry(0.116, 0.0042, 6, 28, Math.PI), 0, 0.125, 0, 0, i * 1.0472)), at(new THREE.TorusGeometry(0.082, 0.0036, 6, 36), 0, 0.207, 0, Math.PI / 2), ...ring6(0.205, (x, z) => at(new THREE.BoxGeometry(0.03, 0.055, 0.03), x, 0.028, z))]))],
-    ['glass', geo('sd', () => merge([at(new THREE.SphereGeometry(0.115, 48, 24, 0, 6.2832, 0, 1.5708), 0, 0.125, 0), ...[0, 2, 4].map((i) => at(new THREE.SphereGeometry(0.043, 24, 12, 0, 6.2832, 0, 1.5708), Math.cos(i * 1.047 + 0.52) * 0.145, 0.117, Math.sin(i * 1.047 + 0.52) * 0.145))]))],
-    ['glow', geo('sg', () => merge([at(new THREE.TorusGeometry(0.213, 0.0085, 5, 6), 0, 0.047, 0, Math.PI / 2), at(new THREE.SphereGeometry(0.013, 8, 6), 0, 0.335, 0), ...ring6(0.146, (x, z, i) => at(new THREE.BoxGeometry(0.012, 0.035, 0.03), x, 0.08, z, 0, (-i * Math.PI) / 3))]))],
-  ];
-  if (kind === 'city') return [
-    [HULL, geo('ch', () => merge([at(cyl(0.255, 0.285, 0.06, 6), 0, 0.03, 0), at(cyl(0.13, 0.2, 0.09, 6), 0, 0.1, 0), at(cyl(0.062, 0.1, 0.17, 6), 0, 0.22, 0), ...ring6(0.2, (x, z) => at(cyl(0.034, 0.042, 0.13, 8), x, 0.12, z)), ...ring6(0.2, (x, z) => at(new THREE.ConeGeometry(0.036, 0.1, 8), x, 0.235, z))]))],
-    [TRIM, geo('ct', () => merge([at(new THREE.TorusGeometry(0.066, 0.009, 6, 24), 0, 0.305, 0, Math.PI / 2), at(new THREE.TorusGeometry(0.135, 0.009, 6, 6), 0, 0.146, 0, Math.PI / 2), ...ring6(0.262, (x, z) => at(new THREE.BoxGeometry(0.034, 0.07, 0.034), x, 0.036, z))]))],
-    ['glass', geo('cd', () => merge([at(new THREE.CylinderGeometry(0.042, 0.055, 0.22, 6), 0, 0.41, 0), at(new THREE.ConeGeometry(0.042, 0.15, 6), 0, 0.595, 0)]))],
-    ['glow', geo('cg', () => merge([at(new THREE.TorusGeometry(0.268, 0.0095, 5, 6), 0, 0.062, 0, Math.PI / 2), ...ring6(0.2, (x, z) => at(new THREE.SphereGeometry(0.012, 8, 6), x, 0.29, z)), ...ring6(0.112, (x, z, i) => at(new THREE.BoxGeometry(0.01, 0.1, 0.02), x * 0.75, 0.22, z * 0.75, 0, (-i * Math.PI) / 3))]))],
-  ];
-  return [
-    [HULL, geo('rh', () => merge([at(new RoundedBoxGeometry(0.62, 0.05, 0.1, 2, 0.012), 0, 0.045, 0), ...[-0.31, 0.31].map((x) => at(new RoundedBoxGeometry(0.075, 0.085, 0.14, 2, 0.015), x, 0.05, 0))]))],
-    [TRIM, geo('rt', () => merge([-0.262, -0.09, 0.09, 0.262].map((x) => at(new THREE.BoxGeometry(0.012, 0.06, 0.112), x, 0.045, 0))))],
-    ['glow', geo('rg', () => merge([...[-0.028, 0, 0.028].map((z) => at(new THREE.BoxGeometry(0.54, 0.012, 0.011), 0, 0.074, z)), ...[-0.31, 0.31].map((x) => at(cyl(0.022, 0.022, 0.012, 12), x, 0.094, 0))]))],
-  ];
+// An outline cut from a plank, with softly rounded edges, standing on the board and facing +z.
+function cut(pts, d) {
+  const e = 0.012, p = new THREE.Shape(); pts.forEach(([x, y], i) => p[i ? 'lineTo' : 'moveTo'](x, y)); p.closePath();
+  return new THREE.ExtrudeGeometry(p, { depth: d - 2 * e, bevelThickness: e, bevelSize: e, bevelOffset: -e, bevelSegments: 3 }).translate(0, 0, e - d / 2);
 }
+const BLOCK = {
+  road: () => at(new RoundedBoxGeometry(0.6, 0.105, 0.115, 3, 0.012), 0, 0.053, 0),
+  settle: () => cut([[-0.145, 0], [0.145, 0], [0.145, 0.17], [0, 0.31], [-0.145, 0.17]], 0.25),
+  city: () => cut([[-0.25, 0], [0.25, 0], [0.25, 0.2], [0.02, 0.2], [0.02, 0.32], [-0.115, 0.46], [-0.25, 0.32]], 0.26),
+};
+export const FACING = 0.5; // buildings stand turned a little, so the front and a side both show
 export function piece(kind, color) {
-  const g = new THREE.Group();
-  for (const [m, geom] of parts(kind)) { const o = new THREE.Mesh(geom, m === 'glow' ? glowMat[color] : m === 'glass' ? glassMat[color] : m); o.castShadow = m !== 'glow'; o.receiveShadow = true; g.add(o); }
-  if (kind === 'city') { const r = new THREE.Mesh(geo('co', () => new THREE.TorusGeometry(0.135, 0.0095, 8, 48)), glowMat[color]); r.position.y = 0.47; r.rotation.set(1.25, 0.25, 0); g.add(r); g.userData.ring = r; }
-  g.userData.kind = kind; return g;
+  const g = new THREE.Group(), o = new THREE.Mesh(geo(kind, BLOCK[kind]), wood[color]); o.castShadow = o.receiveShadow = true; g.add(o); g.userData.kind = kind; return g;
 }
 const ghostMat = new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: 0.4, depthWrite: false, blending: THREE.AdditiveBlending });
 export function ghost(kind, color) { const g = piece(kind, color); g.traverse((o) => { if (o.isMesh) { o.material = ghostMat.clone(); o.material.color.set(COLORS[color]); o.castShadow = false; } }); return g; }

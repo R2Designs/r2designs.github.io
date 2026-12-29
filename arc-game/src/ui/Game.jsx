@@ -5,7 +5,7 @@ import { COLORS, TINT } from '../three/models.js';
 import { VIEWS } from '../three/board.js';
 import { play, soundOn, setSound } from '../sound.js';
 import { LogList, LogPanel, useLog } from './Log.jsx';
-import { artUrl, Avatar, Bundle, Die, Icon, Picker, ResIcon, Sheet } from './bits.jsx';
+import { artUrl, Avatar, Bundle, Die, Icon, Picker, PieceIcon, ResIcon, Sheet } from './bits.jsx';
 
 const Z = [0, 0, 0, 0, 0], TINTNAME = ['cyan', 'violet', 'gold', 'coral'], cap = (s) => s[0].toUpperCase() + s.slice(1);
 const useWide = () => { const q = '(min-width: 960px)', [w, set] = useState(() => matchMedia(q).matches); useEffect(() => { const m = matchMedia(q), f = () => set(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []); return w; };
@@ -95,8 +95,8 @@ export default function Game({ live, act, board, room, lost, onLeave, onAgain, s
   if (!S) return <div className="center"><p className="pill glass">Setting up the board</p></div>;
   const who = S.players[S.turn], status = say(S, mine, turn, mode, room);
   const kit = pieces(S, S.me), build = [
-    { k: 'road', name: 'Arc', img: 'pieces/road-', ok: kit.road < LIMIT.road && roads(S, S.me).length > 0 }, { k: 'settle', name: 'Outpost', img: 'pieces/settlement-', ok: kit.settle < LIMIT.settle && sites(S, S.me).length > 0 && S.phase !== 'setup' },
-    { k: 'city', name: 'Citadel', img: 'pieces/city-', ok: kit.city < LIMIT.city && kit.settle > 0 }, { k: 'dev', name: 'Discovery', img: 'cards/card-back', ok: S.deckN > 0 }];
+    { k: 'road', name: 'Arc', ok: kit.road < LIMIT.road && roads(S, S.me).length > 0 }, { k: 'settle', name: 'Outpost', ok: kit.settle < LIMIT.settle && sites(S, S.me).length > 0 && S.phase !== 'setup' },
+    { k: 'city', name: 'Citadel', ok: kit.city < LIMIT.city && kit.settle > 0 }, { k: 'dev', name: 'Discovery', ok: S.deckN > 0 }];
   const free = turn && !stale && S.phase === 'main' && !S.offer && !S.free && !busy, mem = (i) => room?.members.find((m) => m.seat === i);
   const idle = room && room.status === 'playing' ? room.idleAt + room.skew - Date.now() : null;
   const doHint = async (a) => { if (a.t === 'offer') { setSheet('trade'); return; } await go(a); setMode(null); };
@@ -133,7 +133,7 @@ export default function Game({ live, act, board, room, lost, onLeave, onAgain, s
       {!wide && pend == null && <div className="tips">{help && canHelp && !open && advice?.title && <button className="tip glass" onClick={() => setOpen(true)}><Icon n="spark" s={18} /><span><b>{advice.title}</b></span></button>}<button className="tip tip--log glass" onClick={() => setSheet('log')}><Icon n="log" s={18} /><b>Log</b></button></div>}
       <div className="bar glass">
         <div className="hand" aria-label="Your resources">{(me.res ?? Z).map((n, r) => <div key={r} data-res={r} className={'cardx' + (n ? '' : ' cardx--0')} style={{ backgroundImage: `url(${artUrl('cards/card-' + RES[r])})`, '--t': TINT[r] }} title={RNAME[r]}><b>{n}</b><small>{RNAME[r]}</small>{advice?.reserve?.hold[r] > 0 && <em title="Worth keeping">Keep {advice.reserve.hold[r]}</em>}</div>)}</div>
-        <div className="builds">{build.map((b) => { const pay = me.res && has(me, COST[b.k]), ok = free && pay && b.ok; return <button key={b.k} className={'bld' + (ok ? ' bld--ok' : '') + (mode === b.k ? ' bld--on' : '')} disabled={!ok} onClick={() => (b.k === 'dev' ? go({ t: 'dev' }) : setMode(mode === b.k ? null : b.k))} aria-pressed={mode === b.k}><img src={artUrl(b.img + (b.k === 'dev' ? '' : TINTNAME[me.color]))} alt="" /><b>{b.name}</b><span className="bld__cost">{COST[b.k].map((n, r) => n > 0 && <span key={r}>{n > 1 && n}<ResIcon r={r} s={16} /></span>)}</span></button>; })}</div>
+        <div className="builds">{build.map((b) => { const pay = me.res && has(me, COST[b.k]), ok = free && pay && b.ok; return <button key={b.k} className={'bld' + (ok ? ' bld--ok' : '') + (mode === b.k ? ' bld--on' : '')} disabled={!ok} onClick={() => (b.k === 'dev' ? go({ t: 'dev' }) : setMode(mode === b.k ? null : b.k))} aria-pressed={mode === b.k}>{b.k === 'dev' ? <img src={artUrl('cards/card-back')} alt="" /> : <PieceIcon k={b.k} color={me.color} />}<b>{b.name}</b><span className="bld__cost">{COST[b.k].map((n, r) => n > 0 && <span key={r}>{n > 1 && n}<ResIcon r={r} s={16} /></span>)}</span></button>; })}</div>
         <div className="acts">
           <button className="btn btn--soft" disabled={!free} onClick={() => setSheet('trade')}><Icon n="swap" /><span>Trade</span></button>
           <button className="btn btn--soft" onClick={() => setSheet('dev')}><Icon n="card" /><span>Cards</span>{devs > 0 && <i className="dot">{devs}</i>}</button>

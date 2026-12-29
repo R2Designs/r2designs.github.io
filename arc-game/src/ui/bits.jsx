@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { COLORS, TINT, GLYPH } from '../three/models.js';
+import { COLORS, PIECE, TINT, GLYPH } from '../three/models.js';
 import { RES, sum } from '../shared/engine.js';
 import { RNAME } from '../shared/helper.js';
 
@@ -13,6 +13,9 @@ export const Icon = ({ n, s = 20 }) => <svg width={s} height={s} viewBox="0 0 24
 export const Mark = ({ s = 32 }) => <svg width={s} height={s} viewBox="0 0 32 32" aria-hidden="true"><path d="M5 23a11 11 0 0 1 22 0" fill="none" stroke="#67E8F9" strokeWidth="4.5" strokeLinecap="round" /><circle cx="16" cy="23" r="3.2" fill="#fff" /></svg>;
 export const Google = () => <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3A12 12 0 1 1 32 15l5.7-5.7A20 20 0 1 0 44 24c0-1.200-.1-2.300-.4-3.500z" /><path fill="#FF3D00" d="M6.300 14.700l6.600 4.800A12 12 0 0 1 32 15l5.700-5.700A20 20 0 0 0 6.300 14.700z" /><path fill="#4CAF50" d="M24 44a20 20 0 0 0 13.400-5.200l-6.200-5.200A12 12 0 0 1 12.700 28l-6.500 5A20 20 0 0 0 24 44z" /><path fill="#1976D2" d="M43.600 20.500H42V20H24v8h11.300a12 12 0 0 1-4.100 5.600l6.200 5.200C37 39.200 44 34 44 24c0-1.200-.1-2.300-.4-3.500z" /></svg>;
 
+// The same solid blocks as on the board: front face, then the shaded side.
+const SHAPES = { road: ['M6 27h46v12H6z', 'M6 27l5-5h46l-5 5zM52 27l5-5v12l-5 5z'], settle: ['M12 54V31l15-15 15 15v23z', 'M27 16l9-5 16 15v22l-10 6V31z'], city: ['M5 55V25l13-14 13 14v10h20v20z', 'M18 11l7-4 12 14v14h-6V25zM31 35l7-5h20l-7 5zM51 35l7-5v20l-7 5z'] };
+export const PieceIcon = ({ k, color }) => <svg className="pi" viewBox="0 0 64 64" fill={PIECE[color]} aria-hidden="true"><path d={SHAPES[k][0]} /><path d={SHAPES[k][1]} style={{ filter: 'brightness(.7)' }} /></svg>;
 export const artUrl = (p) => `${import.meta.env.BASE_URL}art/${p}.webp`;
 export const ResIcon = ({ r, s = 24 }) => s <= 20
   ? <svg className="rg" viewBox="0 0 24 24" width={s} height={s} role="img" aria-label={RNAME[r]}><path d={GLYPH[r]} fill={TINT[r]} fillRule="evenodd" /></svg>
