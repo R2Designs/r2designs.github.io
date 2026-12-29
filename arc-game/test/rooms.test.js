@@ -86,3 +86,17 @@ test('closing the tab counts as leaving after 25 seconds, and an idle turn is pl
   const v = (await st.room(id)).state.v; for (let i = 0; i < 11; i++) await both(10_000);
   assert.equal((await st.room(id)).state.v, v); await both(10_000); await both(10_000); assert.ok((await st.room(id)).state.v > v);
 });
+
+test('players choose their own names, kept tidy and different from each other', async () => {
+  const st = memoryStore(), call = (u, b) => handle(st, u, b, 1e6);
+  let r = await call(A, { op: 'create', name: '  Star\u202e   Lord\n', config: { bots: 1 } }); const id = r.room.id, names = (x) => x.room.members.map((m) => m.name);
+  assert.deepEqual(names(r), ['Star Lord']);
+  r = await call(B, { op: 'join', code: r.room.code, name: 'star lord' }); assert.deepEqual(names(r), ['Star Lord', 'star lord 2']);
+  r = await call(B, { op: 'rename', room: id, name: 'Vega' }); assert.deepEqual(names(r), ['Star Lord', 'Vega']);
+  await assert.rejects(call(B, { op: 'rename', room: id, name: ' \u200b ' }), /Type a name/);
+  await assert.rejects(call(C, { op: 'rename', room: id, name: 'Nope' }), /not in this room/);
+  r = await call(A, { op: 'rename', room: id, name: 'अभिषेक राज सिंह बहुत लंबा नाम' }); assert.ok([...names(r)[0]].length <= 16);
+  r = await call(A, { op: 'start', room: id }); assert.deepEqual(r.game.players.slice(1).map((p) => p.name), ['Vega', 'Vega 2']);
+  await assert.rejects(call(B, { op: 'rename', room: id, name: 'Late' }), /before the game starts/);
+  const plain = await call(C, { op: 'create' }); assert.deepEqual(names(plain), ['Cy']);
+});

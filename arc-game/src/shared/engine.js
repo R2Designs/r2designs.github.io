@@ -52,6 +52,9 @@ function shuffle(S, a) {
 }
 const note = (S, k, o) => { if (S.log) { S.log.push({ i: S.logN++, k, ...o }); if (S.log.length > 40) S.log.shift(); } };
 
+// A name someone typed: one line, no invisible characters, 16 letters at most. Empty if nothing usable is left.
+export const NAME_MAX = 16;
+export const cleanName = (s) => { const t = [...String(s ?? '').replace(/(?![\u200c\u200d])\p{C}/gu, '').replace(/\s+/g, ' ').trim()].slice(0, NAME_MAX).join('').trim(); return /[\p{L}\p{N}\p{S}\p{P}]/u.test(t) ? t : ''; };
 export function newGame(players, seed) {
   const S = {
     v: 1, seed: seed | 0, phase: 'setup', back: null, turn: 0, turnNo: 0, step: 0, need: 'settle', last: null,

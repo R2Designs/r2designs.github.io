@@ -4,7 +4,10 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { T, artUrl } from '../theme.js';
 
-export const COLORS = ['#67E8F9', '#A78BFA', '#F5C76B', '#FF817D'];
+// Player colours: the pieces themselves, and a version of each that stays readable as text and glows on the dark screen.
+export const PNAME = ['Black', 'White', 'Blue', 'Orange'];
+export const PIECE = ['#1b1c20', '#f6f5f0', '#1b3a9c', '#cf5200'];
+export const COLORS = ['#9aa2b4', '#ffffff', '#7d9dff', '#ff9445'];
 export const TILE = ['forest', 'brick', 'rhino', 'steel', 'meteor', 'void'];
 const S3 = Math.sqrt(3);
 
@@ -64,28 +67,30 @@ export function rockBase() {
 
 // ---------- pieces ----------
 const HULL = new THREE.MeshStandardMaterial({ color: '#6a7088', metalness: 0.6, roughness: 0.4 });
-// Roads and buildings are solid blocks like classic wooden pieces: one shape, one soft matte colour per player.
-export const PIECE = ['#6fc3d3', '#b0a0e0', '#d9b56c', '#e59b8e'];
-const wood = PIECE.map((c) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.2, roughness: 0.8, metalness: 0, envMapIntensity: 0.4 }));
+// Roads and buildings are solid blocks like classic wooden pieces: one shape, one matte colour per player,
+// with a thin outline (light, or dark around white) so each stands out on every tile.
+// Black and blue are painted a touch lighter than their swatch, so light still shows the roof and walls.
+const wood = ['#3b3d46', PIECE[1], '#2348bd', '#dd5a06'].map((c, i) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: i === 1 ? 0.2 : 0.1, roughness: i ? 0.8 : 0.6, metalness: 0, envMapIntensity: 0.4 }));
+const rim = PIECE.map((_, i) => new THREE.MeshBasicMaterial({ color: i === 1 ? '#14151a' : '#f1efe8', side: THREE.BackSide }));
 const G = {};
 const geo = (k, f) => (G[k] ??= f());
 
 // An outline cut from a plank, with softly rounded edges, standing on the board and facing +z.
-function cut(pts, d) {
+function cut(pts, d, o) {
   const e = 0.012, p = new THREE.Shape(); pts.forEach(([x, y], i) => p[i ? 'lineTo' : 'moveTo'](x, y)); p.closePath();
-  return new THREE.ExtrudeGeometry(p, { depth: d - 2 * e, bevelThickness: e, bevelSize: e, bevelOffset: -e, bevelSegments: 3 }).translate(0, 0, e - d / 2);
+  return new THREE.ExtrudeGeometry(p, { depth: d - 2 * e, bevelThickness: e + o, bevelSize: e + o, bevelOffset: -e, bevelSegments: 3 }).translate(0, 0, e - d / 2);
 }
 const BLOCK = {
-  road: () => at(new RoundedBoxGeometry(0.6, 0.105, 0.115, 3, 0.012), 0, 0.053, 0),
-  settle: () => cut([[-0.145, 0], [0.145, 0], [0.145, 0.17], [0, 0.31], [-0.145, 0.17]], 0.25),
-  city: () => cut([[-0.25, 0], [0.25, 0], [0.25, 0.2], [0.02, 0.2], [0.02, 0.32], [-0.115, 0.46], [-0.25, 0.32]], 0.26),
+  road: (o) => at(new RoundedBoxGeometry(0.6 + 2 * o, 0.105 + 2 * o, 0.115 + 2 * o, 3, 0.012 + o), 0, 0.053, 0),
+  settle: (o) => cut([[-0.145, 0], [0.145, 0], [0.145, 0.17], [0, 0.31], [-0.145, 0.17]], 0.25, o),
+  city: (o) => cut([[-0.25, 0], [0.25, 0], [0.25, 0.2], [0.02, 0.2], [0.02, 0.32], [-0.115, 0.46], [-0.25, 0.32]], 0.26, o),
 };
 export const FACING = 0.5; // buildings stand turned a little, so the front and a side both show
 export function piece(kind, color) {
-  const g = new THREE.Group(), o = new THREE.Mesh(geo(kind, BLOCK[kind]), wood[color]); o.castShadow = o.receiveShadow = true; g.add(o); g.userData.kind = kind; return g;
+  const g = new THREE.Group(), o = new THREE.Mesh(geo(kind, () => BLOCK[kind](0)), wood[color]), r = new THREE.Mesh(geo(kind + 'rim', () => BLOCK[kind](0.014)), rim[color]); o.castShadow = o.receiveShadow = true; g.add(o, r); g.userData.kind = kind; return g;
 }
 const ghostMat = new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: 0.4, depthWrite: false, blending: THREE.AdditiveBlending });
-export function ghost(kind, color) { const g = piece(kind, color); g.traverse((o) => { if (o.isMesh) { o.material = ghostMat.clone(); o.material.color.set(COLORS[color]); o.castShadow = false; } }); return g; }
+export function ghost(kind, color) { const g = piece(kind, color); g.remove(g.children[1]); g.traverse((o) => { if (o.isMesh) { o.material = ghostMat.clone(); o.material.color.set(COLORS[color]); o.castShadow = false; } }); return g; }
 
 export function singularity() {
   const g = new THREE.Group(), core = new THREE.Mesh(new THREE.SphereGeometry(0.15, 32, 20), new THREE.MeshBasicMaterial({ color: '#000' }));

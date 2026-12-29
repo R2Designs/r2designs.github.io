@@ -183,7 +183,7 @@ export class Board {
   setTargets(t, onPick) {
     const key = t ? t.kind + t.ids.join() + t.color : ''; this.onPick = onPick; if (key === this.tKey) return; this.tKey = key; this.targets = t; this.marks.clear(); this.setGhost(null); this.el.style.cursor = ''; if (!t) return;
     const ring = new THREE.RingGeometry(0.1, 0.145, 32).rotateX(-Math.PI / 2), bar = new THREE.BoxGeometry(0.5, 0.02, 0.075), hex = new THREE.RingGeometry(0.84, 0.93, 6, 1).rotateX(-Math.PI / 2);
-    this.tMat = new THREE.MeshBasicMaterial({ color: t.kind === 'hex' ? '#e9d5ff' : COLORS[t.color], transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false, depthTest: false });
+    this.tMat = new THREE.MeshBasicMaterial({ color: t.kind === 'hex' ? '#e9d5ff' : t.color ? COLORS[t.color] : '#ffffff', transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false, depthTest: false });
     this.spots = t.ids.map((id) => { const o = t.kind === 'vert' ? VERT[id] : t.kind === 'edge' ? EDGE[id] : HEX[id], m = new THREE.Mesh(t.kind === 'vert' ? ring : t.kind === 'edge' ? bar : hex, this.tMat); m.position.set(o.x, 0.1, o.z); m.renderOrder = 3; if (t.kind === 'edge') m.rotation.y = -Math.atan2(VERT[o.b].z - VERT[o.a].z, VERT[o.b].x - VERT[o.a].x); this.marks.add(m); return { id, x: o.x, z: o.z, m }; });
   }
   setGhost(id) {

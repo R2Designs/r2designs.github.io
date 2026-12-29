@@ -42,3 +42,8 @@ replace the contents of `/arc/` with `dist/`, and commit only that folder.
 ## Themes
 
 `src/theme.js` lists the themes (art folder, border colours, icon colours, picture brightness). Alien art lives in `public/art/`, Terra art in `public/art/terra/`. The choice is saved per device and never affects other players in a room.
+
+## Player colours and names
+
+Pieces are black, white, dark blue and dark orange (`PIECE` in `src/three/models.js`), with a lighter version of each for text on the dark screen (`COLORS`).
+Names are typed in the solo setup or the room lobby, tidied by `cleanName` in `engine.js`, and kept on the device. Rooms accept them through `create`, `join` and `rename`, so publish the `arc` function before the site when this changes.

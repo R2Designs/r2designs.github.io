@@ -1,14 +1,15 @@
 // Game sessions. Both kinds expose the same shape: { view, act, room?, leave }.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { newGame, apply, actors, viewFor } from './shared/engine.js';
+import { newGame, apply, actors, viewFor, cleanName } from './shared/engine.js';
 import { botAction, fallback } from './shared/bot.js';
 import { call, listen } from './net.js';
 
-const BOTS = ['Vega', 'Orion', 'Lyra'];
+export const myName = { get: () => { try { return cleanName(localStorage.arcName); } catch { return ''; } }, set: (n) => { try { localStorage.arcName = cleanName(n); } catch {} } };
+export const BOTS = ['Vega', 'Orion', 'Lyra'];
 export const saved = () => { try { const s = JSON.parse(localStorage.arcSolo); return s?.state?.phase !== 'over' ? s : null; } catch { return null; } };
-export function newSolo({ rivals, level, color, name }) {
+export function newSolo({ rivals, level, color, name, names = [] }) {
   const rest = [0, 1, 2, 3].filter((c) => c !== color);
-  return { state: newGame([{ name: name || 'You', color }, ...BOTS.slice(0, rivals).map((n, i) => ({ name: n, color: rest[i], bot: true, level }))], (Math.random() * 2 ** 31) | 0) };
+  return { state: newGame([{ name: cleanName(name) || 'You', color }, ...BOTS.slice(0, rivals).map((n, i) => ({ name: cleanName(names[i]) || n, color: rest[i], bot: true, level }))], (Math.random() * 2 ** 31) | 0) };
 }
 export function stepBot(S) {
   const s = actors(S).find((i) => S.players[i].bot); if (s == null) return false;

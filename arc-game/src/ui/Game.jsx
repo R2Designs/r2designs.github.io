@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { COST, LIMIT, GOAL, actors, cards, has, pieces, pips, points, rates, roads, sites, sum, towns, victims, RES } from '../shared/engine.js';
 import { advise, stats, DNAME, DTEXT, RNAME, list } from '../shared/helper.js';
-import { COLORS } from '../three/models.js';
+import { COLORS, PIECE, PNAME } from '../three/models.js';
 import { T, artUrl } from '../theme.js';
 import { VIEWS } from '../three/board.js';
 import { play, soundOn, setSound } from '../sound.js';
 import { LogList, LogPanel, useLog } from './Log.jsx';
 import { Avatar, Bundle, Die, Icon, Picker, PieceIcon, ResIcon, Sheet, ThemePick } from './bits.jsx';
 
-const Z = [0, 0, 0, 0, 0], TINTNAME = ['cyan', 'violet', 'gold', 'coral'], cap = (s) => s[0].toUpperCase() + s.slice(1);
+const Z = [0, 0, 0, 0, 0];
 const useMedia = (q) => { const [w, set] = useState(() => matchMedia(q).matches); useEffect(() => { const m = matchMedia(q), f = () => set(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []); return w; };
 const clock = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 
@@ -121,8 +121,8 @@ export default function Game({ live, act, board, room, lost, onLeave, onAgain, s
     {!wide && !cine && handBtn}
     {views && !wide && <div className="viewmenu glass">{VIEWS.map((v) => <button key={v.id} aria-pressed={view === v.id} onClick={() => cam(v.id)}><Icon n={v.id} /><span><b>{v.name}</b><small>{v.hint}</small></span></button>)}</div>}
 
-    <div className="side"><ul className="players">{S.players.map((p, i) => { const m = mem(i), pts = points(S, i, i === S.me || S.phase === 'over'); return <li key={i} data-seat={i} className={'pl glass' + (i === S.turn ? ' pl--turn' : '')} style={{ '--c': COLORS[p.color] }}>
-      <Avatar p={p} src={m?.avatar} s={wide ? 32 : 24} /><div className="pl__name"><b>{i === S.me ? 'You' : p.name}</b><small>{m?.gone ? 'AI took over' : m?.away ? `Away, ${clock(m.back - (Date.now() - room.at))} left` : p.bot ? 'AI' : wide ? cap(TINTNAME[p.color]) : ''}</small></div>
+    <div className="side"><ul className="players">{S.players.map((p, i) => { const m = mem(i), pts = points(S, i, i === S.me || S.phase === 'over'); return <li key={i} data-seat={i} className={'pl glass' + (i === S.turn ? ' pl--turn' : '') + (i === S.me ? ' pl--me' : '')} style={{ '--c': COLORS[p.color], '--p': PIECE[p.color] }}>
+      <Avatar p={p} src={m?.avatar} s={wide ? 32 : 24} /><div className="pl__name"><b><i className="pip" />{p.name}</b><small>{m?.gone ? 'AI took over' : m?.away ? `Away, ${clock(m.back - (Date.now() - room.at))} left` : `${i === S.me && p.name !== 'You' ? 'You' : p.bot ? 'AI' : 'Player'}, ${PNAME[p.color].toLowerCase()}`}</small></div>
       <strong className="pl__pts" aria-label={`${pts} points`}>{pts}</strong>
       <div className="pl__facts"><span title="Cards in hand"><Icon n="cards" s={16} />{cards(p)}</span><span title="Discoveries"><Icon n="card" s={16} />{p.dev ? sum(p.dev) + sum(p.fresh) : p.devN}</span><span title="Longest arc" className={S.longest === i ? 'hot' : ''}><Icon n="road" s={16} />{p.road}</span><span title="Sentinels played" className={S.army === i ? 'hot' : ''}><Icon n="fleet" s={16} />{p.used[0]}</span></div>
  </li>; })}</ul>
