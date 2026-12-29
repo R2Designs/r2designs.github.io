@@ -44,17 +44,19 @@ const px = (F, x) => ((x + SPAN) / (2 * SPAN)) * F.w - 0.5;
 
 // ---------- finding the round number tokens ----------
 // A token is pale in every colour channel and the land around it is not. For each world, look for the best pale disc near the middle.
-export function findDiscs(F, reach = 0.42) {
+// `near` holds where the tokens were last time; `only` asks for a single tile.
+export function findDiscs(F, reach = 0.42, near = null, only = -1) {
   const n = F.w, u = n / (2 * SPAN), pale = new Float32Array(n * n); for (let i = 0, p = 0; i < n * n; i++, p += 4) { const r = F.d[p], g = F.d[p + 1], b = F.d[p + 2]; pale[i] = F.d[p + 3] ? Math.min(r, g, b * 1.25) - (Math.max(r, g, b) - Math.min(r, g, b)) * 0.25 : -99; }
   const ring = (k, c) => Array.from({ length: c }, (_, i) => [Math.cos((i / c) * 2 * Math.PI) * k, Math.sin((i / c) * 2 * Math.PI) * k]), get = (x, y) => { const i = Math.round(x), j = Math.round(y); return i < 0 || j < 0 || i >= n || j >= n ? -99 : pale[j * n + i]; };
   const step = Math.max(1, u * 0.045), R = [0.2, 0.235, 0.27, 0.305, 0.34], inn = ring(0.8, 12).concat(ring(0.92, 12)), out = ring(1.28, 16);
-  return HEX.map((h) => {
-    const cx = px(F, h.x), cy = px(F, h.z), lim = reach * u; let best = { s: -1e9 };
+  const one = (h, i) => {
+    const cx = px(F, near ? near[i].x : h.x), cy = px(F, near ? near[i].y : h.z), lim = reach * u; let best = { s: -1e9 };
     for (let dy = -lim; dy <= lim; dy += step) for (let dx = -lim; dx <= lim; dx += step) { if (dx * dx + dy * dy > lim * lim) continue; for (const r of R) {
       const x = cx + dx, y = cy + dy, k = r * u; let a = 0, b = 0, hi = -99, lo = 999; for (const [p, q] of inn) { const v = get(x + p * k, y + q * k); a += v; if (v < lo) lo = v; } for (const [p, q] of out) { const v = get(x + p * k, y + q * k); b += v; if (v > hi) hi = v; } a /= inn.length; b /= out.length;
       const s = a - b - Math.max(0, hi - a) * 0.35 - Math.max(0, a - lo - 30) * 0.3 - Math.hypot(dx, dy) * (30 / u); if (s > best.s) best = { s, x: ((x + 0.5) / n) * 2 * SPAN - SPAN, y: ((y + 0.5) / n) * 2 * SPAN - SPAN, r, a };
     } } return best;
-  });
+  };
+  return only < 0 ? HEX.map(one) : one(HEX[only], only);
 }
 // Snap a rough outline onto the board by lining the tokens up. Returns { H, n } where n tokens agree.
 export function snap(im, H0, { turns = [0], reach = 0.5 } = {}) {
@@ -129,9 +131,10 @@ export function readTokens(im, H, D) {
   // 6 and 8 are printed in red and the rest in black, so on any one board the four reddest tokens are a good hint
   const o = [...inks].sort((a, b) => b - a), line = (o[3] + o[4]) / 2; return all.map((m, i) => { const p = 1 / (1 + Math.exp((line - inks[i]) / 0.05)), w = m.map((v, j) => (j === 10 ? v : v * (j === 4 || j === 5 ? 0.3 + 0.7 * p : 1 - 0.7 * p))), a = sum(w); return w.map((v) => v / a); });
 }
-// How sure it is, per tile, that something stands on the number: no line-up of the token gives a readable number.
-export function covered(im, H, F, D, board) {
-  const c = readTokens(im, H, D).map((r, i) => (board[i].n ? r[10] : 0)); for (const reach of [0.3, 0.2]) { if (!c.some((v) => v > 0.4)) break; const r = readTokens(im, H, findDiscs(F, reach)); c.forEach((v, i) => { if (v > 0.4) c[i] = Math.min(v, r[i][10]); }); } return c;
+// How sure it is that something stands on the number of each asked tile: "no number" beats the number known to be there, however the token is lined up.
+export function covered(im, H, F, D, board, which) {
+  const none = (d, j) => { if (d.s > 14) d = centre(im, H, d); const m = new Float32Array(11); let n = 0; for (let k = 0; k < 6; k++) { const t = tokenPatch(im, H, d.x, d.y, d.r * [1, 0.95, 1.05][k % 3], k * 1.05); if (t) { readDigits(t).forEach((v, j) => (m[j] += Math.log(v + 0.003))); n++; } } if (!n) return 0; const e = [...m].map((v) => Math.exp(v / n)); return e[10] / (e[10] + e[j]); };
+  return which.map((i) => { const j = NUM.indexOf(board[i].n); if (j < 0) return 0; let c = none(D[i], j); for (const reach of [0.3, 0.2]) if (c > 0.4) c = Math.min(c, none(findDiscs(F, reach, null, i), j)); return c; });
 }
 // Best one-to-one match (Hungarian method). cost[row][col], rows <= cols. Returns the column of each row.
 export function match(cost) {

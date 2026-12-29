@@ -48,8 +48,8 @@ const grab = (v, w, h, c) => { if (c.width !== w || c.height !== h) { c.width = 
 function useEyes(video, ready, onMessage) {
   const w = useRef(null), pose = useRef({ H: null, w: 1, h: 1 }), cb = useRef(onMessage); cb.current = onMessage; const send = useCallback((m) => w.current?.postMessage(m), []);
   useEffect(() => {
-    if (!ready) return; const k = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); w.current = k; const big = document.createElement('canvas'), half = document.createElement('canvas'); let busy = false, gap = 500, looked = 0,  t, dead = false, sent = 0;
-    k.onmessage = ({ data: m }) => { if (m.k === 'pose') { pose.current = { H: m.H, w: pose.current.w, h: pose.current.h, shaky: m.shaky }; busy = false; } if (m.took) gap = Math.max(500, m.took * 4); cb.current(m); };
+    if (!ready) return; const k = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); w.current = k; const big = document.createElement('canvas'), half = document.createElement('canvas'); let busy = false, gap = 400, looks = 0, looked = 0, t, dead = false, sent = 0;
+    k.onmessage = ({ data: m }) => { if (m.k === 'pose') { pose.current = { H: m.H, w: pose.current.w, h: pose.current.h, shaky: m.shaky }; busy = false; } if (m.took) gap = Math.max(400, m.took * (++looks > 6 ? 2 : 1.2)); cb.current(m); };
     k.onerror = () => { busy = false; };
     const tick = () => {
       if (dead) return; const v = video.current; t = setTimeout(tick, 40); if (busy && performance.now() - sent < 4000) return; if (document.hidden || !v?.videoWidth) return;
