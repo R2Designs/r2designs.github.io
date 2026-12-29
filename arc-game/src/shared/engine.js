@@ -288,7 +288,7 @@ const RULES = {
     if (a.give === a.get || p.res[a.give] < k) fail('You need ' + k + ' of that resource');
     if (!S.bank[a.get]) fail('The bank has none left');
     p.res[a.give] -= k; S.bank[a.give] += k; p.res[a.get]++; S.bank[a.get]--;
-    note(S, 'bank', { p: s, give: a.give, get: a.get, k });
+    note(S, 'bank', { p: s, give: a.give, get: a.get, n: k });
   },
   offer(S, s, a, p) {
     if (S.phase !== 'main') fail('Roll first');

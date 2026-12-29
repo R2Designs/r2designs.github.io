@@ -84,3 +84,8 @@ test('speed for win-odds simulation', () => {
   while (performance.now() - t < 3000) { const S = mk(4, n++); S.log = null; let k = 0; while (S.phase !== 'over' && k++ < 3000) { const s = actors(S)[0]; apply(S, s, choose(S, s, Math.random, false)); } }
   console.log((3000 / n).toFixed(1), 'ms per full game');
 });
+
+test('a bank trade is logged under its own name, with its rate', () => {
+  const S = newGame([{ name: 'A', color: 0 }, { name: 'B', color: 1 }], 5); S.phase = 'main'; S.turn = 0; S.players[0].res = [4, 0, 0, 0, 0];
+  apply(S, 0, { t: 'bank', give: 0, get: 3 }); const l = S.log.at(-1); assert.equal(l.k, 'bank'); assert.equal(l.n, 4); assert.deepEqual(S.players[0].res, [0, 0, 0, 1, 0]);
+});

@@ -4,7 +4,8 @@ import { advise, stats, DNAME, DTEXT, RNAME, list } from '../shared/helper.js';
 import { COLORS, TINT } from '../three/models.js';
 import { VIEWS } from '../three/board.js';
 import { play, soundOn, setSound } from '../sound.js';
-import { artUrl, Avatar, Bundle, Icon, Picker, ResIcon, Sheet } from './bits.jsx';
+import { LogList, LogPanel, useLog } from './Log.jsx';
+import { artUrl, Avatar, Bundle, Die, Icon, Picker, ResIcon, Sheet } from './bits.jsx';
 
 const Z = [0, 0, 0, 0, 0], TINTNAME = ['cyan', 'violet', 'gold', 'coral'], cap = (s) => s[0].toUpperCase() + s.slice(1);
 const useWide = () => { const q = '(min-width: 960px)', [w, set] = useState(() => matchMedia(q).matches); useEffect(() => { const m = matchMedia(q), f = () => set(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []); return w; };
@@ -18,7 +19,7 @@ function useStage(live, board) {
     const fresh = seen.current == null ? [] : S.log.filter((l) => l.i > seen.current); seen.current = S.logN - 1;
     const show = () => { board.setState(S); setView(S); if (fresh.length) setEvents(fresh); };
     const roll = fresh.find((l) => l.k === 'roll');
-    if (roll) { board.roll(roll.d); play('dice'); setTimeout(() => { show(); setTimeout(next, 250); }, 1250); } else { show(); setTimeout(next, q.current.length ? 60 : 0); }
+    if (roll) { board.roll(roll.d); play('dice'); setTimeout(() => { show(); setTimeout(next, 800); }, 1250); } else { show(); setTimeout(next, q.current.length ? 60 : 0); }
   }, [board]);
   useEffect(() => { if (!live) return; q.current.push(live); if (!busy.current) next(); }, [live, next]);
   return [view, events];
@@ -36,7 +37,7 @@ function fly(board, S, l) {
 
 function tell(l, S) {
   const n = (i) => (i === S.me ? 'You' : S.players[i].name), me = l.p === S.me, r = (i) => RNAME[i].toLowerCase();
-  switch (l.k) {
+  switch (typeof l.k === 'number' ? 'bank' : l.k) {
     case 'settle': return me ? null : `${n(l.p)} built an outpost`; case 'city': return me ? null : `${n(l.p)} raised a citadel`;
     case 'dev': return me ? null : `${n(l.p)} bought a discovery`; case 'play': return me ? null : `${n(l.p)} played ${DNAME[l.c]}`;
     case 'steal': return me || l.o === S.me ? `${n(l.p)} took ${l.r == null ? 'a card' : '1 ' + r(l.r)} from ${l.o === S.me ? 'you' : n(l.o)}` : `${n(l.p)} took a card from ${n(l.o)}`;
@@ -48,18 +49,19 @@ function tell(l, S) {
 }
 
 export default function Game({ live, act, board, room, lost, onLeave, onAgain, solo }) {
-  const [S, events] = useStage(live, board), wide = useWide(), [mode, setMode] = useState(null), [sheet, setSheet] = useState(null), [pend, setPend] = useState(null), [vic, setVic] = useState(null);
-  const [help, setHelp] = useState(() => localStorage.arcHelp !== 'off'), [open, setOpen] = useState(false), [toasts, setToasts] = useState([]), [view, setCam] = useState('orbit'), [views, setViews] = useState(false), [busy, setBusy] = useState(false), [odds, setOdds] = useState(null);
+  const [S, events] = useStage(live, board), log = useLog(S), wide = useWide(), [mode, setMode] = useState(null), [sheet, setSheet] = useState(null), [pend, setPend] = useState(null), [vic, setVic] = useState(null);
+  const [help, setHelp] = useState(() => localStorage.arcHelp !== 'off'), [open, setOpen] = useState(false), [toasts, setToasts] = useState([]), [view, setCam] = useState('orbit'), [views, setViews] = useState(false), [hand, setHand] = useState(false), [busy, setBusy] = useState(false), [odds, setOdds] = useState(null);
   const [, beat] = useState(0); useEffect(() => { if (!room) return; const t = setInterval(() => beat((n) => n + 1), 1000); return () => clearInterval(t); }, [!!room]);
   const toast = useCallback((text, bad) => { if (!text) return; const id = Math.random(); setToasts((t) => [...t.slice(-2), { id, text, bad }]); setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), bad ? 4200 : 3600); }, []);
   const go = useCallback(async (a) => { if (busy) return false; setBusy(true); setPend(null); setVic(null); try { await act(a); play('tap'); return true; } catch (e) { play('no'); toast(e.message, true); return false; } finally { setBusy(false); } }, [act, busy, toast]);
+  useEffect(() => { board.setHand(hand); return () => board.setHand(false); }, [board, hand]);
   const cam = useCallback((id) => { setCam(id); setViews(false); board.go(id); }, [board]);
 
   const stale = !!S && !!live && live.v > S.v; // results still landing on the board
   const mine = !!S && !stale && actors(S).includes(S.me), turn = !!S && S.turn === S.me, me = S?.players[S.me];
   const canHelp = !(room?.forfeited), advice = useMemo(() => (S && help && canHelp ? advise(S) : null), [S, help, canHelp]);
 
-  useEffect(() => { if (!S || !events.length) return; for (const l of events) { toast(tell(l, S)); if (l.k === 'gain') { board.flashHexes([...new Set(l.from.map((f) => f[0]))]); fly(board, S, l); if (sum(l.all[S.me])) play('gain'); } if (['settle', 'road', 'city'].includes(l.k)) play('build'); if (l.k === 'robber') play('rift'); if (l.k === 'turn' && l.p === S.me) play('turn'); if (l.k === 'win') play('win'); } }, [events]);
+  useEffect(() => { if (!S || !events.length) return; for (const l of events) { if (!wide || l.k === 'gain' || l.p === S.me || l.o === S.me) toast(tell(l, S)); /* on wide screens the log covers the rest */ if (l.k === 'gain') { board.flashHexes([...new Set(l.from.map((f) => f[0]))]); fly(board, S, l); if (sum(l.all[S.me])) play('gain'); } if (['settle', 'road', 'city'].includes(l.k)) play('build'); if (l.k === 'robber') play('rift'); if (l.k === 'turn' && l.p === S.me) play('turn'); if (l.k === 'win') play('win'); } }, [events]);
   useEffect(() => { setMode(null); setPend(null); setVic(null); }, [S?.turn, S?.phase, S?.offer]);
   useEffect(() => { if (S && turn && S.phase !== 'main') setSheet((s) => (s === 'trade' ? null : s)); }, [S?.phase, turn]);
 
@@ -87,7 +89,7 @@ export default function Game({ live, act, board, room, lost, onLeave, onAgain, s
 
   const cine = view === 'cinema', showHelp = S?.phase !== 'over' && help && canHelp && !cine && (wide || open);
   useEffect(() => { board.setInset(cine ? { l: 0, r: 0, t: 0, b: 0 } : wide ? { l: 264, r: help && canHelp ? 376 : 0, t: 72, b: 168 } : { l: 0, r: 0, t: 136, b: 224 }); }, [cine, wide, help, canHelp, board]);
-  useEffect(() => { const f = (e) => { if (e.metaKey || e.ctrlKey || /INPUT|TEXTAREA/.test(e.target.tagName)) return; const v = VIEWS[+e.key - 1]; if (v) cam(v.id); else if (e.key === 'Escape') { setMode(null); setViews(false); if (cine) cam('orbit'); } else if (e.key === 'h') toggleHelp(); }; addEventListener('keydown', f); return () => removeEventListener('keydown', f); });
+  useEffect(() => { const f = (e) => { if (e.metaKey || e.ctrlKey || /INPUT|TEXTAREA/.test(e.target.tagName)) return; const v = VIEWS[+e.key - 1]; if (v) cam(v.id); else if (e.key === 'Escape') { setMode(null); setViews(false); if (cine) cam('orbit'); } else if (e.key === 'h') toggleHelp(); else if (e.key === 'm') setHand((v) => !v); }; addEventListener('keydown', f); return () => removeEventListener('keydown', f); });
   const toggleHelp = () => { if (!wide && help) return setOpen((o) => !o); const v = !help; setHelp(v); localStorage.arcHelp = v ? 'on' : 'off'; setOpen(v); if (!v) setOdds(null); };
 
   if (!S) return <div className="center"><p className="pill glass">Setting up the board</p></div>;
@@ -100,30 +102,38 @@ export default function Game({ live, act, board, room, lost, onLeave, onAgain, s
   const doHint = async (a) => { if (a.t === 'offer') { setSheet('trade'); return; } await go(a); setMode(null); };
   const devs = me?.dev ? sum(me.dev) + sum(me.fresh) : 0;
 
+  const lastRoll = S.dice && S.phase !== 'setup' && <span className="status__roll" role="img" aria-label={`Last roll: ${S.dice[0]} and ${S.dice[1]}, total ${sum(S.dice)}`}><Die n={S.dice[0]} /><Die n={S.dice[1]} /><b className="status__dice">{sum(S.dice)}</b></span>;
+
+  const handBtn = <button className={'ib glass ib--hand' + (hand ? ' on' : '')} aria-pressed={hand} aria-label="Move the map" title="Drag to move the map (M). Pick a view to centre it again." onClick={() => { setViews(false); setHand(!hand); }}><Icon n="hand" /></button>;
+
   return <div className={'game' + (cine ? ' game--cine' : '') + (help && canHelp && wide ? ' game--help' : '')} style={{ '--me': COLORS[me.color] }}>
     <header className="top">
       <button className="ib glass" onClick={() => setSheet('menu')} aria-label="Menu"><Icon n="menu" /></button>
-      <div className={'status glass' + (mine ? ' status--me' : '')} style={{ '--c': COLORS[who.color] }} role="status" aria-live="polite"><i /><span>{status}</span>{S.dice && S.phase !== 'setup' && <b className="status__dice" title="Last roll">{sum(S.dice)}</b>}{idle != null && idle < 45000 && idle > 0 && !who.bot && <b className="status__time">{clock(idle)}</b>}</div>
+      <div className={'status glass' + (mine ? ' status--me' : '')} style={{ '--c': COLORS[who.color] }} role="status" aria-live="polite"><i /><span>{status}</span>{wide && lastRoll}{idle != null && idle < 45000 && idle > 0 && !who.bot && <b className="status__time">{clock(idle)}</b>}</div>
       {wide ? <nav className="views glass" aria-label="Camera">{VIEWS.map((v, i) => <button key={v.id} aria-pressed={view === v.id} title={`${v.hint} (${i + 1})`} onClick={() => cam(v.id)}><Icon n={v.id} s={18} />{v.name}</button>)}</nav> : <button className="ib glass" aria-label="Change camera" aria-expanded={views} onClick={() => setViews(!views)}><Icon n="eye" /></button>}
+      {wide && handBtn}
       {canHelp && <button className={'ib glass ib--help' + (help ? ' on' : '')} onClick={toggleHelp} aria-pressed={wide ? help : open} aria-label="AI helper"><Icon n="spark" /></button>}
     </header>
+    {!wide && !cine && handBtn}
     {views && !wide && <div className="viewmenu glass">{VIEWS.map((v) => <button key={v.id} aria-pressed={view === v.id} onClick={() => cam(v.id)}><Icon n={v.id} /><span><b>{v.name}</b><small>{v.hint}</small></span></button>)}</div>}
 
-    <ul className="players">{S.players.map((p, i) => { const m = mem(i), pts = points(S, i, i === S.me || S.phase === 'over'); return <li key={i} data-seat={i} className={'pl glass' + (i === S.turn ? ' pl--turn' : '')} style={{ '--c': COLORS[p.color] }}>
+    <div className="side"><ul className="players">{S.players.map((p, i) => { const m = mem(i), pts = points(S, i, i === S.me || S.phase === 'over'); return <li key={i} data-seat={i} className={'pl glass' + (i === S.turn ? ' pl--turn' : '')} style={{ '--c': COLORS[p.color] }}>
       <Avatar p={p} src={m?.avatar} s={wide ? 40 : 24} /><div className="pl__name"><b>{i === S.me ? 'You' : p.name}</b><small>{m?.gone ? 'AI took over' : m?.away ? `Away, ${clock(m.back - (Date.now() - room.at))} left` : p.bot ? 'AI' : wide ? cap(TINTNAME[p.color]) : ''}</small></div>
       <strong className="pl__pts" aria-label={`${pts} points`}>{pts}</strong>
       <div className="pl__facts"><span title="Cards in hand"><Icon n="cards" s={16} />{cards(p)}</span><span title="Discoveries"><Icon n="card" s={16} />{p.dev ? sum(p.dev) + sum(p.fresh) : p.devN}</span><span title="Longest arc" className={S.longest === i ? 'hot' : ''}><Icon n="road" s={16} />{p.road}</span><span title="Sentinels played" className={S.army === i ? 'hot' : ''}><Icon n="fleet" s={16} />{p.used[0]}</span></div>
-    </li>; })}</ul>
+ </li>; })}</ul>
+      {wide && !cine && <LogPanel items={log} S={S} />}</div>
 
+    {!wide && !cine && lastRoll && <div className="lastroll glass">{lastRoll}</div>}
     <div className="toasts" aria-live="polite">{lost && <p className="toast glass toast--bad">Connection lost. Reconnecting.</p>}{toasts.filter((t) => !t.bad).map((t) => <p key={t.id} className="toast glass">{t.text}</p>)}</div>
     <div className="toasts toasts--bad" role="alert">{toasts.filter((t) => t.bad).map((t) => <p key={t.id} className="toast glass toast--bad">{t.text}</p>)}</div>
 
     {!cine && <footer className="dock">
       {pend != null && <div className="confirm glass"><span>{target?.t === 'robber' ? 'Move the singularity here?' : `Build ${target?.t === 'road' ? 'an arc' : target?.t === 'city' ? 'a citadel' : 'an outpost'} here?`}</span><button className="btn btn--ghost" onClick={() => setPend(null)}>Cancel</button><button className="btn" disabled={busy} onClick={() => place(pend)}>Confirm</button></div>}
-      {!wide && help && canHelp && !open && advice?.title && pend == null && <button className="tip glass" onClick={() => setOpen(true)}><Icon n="spark" s={18} /><span><b>{advice.title}</b></span></button>}
+      {!wide && pend == null && <div className="tips">{help && canHelp && !open && advice?.title && <button className="tip glass" onClick={() => setOpen(true)}><Icon n="spark" s={18} /><span><b>{advice.title}</b></span></button>}<button className="tip tip--log glass" onClick={() => setSheet('log')}><Icon n="log" s={18} /><b>Log</b></button></div>}
       <div className="bar glass">
         <div className="hand" aria-label="Your resources">{(me.res ?? Z).map((n, r) => <div key={r} data-res={r} className={'cardx' + (n ? '' : ' cardx--0')} style={{ backgroundImage: `url(${artUrl('cards/card-' + RES[r])})`, '--t': TINT[r] }} title={RNAME[r]}><b>{n}</b><small>{RNAME[r]}</small>{advice?.reserve?.hold[r] > 0 && <em title="Worth keeping">Keep {advice.reserve.hold[r]}</em>}</div>)}</div>
-        <div className="builds">{build.map((b) => { const pay = me.res && has(me, COST[b.k]), ok = free && pay && b.ok; return <button key={b.k} className={'bld' + (ok ? ' bld--ok' : '') + (mode === b.k ? ' bld--on' : '')} disabled={!ok} onClick={() => (b.k === 'dev' ? go({ t: 'dev' }) : setMode(mode === b.k ? null : b.k))} aria-pressed={mode === b.k}><img src={artUrl(b.img + (b.k === 'dev' ? '' : TINTNAME[me.color]))} alt="" /><b>{b.name}</b><span className="bld__cost">{COST[b.k].flatMap((n, r) => Array.from({ length: n }, (_, j) => <ResIcon key={r + '-' + j} r={r} s={16} />))}</span></button>; })}</div>
+        <div className="builds">{build.map((b) => { const pay = me.res && has(me, COST[b.k]), ok = free && pay && b.ok; return <button key={b.k} className={'bld' + (ok ? ' bld--ok' : '') + (mode === b.k ? ' bld--on' : '')} disabled={!ok} onClick={() => (b.k === 'dev' ? go({ t: 'dev' }) : setMode(mode === b.k ? null : b.k))} aria-pressed={mode === b.k}><img src={artUrl(b.img + (b.k === 'dev' ? '' : TINTNAME[me.color]))} alt="" /><b>{b.name}</b><span className="bld__cost">{COST[b.k].map((n, r) => n > 0 && <span key={r}>{n > 1 && n}<ResIcon r={r} s={16} /></span>)}</span></button>; })}</div>
         <div className="acts">
           <button className="btn btn--soft" disabled={!free} onClick={() => setSheet('trade')}><Icon n="swap" /><span>Trade</span></button>
           <button className="btn btn--soft" onClick={() => setSheet('dev')}><Icon n="card" /><span>Cards</span>{devs > 0 && <i className="dot">{devs}</i>}</button>
@@ -137,6 +147,7 @@ export default function Game({ live, act, board, room, lost, onLeave, onAgain, s
     {vic && <Sheet title="Take a card from" onClose={() => setVic(null)}><div className="rows">{vic.v.map((i) => <button key={i} className="row" onClick={() => go({ t: 'robber', hex: vic.hex, from: i })}><Avatar p={S.players[i]} /><b>{S.players[i].name}</b><span className="muted">{cards(S.players[i])} cards, {points(S, i, false)} points</span></button>)}</div></Sheet>}
     {S.phase === 'discard' && S.discard[S.me] && <Discard key={S.turnNo} n={S.discard[S.me]} me={me} go={go} busy={busy} tip={advice?.act?.t === 'discard' ? advice.act.res : null} />}
     {S.offer && (turn ? <Outgoing S={S} go={go} busy={busy} /> : S.offer.reply[S.me] == null && me.res && <Incoming key={S.logN} S={S} go={go} busy={busy} tip={advice} />)}
+    {sheet === 'log' && <Sheet title="Game log" onClose={() => setSheet(null)}><div className="log log--sheet"><LogList items={log} S={S} /></div></Sheet>}
     {sheet === 'trade' && free && <Trade S={S} go={go} busy={busy} onClose={() => setSheet(null)} start={advice?.act?.t === 'offer' ? advice.act : null} />}
     {sheet === 'dev' && <Devs S={S} me={me} go={go} can={turn && !S.devPlayed && !S.offer && !S.free && ['roll', 'main'].includes(S.phase) && !busy && !stale} onClose={() => setSheet(null)} />}
     {sheet === 'menu' && <Menu room={room} solo={solo} onRules={() => setSheet('rules')} onLeave={onLeave} onClose={() => setSheet(null)} />}

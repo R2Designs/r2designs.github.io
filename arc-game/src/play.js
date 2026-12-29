@@ -6,9 +6,9 @@ import { call, listen } from './net.js';
 
 const BOTS = ['Vega', 'Orion', 'Lyra'];
 export const saved = () => { try { const s = JSON.parse(localStorage.arcSolo); return s?.state?.phase !== 'over' ? s : null; } catch { return null; } };
-export function newSolo({ rivals, level, color, world, name }) {
+export function newSolo({ rivals, level, color, name }) {
   const rest = [0, 1, 2, 3].filter((c) => c !== color);
-  return { world, state: newGame([{ name: name || 'You', color }, ...BOTS.slice(0, rivals).map((n, i) => ({ name: n, color: rest[i], bot: true, level }))], (Math.random() * 2 ** 31) | 0) };
+  return { state: newGame([{ name: name || 'You', color }, ...BOTS.slice(0, rivals).map((n, i) => ({ name: n, color: rest[i], bot: true, level }))], (Math.random() * 2 ** 31) | 0) };
 }
 export function stepBot(S) {
   const s = actors(S).find((i) => S.players[i].bot); if (s == null) return false;

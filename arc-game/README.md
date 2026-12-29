@@ -19,7 +19,7 @@ That shortcut and its local room server do not exist in the built site.
 - `src/shared/bot.js`: strategy for AI players. Sees only what a player in that seat could see.
 - `src/shared/helper.js`: advice, statistics and win-odds simulations.
 - `src/shared/rooms.js`: rooms, AI cover for absent players, the 5-minute return window.
-- `src/three/`: board, models, planets and cameras. `src/ui/`: screens and controls.
+- `src/three/`: board, models, space and cameras. `src/ui/`: screens and controls.
 - `supabase/`: tables and the `arc` function. The function deploys with `rooms.js`, `engine.js`
   and `bot.js` beside its `index.js`; redeploy it whenever any of those change.
   It checks every login itself, so its "Verify JWT with legacy secret" setting must be off:

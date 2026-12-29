@@ -7,7 +7,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { HEX, VERT, EDGE } from '../shared/engine.js';
 import { Space } from './space.js';
-import { loadArt, tileTop, rockBase, PROPS, scatter, rng, piece, ghost, singularity, token, dock, dockLabel, die, FACE_ROT, COLORS, TINT, WASH } from './models.js';
+import { loadArt, tileTop, rockBase, rng, piece, ghost, singularity, token, dock, dockLabel, die, FACE_ROT, COLORS, TINT, FRAME, tileMaterial, tileFrame, tileTrim } from './models.js';
 
 export const VIEWS = [
   { id: 'orbit', name: 'Command', hint: 'Angled view of the whole board' },
@@ -26,30 +26,44 @@ export class Board {
     this.el = el; const lite = (this.lite = Math.min(innerWidth, innerHeight) < 700 || navigator.hardwareConcurrency <= 4);
     this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const r = (this.r = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }));
-    this.dpr = Math.min(devicePixelRatio, lite ? 1.75 : 2); r.setPixelRatio(this.dpr); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
+    this.fine = this.best(); this.dpr = this.fine; r.setPixelRatio(this.dpr); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1; // keeps strong colours strong
     el.appendChild(r.domElement);
     this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(40, 1, 0.05, 400); this.cam.position.set(0, 9, 12); this.scene.add(this.cam);
     this.space = new Space(r, this.scene, lite);
-    this.ctl = new OrbitControls(this.cam, r.domElement); Object.assign(this.ctl, { enableDamping: true, dampingFactor: 0.07, minDistance: 1.6, maxDistance: 34, maxPolarAngle: 1.52, rotateSpeed: 0.7, zoomSpeed: 0.8 });
-    this.ctl.addEventListener('start', () => { this.fly = null; if (this.view === 'cinema') this.free = true; });
+    this.ctl = new OrbitControls(this.cam, r.domElement); Object.assign(this.ctl, { enableDamping: true, dampingFactor: 0.07, minDistance: 1.6, maxDistance: 34, maxPolarAngle: 1.52, rotateSpeed: 0.7, zoomSpeed: 0.8, screenSpacePanning: false, maxTargetRadius: 6 }); // sliding can never lose the board
+    this.ctl.addEventListener('start', () => { this.fly = null; if (this.view === 'cinema' || this.hand) this.free = true; });
     this.comp = new EffectComposer(r, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }));
-    this.comp.addPass(new RenderPass(this.scene, this.cam)); this.bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.42, 0.55, 0.86); this.comp.addPass(this.bloom); this.comp.addPass(new OutputPass());
+    this.comp.addPass(new RenderPass(this.scene, this.cam)); this.bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.14, 0.5, 0.92); this.comp.addPass(this.bloom); this.comp.addPass(new OutputPass());
     this.map = new THREE.Group(); this.built = new THREE.Group(); this.marks = new THREE.Group(); this.hints = new THREE.Group(); this.fx = new THREE.Group(); this.scene.add(this.map, this.built, this.marks, this.hints, this.fx);
-    this.inset = { l: 0, r: 0, t: 0, b: 0 }; this.anim = new Set(); this.have = {}; this.targets = null; this.tokens = []; this.view = 'orbit'; this.world = -1; this.slow = 0;
+    this.inset = { l: 0, r: 0, t: 0, b: 0 }; this.anim = new Set(); this.have = {}; this.targets = null; this.tokens = []; this.view = 'orbit'; this.slow = 0;
     this.makeDice(); this.input();
     this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(el); this.resize();
     this.clock = new THREE.Timer(); r.setAnimationLoop(() => this.frame());
   }
-  async load(tick) { await Promise.all([document.fonts.load('900 100px "Archivo Variable"').catch(() => {}), (async () => { this.art = await loadArt(this.r, tick); })()]); this.tops = this.art.heights.map((h, i) => tileTop(i, h, this.lite ? 18 : 26)); this.rock = rockBase(); }
+  async load(tick) { await Promise.all([document.fonts.load('900 100px "Archivo Variable"').catch(() => {}), (async () => { this.art = await loadArt(this.r, this.lite, tick); })()]); this.top = tileTop(); this.frameGeo = tileFrame(); this.trimGeo = tileTrim(); this.rock = rockBase(); }
   dispose() { this.dead = true; this.r.setAnimationLoop(null); this.ro.disconnect(); this.ctl.dispose(); this.unbind(); this.comp.dispose(); this.r.dispose(); this.r.domElement.remove(); }
 
+  // ---------- sharpness ----------
+  // Match the screen, and draw above it on ordinary (non-Retina) displays, within a sane pixel count.
+  best() { const w = this.el.clientWidth || innerWidth, h = this.el.clientHeight || innerHeight, want = this.lite ? Math.min(devicePixelRatio, 2.25) : Math.max(2, Math.min(devicePixelRatio, 2.5)); return Math.max(1, Math.min(want, Math.sqrt((this.lite ? 4e6 : 9e6) / (w * h)))); }
+  setDpr(v) { this.dpr = v; this.r.setPixelRatio(v); this.comp.setPixelRatio(v); this.space.starMat.uniforms.dpr.value = v; }
+  // Only trade sharpness for speed when it truly helps: try one step down, keep it only if frames
+  // get faster (a 30fps power-saving cap does not), and climb back once there is room again.
+  govern(ms) {
+    const q = (this.q ??= { n: -90, sum: 0, wait: 20, calm: 0, from: 0, hold: 0 }); if (document.hidden || ms > 400) { q.n = Math.min(q.n, 0); q.sum = 0; return; }
+    if (++q.n <= 0) return; q.sum += ms; if (q.n < 60) return; const avg = q.sum / q.n; q.n = -6; q.sum = 0; q.hold -= (avg * 60) / 1000;
+    if (q.from) { const { from, was } = q; q.from = 0; if (avg > was * 0.88) { this.setDpr(from); q.hold = 90; } return; }
+    const low = this.fine * 0.7; if (avg > 30 && q.hold <= 0 && this.dpr > low + 0.01) { q.from = this.dpr; q.was = avg; q.calm = 0; this.setDpr(Math.max(low, this.dpr * 0.84)); if (q.up) { q.wait = Math.min(300, q.wait * 2); q.up = false; } return; }
+    if (this.dpr < this.fine - 0.01 && avg < 21) { q.calm += (avg * 60) / 1000; if (q.calm > q.wait) { q.calm = 0; q.up = true; this.setDpr(Math.min(this.fine, this.dpr / 0.84)); } } else q.calm = 0;
+  }
+
   resize() {
+    const f = this.best(); if (Math.abs(f - this.fine) > 0.01) { this.dpr = f * (this.dpr / this.fine); this.fine = f; this.r.setPixelRatio(this.dpr); }
     const w = this.el.clientWidth || 1, h = this.el.clientHeight || 1; this.w = w; this.h = h; this.r.setSize(w, h); this.comp.setPixelRatio(this.dpr); this.comp.setSize(w, h); this.space.starMat.uniforms.dpr.value = this.dpr;
-    this.cam.aspect = w / h; this.offset(); if (!this.fly && !this.free) this.go(this.view, 0);
+    this.cam.aspect = w / h; this.offset(); if (!this.free) this.go(this.view, 0);
   }
   offset() { const i = this.inset; this.cam.setViewOffset(this.w, this.h, (i.r - i.l) / 2, (i.b - i.t) / 2, this.w, this.h); this.cam.updateProjectionMatrix(); }
   setInset(i) { const o = this.inset; if (o.l === i.l && o.r === i.r && o.t === i.t && o.b === i.b) return; this.inset = i; this.offset(); if (!this.free) this.go(this.view, 700); }
-  setWorld(i) { if (i !== this.world) { this.world = i; this.space.set(i); } }
 
   // ---------- cameras ----------
   pose(id) {
@@ -70,6 +84,12 @@ export class Board {
     const s = (c, t) => new THREE.Spherical().setFromVector3(c.clone().sub(t)); const a = s(this.cam.position, this.ctl.target), b = s(p.p, p.t); b.theta = a.theta + (((b.theta - a.theta + Math.PI) % 6.2832) + 6.2832) % 6.2832 - Math.PI;
     this.fly = { a, b, ta: this.ctl.target.clone(), tb: p.t, fa: this.cam.fov, fb: p.fov, t: 0, d: ms / 1000 };
   }
+  // Hand tool: one finger or the left button slides the map; turning moves to two fingers or the right button.
+  setHand(on) {
+    this.hand = on; const { ROTATE, PAN, DOLLY } = THREE.MOUSE, T = THREE.TOUCH;
+    this.ctl.mouseButtons = { LEFT: on ? PAN : ROTATE, MIDDLE: DOLLY, RIGHT: on ? ROTATE : PAN }; this.ctl.touches = { ONE: on ? T.PAN : T.ROTATE, TWO: on ? T.DOLLY_ROTATE : T.DOLLY_PAN }; this.cursor();
+  }
+  cursor(over, held) { this.el.style.cursor = this.hand && held ? 'grabbing' : over ? 'pointer' : this.hand ? 'grab' : ''; }
   project(x, y, z) { const v = V(x, y, z).project(this.cam); return { x: ((v.x + 1) / 2) * this.w, y: ((1 - v.y) / 2) * this.h, ok: v.z < 1 }; }
   hexPoint(h) { return this.project(HEX[h].x, 0.3, HEX[h].z); }
 
@@ -90,34 +110,25 @@ export class Board {
   }
   buildMap(S) {
     this.map.clear(); this.built.clear(); this.have = {}; this.tokens = []; this.fresh = true; this.robAt = null; const r = rng(S.hexes.reduce((a, h, i) => (a * 31 + h.t * 13 + h.n + i) | 0, 7));
-    const spots = PROPS.map(() => []), rock = new THREE.InstancedMesh(this.rock, new THREE.MeshStandardMaterial({ color: '#31383d', roughness: 0.92, metalness: 0.15, flatShading: true }), 19), m = new THREE.Matrix4(); rock.receiveShadow = true;
-    this.tileMat ??= this.art.tiles.map((map, i) => new THREE.MeshStandardMaterial({ map, color: WASH[i], roughness: 0.82, metalness: 0.05, emissive: WASH[i], emissiveMap: map, emissiveIntensity: 0.16 }));
+    const seen = {}, rock = new THREE.InstancedMesh(this.rock, new THREE.MeshStandardMaterial({ color: '#31383d', roughness: 0.92, metalness: 0.15, flatShading: true }), 19), m = new THREE.Matrix4(); rock.receiveShadow = true;
+    const frames = new THREE.InstancedMesh(this.frameGeo, new THREE.MeshLambertMaterial(), 19), trims = new THREE.InstancedMesh(this.trimGeo, new THREE.MeshBasicMaterial(), 19), tone = new THREE.Color(), white = new THREE.Color('#ffffff'); frames.receiveShadow = frames.castShadow = true;
+    this.tileMat ??= this.art.tiles.map((map, i) => tileMaterial(map, i, this.art.means[i]));
     this.tileMesh = S.hexes.map((h, i) => {
-      const H = HEX[i], turn = (Math.floor(r() * 6) * Math.PI) / 3, t = new THREE.Mesh(this.tops[h.t], this.tileMat[h.t]); t.position.set(H.x, 0, H.z); t.rotation.y = turn; t.receiveShadow = true; this.map.add(t);
-      m.makeRotationY((Math.floor(r() * 6) * Math.PI) / 3).setPosition(H.x, -0.004, H.z); rock.setMatrixAt(i, m);
-      const c = Math.cos(-turn), s = Math.sin(-turn);
-      for (const o of scatter(h.t, r)) spots[h.t].push({ ...o, x: H.x + o.x * c - o.z * s, z: H.z + o.x * s + o.z * c, y: 0.015 });
+      const H = HEX[i], t = new THREE.Mesh(this.top, this.tileMat[h.t]); t.position.set(H.x, -0.045, H.z); if (((seen[h.t] = (seen[h.t] ?? 0) + 1) & 1) === 0) t.scale.x = -1; // pictures stay the right way up; every other one is mirrored
+      t.receiveShadow = true; this.map.add(t);
+      m.makeRotationY((Math.floor(r() * 6) * Math.PI) / 3).setPosition(H.x, -0.075, H.z); rock.setMatrixAt(i, m);
+      m.makeTranslation(H.x, 0, H.z); frames.setMatrixAt(i, m); trims.setMatrixAt(i, m); frames.setColorAt(i, tone.set(FRAME[h.t])); trims.setColorAt(i, tone.lerp(white, 0.55));
       if (h.n) { const k = token(h.n); k.position.set(H.x, 0.2, H.z); k.userData.hex = i; this.map.add(k); this.tokens.push(k); }
       return t;
     });
-    this.map.add(rock);
-    const q = new THREE.Quaternion(), e = new THREE.Euler(), sc = V(1, 1, 1), p = V(0, 0, 0);
-    PROPS.forEach((P, t) => P.parts.forEach(([g, mat]) => {
-      const im = new THREE.InstancedMesh((P.geo ??= new Map()).get(g) ?? (P.geo.set(g, g()), P.geo.get(g)), mat, spots[t].length);
-      spots[t].forEach((o, i) => { m.compose(p.set(o.x, o.y, o.z), q.setFromEuler(e.set(o.lx, o.ry, o.lz)), sc.setScalar(o.s)); im.setMatrixAt(i, m); }); im.castShadow = !(this.lite && t === 3); im.receiveShadow = true; this.map.add(im);
-    }));
-    // glowing seams between worlds
-    const seam = new THREE.InstancedMesh(new THREE.BoxGeometry(0.97, 0.012, 0.022), new THREE.MeshBasicMaterial({ color: new THREE.Color('#5fb8ff').multiplyScalar(0.75) }), EDGE.length);
-    EDGE.forEach((E, i) => { m.makeRotationY(-Math.atan2(VERT[E.b].z - VERT[E.a].z, VERT[E.b].x - VERT[E.a].x)).setPosition(E.x, -0.035, E.z); seam.setMatrixAt(i, m); }); this.map.add(seam);
+    this.map.add(rock, frames, trims);
     // docks with light bridges to their two corners
     this.docks = S.docks.map((d) => {
       const E = EDGE[d.e], h = HEX[E.h[0]], n = V(E.x - h.x, 0, E.z - h.z).normalize(), g = dock(d.t); g.position.set(E.x + n.x * 0.62, -0.02, E.z + n.z * 0.62); this.map.add(g);
-      const l = dockLabel(d.t, d.t < 5 ? this.art.icons[d.t] : null); l.position.set(E.x + n.x * 0.78, 0.42, E.z + n.z * 0.78); this.map.add(l);
-      for (const v of [E.a, E.b]) { const a = g.position, b = VERT[v], dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz) - 0.3, k = new THREE.Mesh(new THREE.BoxGeometry(L, 0.012, 0.03), new THREE.MeshBasicMaterial({ color: d.t === 5 ? '#7f8fb8' : TINT[d.t], transparent: true, opacity: 0.7 })); k.position.set(a.x + dx * 0.53, -0.01, a.z + dz * 0.53); k.rotation.y = -Math.atan2(dz, dx); this.map.add(k); }
+      const l = dockLabel(d.t); l.position.set(E.x + n.x * 0.78, 0.42, E.z + n.z * 0.78); this.map.add(l);
+      for (const v of [E.a, E.b]) { const a = g.position, b = VERT[v], dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz) - 0.3, k = new THREE.Mesh(new THREE.BoxGeometry(L, 0.012, 0.03), new THREE.MeshBasicMaterial({ color: d.t === 5 ? '#7f8fb8' : TINT[d.t], transparent: true, opacity: 0.45 })); k.position.set(a.x + dx * 0.53, -0.01, a.z + dz * 0.53); k.rotation.y = -Math.atan2(dz, dx); this.map.add(k); }
       return g;
     });
-    // trade ships circling the board
-    this.ships = Array.from({ length: 3 }, (_, i) => { const s = new THREE.Group(), b = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.2, 5).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#aab2c8', metalness: 0.7, roughness: 0.35, flatShading: true })), f = new THREE.Mesh(new THREE.ConeGeometry(0.024, 0.5, 8).rotateX(-Math.PI / 2).translate(0, 0, -0.34), new THREE.MeshBasicMaterial({ color: COLORS[(i + 1) % 4], transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false })); s.add(b, f); s.userData = { a: i * 2.1, r: 6 + i * 0.75, y: 0.7 + i * 0.45, v: (0.1 + i * 0.03) * (i % 2 ? -1 : 1) }; this.map.add(s); return s; });
     this.rob = singularity(); this.map.add(this.rob);
   }
   moveRobber(h) {
@@ -134,15 +145,16 @@ export class Board {
   run(d, f, done) { const a = { t: 0, d, f, done }; this.anim.add(a); f(0); return a; }
 
   // ---------- dice, thrown in front of the camera ----------
-  makeDice() { this.dice = new THREE.Group(); this.dice.position.set(0, 0, -7); this.d = [die('#7fd8ff'), die('#c4a6ff')]; this.dice.add(...this.d); this.dice.visible = false; this.cam.add(this.dice); }
+  makeDice() { this.dice = new THREE.Group(); this.dice.scale.setScalar(0.2); this.dice.position.set(0, 0, -1.4); this.d = [die(), die()]; this.d.forEach((d) => { d.renderOrder = 21; });
+    this.dim = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshBasicMaterial({ color: '#04050a', transparent: true, opacity: 0, depthTest: false, depthWrite: false })); this.dim.position.z = -2; this.dim.renderOrder = 20; // the board fades back while dice are up
+    this.dice.add(this.dim, ...this.d); this.dice.visible = false; this.cam.add(this.dice); }
   roll(vals) {
-    if (this.diceRun) this.anim.delete(this.diceRun); this.dice.visible = true; const u = (2 * 7 * Math.tan((this.cam.fov * Math.PI) / 360)) / this.h, size = Math.min(0.44, (this.w * u) / 7) * (this.cam.fov / 40);
-    this.dice.position.set(0, 0, -7);
-    const spin = this.d.map(() => [9 + Math.random() * 6, 8 + Math.random() * 6]), end = this.d.map((_, k) => new THREE.Quaternion().setFromEuler(new THREE.Euler(0.32, k ? -0.3 : 0.26, k ? -0.12 : 0.16)).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...FACE_ROT[vals[k]]))));
+    if (this.diceRun) this.anim.delete(this.diceRun); this.dice.visible = true; const u = (2 * 7 * Math.tan((this.cam.fov * Math.PI) / 360)) / this.h, size = Math.min(0.82 * (Math.tan((this.cam.fov * Math.PI) / 360) / Math.tan((40 * Math.PI) / 360)), (this.w * u) / 4.6);
+    const spin = this.d.map(() => [9 + Math.random() * 6, 8 + Math.random() * 6]), end = this.d.map((_, k) => new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ((k ? -0.7 : 0.7) * size) / 7, 0)).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...FACE_ROT[vals[k]]))));
     const q = new THREE.Quaternion(), e = new THREE.Euler();
-    this.diceRun = this.run(this.calm ? 1.2 : 2.3, (t) => { const s = t * 2.3; this.d.forEach((d, k) => {
-      const f = this.calm ? 1 : Math.min(1, s / (1 + k * 0.12)), o = out(f), hop = Math.abs(Math.sin(f * 9)) * (1 - f) * 0.9, leave = Math.max(0, (s - 2) / 0.3);
-      d.position.set((k ? 0.85 : -0.85) * size * 1.15 + (1 - o) * (k ? 4.2 : 3.4), hop + (1 - o) * -1.6, (1 - o) * 2); d.scale.setScalar(size * (1 - leave)); q.setFromEuler(e.set((1 - o) * spin[k][0], (1 - o) * spin[k][1], (1 - o) * 3)); d.quaternion.copy(q).multiply(end[k]);
+    this.diceRun = this.run(2.7, (t) => { const s = t * 2.7; this.dim.material.opacity = 0.62 * Math.min(1, s / 0.35, Math.max(0, (2.7 - s) / 0.3)); this.d.forEach((d, k) => {
+      const f = this.calm ? 1 : Math.min(1, s / (1 + k * 0.12)), o = out(f), hop = Math.abs(Math.sin(f * 9)) * (1 - f) * 0.9, leave = Math.min(1, Math.max(0, (s - 2.4) / 0.3));
+      d.position.set((k ? 0.7 : -0.7) * size + (1 - o) * (k ? 4.2 : 3.4), hop + (1 - o) * -1.6, (1 - o) * 2); d.scale.setScalar(Math.max(0.001, size * (1 - leave))); q.setFromEuler(e.set((1 - o) * spin[k][0], (1 - o) * spin[k][1], (1 - o) * 3)); d.quaternion.copy(q).multiply(end[k]);
     }); }, () => { this.dice.visible = false; });
   }
 
@@ -163,9 +175,10 @@ export class Board {
   }
   input() {
     const c = this.r.domElement; let down = null; const f = {
-      pointerdown: (e) => { down = { x: e.clientX, y: e.clientY, multi: down && !e.isPrimary }; },
-      pointermove: (e) => { if (e.pointerType === 'touch' || !this.targets || e.buttons) return; const id = this.near(e, 46); this.setGhost(id); this.el.style.cursor = id == null ? '' : 'pointer'; },
-      pointerup: (e) => { const d = down; down = null; if (!d || d.multi || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8) return; const id = this.near(e, e.pointerType === 'touch' ? 44 : 46); if (id == null) return; this.setGhost(id); this.onPick?.(id, e.pointerType === 'touch'); },
+      pointerdown: (e) => { down = { x: e.clientX, y: e.clientY, multi: down && !e.isPrimary }; this.cursor(this.gId != null, true); },
+      pointermove: (e) => { if (e.pointerType === 'touch' || !this.targets || e.buttons) return; const id = this.near(e, 46); this.setGhost(id); this.cursor(id != null); },
+      pointercancel: () => { down = null; this.cursor(); },
+      pointerup: (e) => { const d = down; down = null; this.cursor(); if (!d || d.multi || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8) return; const id = this.near(e, e.pointerType === 'touch' ? 44 : 46); if (id == null) return; this.setGhost(id); this.onPick?.(id, e.pointerType === 'touch'); },
     }; for (const k in f) c.addEventListener(k, f[k]); this.unbind = () => { for (const k in f) c.removeEventListener(k, f[k]); };
   }
   // Helper suggestions float above the board.
@@ -182,17 +195,14 @@ export class Board {
       if (this.view === 'cinema' && !this.free && !this.calm) { const p = this.pose('orbit'), R = p.p.length() * (0.86 + 0.1 * Math.sin(t * 0.11)), a = (this.ca = (this.ca ?? this.ctl.getAzimuthalAngle()) + dt * 0.07), ph = 1.02 + 0.3 * Math.sin(t * 0.09); this.cam.position.setFromSphericalCoords(R, ph, a); this.ctl.target.set(0, 0, 0); } else this.ca = null;
       this.ctl.update();
     }
-    this.space.tick(t, dt);
     const c = this.cam.position, look = V(0, 0, 0);
     for (const k of this.tokens) { look.copy(c).sub(k.position); const flat = Math.hypot(look.x, look.z), el = Math.atan2(look.y, flat), tilt = Math.max(0.5, Math.min(1.57, el * 0.85 + 0.35)); const az = this.ctl.getAzimuthalAngle(); k.rotation.set(0, 0, 0); k.rotation.order = 'YXZ'; k.rotation.y = az; k.rotation.x = -tilt; const z = Math.min(1, 0.25 + look.length() * 0.19); k.position.y = 0.075 + Math.cos(tilt) * 0.24 * z; if (!k.userData.pop) k.scale.setScalar(z); }
     if (this.rob) { const u = this.rob.userData; u.disc.uniforms.t.value = t; u.d.rotation.z = t * 0.2; u.rim.lookAt(c); if (this.robBase && ![...this.anim].some((a) => a.d === 1.3)) this.rob.position.copy(this.robBase).setY(0.62 + Math.sin(t * 1.4) * 0.03); }
-    this.ships?.forEach((s) => { const u = s.userData; u.a += u.v * dt; s.position.set(Math.cos(u.a) * u.r, u.y + Math.sin(t * 0.6 + u.r) * 0.12, Math.sin(u.a) * u.r); s.rotation.y = -u.a + (u.v > 0 ? 0 : Math.PI); });
     this.docks?.forEach((d, i) => { d.rotation.y = t * 0.25 + i; });
     for (const k in this.have) { const r = this.have[k].userData.ring; if (r) r.rotation.z = t * 0.5; }
     if (this.tMat) { this.tMat.opacity = 0.6 + 0.35 * Math.sin(t * 4); }
     this.hints.children.forEach((g, i) => { g.position.y = g.userData.y + Math.sin(t * 3.2 + i) * 0.05; g.rotation.y = t * 1.5; });
-    // drop quality if this device struggles
-    if (dt > 0.03) this.slow++; else if (this.slow > 0) this.slow -= 0.5; if (this.slow > 90 && this.dpr > 1 && !document.hidden) { this.slow = 0; this.dpr = Math.max(1, this.dpr - 0.35); this.r.setPixelRatio(this.dpr); this.comp.setPixelRatio(this.dpr); }
+    const now = performance.now(); this.govern(now - (this.last ?? now)); this.last = now;
     this.comp.render(dt);
   }
 }
