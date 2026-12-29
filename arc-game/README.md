@@ -38,3 +38,7 @@ The project address and public key live in `src/config.js`.
 
 The live game is the built site in the repository's `/arc/` folder on `main`. Run `npm run build`,
 replace the contents of `/arc/` with `dist/`, and commit only that folder.
+
+## Themes
+
+`src/theme.js` lists the themes (art folder, border colours, icon colours, picture brightness). Alien art lives in `public/art/`, Terra art in `public/art/terra/`. The choice is saved per device and never affects other players in a room.

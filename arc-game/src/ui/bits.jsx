@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { COLORS, PIECE, TINT, GLYPH } from '../three/models.js';
+import { COLORS, PIECE, GLYPH } from '../three/models.js';
+import { T, THEMES, artUrl, previewUrl, setTheme, useTheme } from '../theme.js';
 import { RES, sum } from '../shared/engine.js';
 import { RNAME } from '../shared/helper.js';
 
@@ -16,10 +17,9 @@ export const Google = () => <svg width="20" height="20" viewBox="0 0 48 48" aria
 // The same solid blocks as on the board: front face, then the shaded side.
 const SHAPES = { road: ['M6 27h46v12H6z', 'M6 27l5-5h46l-5 5zM52 27l5-5v12l-5 5z'], settle: ['M12 54V31l15-15 15 15v23z', 'M27 16l9-5 16 15v22l-10 6V31z'], city: ['M5 55V25l13-14 13 14v10h20v20z', 'M18 11l7-4 12 14v14h-6V25zM31 35l7-5h20l-7 5zM51 35l7-5v20l-7 5z'] };
 export const PieceIcon = ({ k, color }) => <svg className="pi" viewBox="0 0 64 64" fill={PIECE[color]} aria-hidden="true"><path d={SHAPES[k][0]} /><path d={SHAPES[k][1]} style={{ filter: 'brightness(.7)' }} /></svg>;
-export const artUrl = (p) => `${import.meta.env.BASE_URL}art/${p}.webp`;
 export const ResIcon = ({ r, s = 24 }) => s <= 20
-  ? <svg className="rg" viewBox="0 0 24 24" width={s} height={s} role="img" aria-label={RNAME[r]}><path d={GLYPH[r]} fill={TINT[r]} fillRule="evenodd" /></svg>
-  : <span className="ri" style={{ width: s, height: s, '--t': TINT[r], backgroundImage: `url(${artUrl('cards/card-' + RES[r])})` }} role="img" aria-label={RNAME[r]} />;
+  ? <svg className="rg" viewBox="0 0 24 24" width={s} height={s} role="img" aria-label={RNAME[r]}><path d={GLYPH[r]} fill={T.tint[r]} fillRule="evenodd" /></svg>
+  : <span className="ri" style={{ width: s, height: s, '--t': T.tint[r], backgroundImage: `url(${artUrl('cards/card-' + RES[r])})` }} role="img" aria-label={RNAME[r]} />;
 const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 export const Die = ({ n }) => <svg className="die" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#f3efe4" />{PIPS[n].map((i) => <circle key={i} cx={6 + (i % 3) * 6} cy={6 + Math.floor(i / 3) * 6} r="2.3" fill="#10131d" />)}</svg>;
 export const Bundle = ({ a, s = 24 }) => <span className="bundle">{a.map((n, r) => n > 0 && <span key={r} className="bundle__i"><ResIcon r={r} s={s} />{n > 1 && <b>{n}</b>}</span>)}{!sum(a) && <span className="muted">Nothing</span>}</span>;
@@ -34,6 +34,8 @@ export function Sheet({ title, onClose, children, wide, side }) {
     </section></div>;
 }
 export const Choice = ({ label, value, onChange, items }) => <fieldset className="choice"><legend>{label}</legend><div className="seg">{items.map(([v, t]) => <button key={v} type="button" aria-pressed={v === value} onClick={() => onChange(v)}>{t}</button>)}</div></fieldset>;
+// Which art the board and cards are drawn with.
+export function ThemePick({ bare }) { const t = useTheme(); return <fieldset className="choice" aria-label="Theme">{!bare && <legend>Theme</legend>}<div className="themes">{THEMES.map((x) => <button key={x.id} type="button" aria-pressed={x.id === t.id} onClick={() => setTheme(x.id)}><img src={previewUrl(x.id)} alt="" /><b>{x.name}</b><small>{x.note}</small></button>)}</div></fieldset>; }
 // A row of five resources, each with a count the player can raise or lower.
 export const Picker = ({ value, max, onChange, label, note }) => <div className="picker" role="group" aria-label={label}>{value.map((n, r) => <div key={r} className={'pick' + (n ? ' pick--on' : '') + (max[r] < 1 && !n ? ' pick--off' : '')}>
   <button className="pick__main" disabled={n >= max[r]} onClick={() => onChange(value.map((x, i) => (i === r ? x + 1 : x)))} aria-label={`Add ${RNAME[r]}`}><ResIcon r={r} s={48} /><b>{n}</b></button>

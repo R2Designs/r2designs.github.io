@@ -5,8 +5,9 @@ import { newGame, viewFor } from './shared/engine.js';
 import { newSolo, saved, stepBot, useRoom, useSolo } from './play.js';
 import { call, invite, inviteLink, signIn, signOut, watchUser } from './net.js';
 import { play } from './sound.js';
+import { useTheme } from './theme.js';
 import Game, { Rules } from './ui/Game.jsx';
-import { Avatar, Choice, Google, Icon, Mark, Sheet } from './ui/bits.jsx';
+import { Avatar, Choice, Google, Icon, Mark, Sheet, ThemePick } from './ui/bits.jsx';
 
 const LEVEL = [[0, 'Cadet'], [1, 'Captain'], [2, 'Admiral']];
 const demo = () => newGame(['Vega', 'Orion', 'Lyra', 'Atlas'].map((name, color) => ({ name, color, bot: true, level: 2 })), (Math.random() * 2 ** 31) | 0);
@@ -23,6 +24,7 @@ export default function App() {
     return () => { dead = true; b.dispose(); };
   }, []);
   useEffect(() => watchUser(setUser), []);
+  const theme = useTheme(); useEffect(() => { document.documentElement.style.setProperty('--deep', theme.deep); board?.setTheme().catch(() => setMsg('Could not load that theme. Check your connection.')); }, [board, theme]);
 
   const closed = useCallback((m) => { setRoomId(null); setMsg(m); }, []);
   const S = useSolo(solo), R = useRoom(roomId, closed), playing = (roomId && R.room && R.room.status !== 'lobby' && R.view) || solo, home = !playing;
@@ -57,10 +59,10 @@ export default function App() {
         {back && <button className="resume glass" onClick={() => setRoomId(back.id)}><span><b>Return to room {back.code}</b><small>{back.status === 'playing' ? <Left ms={back.back} at={back.at} done={() => setBack(null)} /> : 'Your room is waiting'}</small></span><span className="btn btn--sm">Rejoin</span></button>}
         {again && !back && <button className="resume glass" onClick={() => setSolo(again)}><span><b>Continue your game</b><small>Turn {again.state.turnNo || 1} against AI</small></span><span className="btn btn--sm">Continue</span></button>}
         <div className="hero__acts"><button className="btn btn--big" onClick={() => setSheet('solo')}>Play against AI</button><button className="btn btn--big btn--glass" disabled={busy} onClick={create}>Create a room</button><button className="btn btn--big btn--glass" onClick={() => setSheet(user ? 'join' : 'signin')}>Join with a code</button></div>
-        {msg && <p className="alert" role="alert">{msg}</p>}<nav className="hero__links"><button className="link" onClick={() => setSheet('rules')}>How to play</button><a className="link" href="privacy.html">Privacy</a></nav></div>
+        {msg && <p className="alert" role="alert">{msg}</p>}<nav className="hero__links"><button className="link" onClick={() => setSheet('rules')}>How to play</button><button className="link" onClick={() => setSheet('theme')}>Theme</button><a className="link" href="privacy.html">Privacy</a></nav></div>
       {sheet === 'solo' && <SoloSetup onStart={startSolo} onClose={() => setSheet(null)} />}
       {sheet === 'join' && (user ? <Join onJoin={join} busy={busy} msg={msg} onClose={() => { setSheet(null); setMsg(''); }} /> : <SignIn invited={invite.get()} busy={busy} msg={msg} onGo={() => run(signIn)} onClose={() => { setSheet(null); setMsg(''); }} />)}
-      {sheet === 'signin' && <SignIn busy={busy} msg={msg} onGo={() => run(signIn)} onClose={() => { setSheet(null); setMsg(''); }} />}{sheet === 'rules' && <Rules onClose={() => setSheet(null)} />}
+      {sheet === 'signin' && <SignIn busy={busy} msg={msg} onGo={() => run(signIn)} onClose={() => { setSheet(null); setMsg(''); }} />}{sheet === 'theme' && <Sheet title="Theme" onClose={() => setSheet(null)}><ThemePick bare /></Sheet>}{sheet === 'rules' && <Rules onClose={() => setSheet(null)} />}
     </main>}</>;
 }
 

@@ -1,12 +1,12 @@
 // What sits behind the board: plain dark space with small, still stars, plus the lights.
 import * as THREE from 'three';
+import { T } from '../theme.js';
 
 const SUN = new THREE.Vector3(-0.62, 0.42, -0.66).normalize();
-export const DEEP = '#05070d';
 
 export class Space {
   constructor(renderer, scene, lite) {
-    scene.background = new THREE.Color(DEEP);
+    scene.background = new THREE.Color(T.deep);
     const n = lite ? 420 : 700, pos = new Float32Array(n * 3), s = new Float32Array(n), v = new THREE.Vector3();
     for (let i = 0; i < n; i++) { v.randomDirection().multiplyScalar(170); v.toArray(pos, i * 3); s[i] = Math.random() ** 5; }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('s', new THREE.BufferAttribute(s, 1));

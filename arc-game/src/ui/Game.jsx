@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { COST, LIMIT, GOAL, actors, cards, has, pieces, pips, points, rates, roads, sites, sum, towns, victims, RES } from '../shared/engine.js';
 import { advise, stats, DNAME, DTEXT, RNAME, list } from '../shared/helper.js';
-import { COLORS, TINT } from '../three/models.js';
+import { COLORS } from '../three/models.js';
+import { T, artUrl } from '../theme.js';
 import { VIEWS } from '../three/board.js';
 import { play, soundOn, setSound } from '../sound.js';
 import { LogList, LogPanel, useLog } from './Log.jsx';
-import { artUrl, Avatar, Bundle, Die, Icon, Picker, PieceIcon, ResIcon, Sheet } from './bits.jsx';
+import { Avatar, Bundle, Die, Icon, Picker, PieceIcon, ResIcon, Sheet, ThemePick } from './bits.jsx';
 
 const Z = [0, 0, 0, 0, 0], TINTNAME = ['cyan', 'violet', 'gold', 'coral'], cap = (s) => s[0].toUpperCase() + s.slice(1);
-const useWide = () => { const q = '(min-width: 960px)', [w, set] = useState(() => matchMedia(q).matches); useEffect(() => { const m = matchMedia(q), f = () => set(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []); return w; };
+const useMedia = (q) => { const [w, set] = useState(() => matchMedia(q).matches); useEffect(() => { const m = matchMedia(q), f = () => set(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []); return w; };
 const clock = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 
 // Plays incoming states in order, holding results back until the dice land.
@@ -49,20 +50,21 @@ function tell(l, S) {
 }
 
 export default function Game({ live, act, board, room, lost, onLeave, onAgain, solo }) {
-  const [S, events] = useStage(live, board), log = useLog(S), wide = useWide(), [mode, setMode] = useState(null), [sheet, setSheet] = useState(null), [pend, setPend] = useState(null), [vic, setVic] = useState(null);
-  const [help, setHelp] = useState(() => localStorage.arcHelp !== 'off'), [open, setOpen] = useState(false), [toasts, setToasts] = useState([]), [view, setCam] = useState('orbit'), [views, setViews] = useState(false), [hand, setHand] = useState(false), [busy, setBusy] = useState(false), [odds, setOdds] = useState(null);
+  const [S, events] = useStage(live, board), log = useLog(S), wide = useMedia('(min-width: 960px)'), short = useMedia('(max-width: 959px) and (max-height: 480px)'), [mode, setMode] = useState(null), [sheet, setSheet] = useState(null), [pend, setPend] = useState(null), [vic, setVic] = useState(null);
+  const [help, setHelp] = useState(() => localStorage.arcHelp !== 'off'), [open, setOpen] = useState(false), [toasts, setToasts] = useState([]), [view, setCam] = useState('orbit'), [views, setViews] = useState(false), [hand, setHand] = useState(false), [lit, setLit] = useState(null), [over, setOver] = useState(null), [busy, setBusy] = useState(false), [odds, setOdds] = useState(null);
   const [, beat] = useState(0); useEffect(() => { if (!room) return; const t = setInterval(() => beat((n) => n + 1), 1000); return () => clearInterval(t); }, [!!room]);
   const toast = useCallback((text, bad) => { if (!text) return; const id = Math.random(); setToasts((t) => [...t.slice(-2), { id, text, bad }]); setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), bad ? 4200 : 3600); }, []);
   const go = useCallback(async (a) => { if (busy) return false; setBusy(true); setPend(null); setVic(null); try { await act(a); play('tap'); return true; } catch (e) { play('no'); toast(e.message, true); return false; } finally { setBusy(false); } }, [act, busy, toast]);
   useEffect(() => { board.setHand(hand); return () => board.setHand(false); }, [board, hand]);
-  const cam = useCallback((id) => { setCam(id); setViews(false); board.go(id); }, [board]);
+  useEffect(() => { board.spot(over ?? lit); }, [board, over, lit]); useEffect(() => () => board.spot(null), [board]);
+  const cam = useCallback((id) => { setCam(id); setViews(false); setLit(null); setOver(null); board.go(id); }, [board]);
 
   const stale = !!S && !!live && live.v > S.v; // results still landing on the board
   const mine = !!S && !stale && actors(S).includes(S.me), turn = !!S && S.turn === S.me, me = S?.players[S.me];
   const canHelp = !(room?.forfeited), advice = useMemo(() => (S && help && canHelp ? advise(S) : null), [S, help, canHelp]);
 
   useEffect(() => { if (!S || !events.length) return; for (const l of events) { if (!wide || l.k === 'gain' || l.p === S.me || l.o === S.me) toast(tell(l, S)); /* on wide screens the log covers the rest */ if (l.k === 'gain') { board.flashHexes([...new Set(l.from.map((f) => f[0]))]); fly(board, S, l); if (sum(l.all[S.me])) play('gain'); } if (['settle', 'road', 'city'].includes(l.k)) play('build'); if (l.k === 'robber') play('rift'); if (l.k === 'turn' && l.p === S.me) play('turn'); if (l.k === 'win') play('win'); } }, [events]);
-  useEffect(() => { setMode(null); setPend(null); setVic(null); }, [S?.turn, S?.phase, S?.offer]);
+  useEffect(() => { setMode(null); setPend(null); setVic(null); setLit(null); }, [S?.turn, S?.phase, S?.offer]);
   useEffect(() => { if (S && turn && S.phase !== 'main') setSheet((s) => (s === 'trade' ? null : s)); }, [S?.phase, turn]);
 
   // win odds run in a worker so the board never stutters
@@ -88,8 +90,8 @@ export default function Game({ live, act, board, room, lost, onLeave, onAgain, s
   useEffect(() => () => { board.setTargets(null); board.setHints(null); }, [board]);
 
   const cine = view === 'cinema', showHelp = S?.phase !== 'over' && help && canHelp && !cine && (wide || open);
-  useEffect(() => { board.setInset(cine ? { l: 0, r: 0, t: 0, b: 0 } : wide ? { l: 264, r: help && canHelp ? 376 : 0, t: 72, b: 168 } : { l: 0, r: 0, t: 136, b: 224 }); }, [cine, wide, help, canHelp, board]);
-  useEffect(() => { const f = (e) => { if (e.metaKey || e.ctrlKey || /INPUT|TEXTAREA/.test(e.target.tagName)) return; const v = VIEWS[+e.key - 1]; if (v) cam(v.id); else if (e.key === 'Escape') { setMode(null); setViews(false); if (cine) cam('orbit'); } else if (e.key === 'h') toggleHelp(); else if (e.key === 'm') setHand((v) => !v); }; addEventListener('keydown', f); return () => removeEventListener('keydown', f); });
+  useEffect(() => { board.setInset(cine ? { l: 0, r: 0, t: 0, b: 0 } : wide ? { l: 232, r: help && canHelp ? 336 : 0, t: 68, b: 92 } : short ? { l: 0, r: 0, t: 56, b: 80 } : { l: 0, r: 0, t: 140, b: 184 }); }, [cine, wide, short, help, canHelp, board]);
+  useEffect(() => { const f = (e) => { if (e.metaKey || e.ctrlKey || /INPUT|TEXTAREA/.test(e.target.tagName)) return; const v = VIEWS[+e.key - 1]; if (v) cam(v.id); else if (e.key === 'Escape') { setMode(null); setLit(null); setViews(false); if (cine) cam('orbit'); } else if (e.key === 'h') toggleHelp(); else if (e.key === 'm') setHand((v) => !v); }; addEventListener('keydown', f); return () => removeEventListener('keydown', f); });
   const toggleHelp = () => { if (!wide && help) return setOpen((o) => !o); const v = !help; setHelp(v); localStorage.arcHelp = v ? 'on' : 'off'; setOpen(v); if (!v) setOdds(null); };
 
   if (!S) return <div className="center"><p className="pill glass">Setting up the board</p></div>;
@@ -106,6 +108,8 @@ export default function Game({ live, act, board, room, lost, onLeave, onAgain, s
 
   const handBtn = <button className={'ib glass ib--hand' + (hand ? ' on' : '')} aria-pressed={hand} aria-label="Move the map" title="Drag to move the map (M). Pick a view to centre it again." onClick={() => { setViews(false); setHand(!hand); }}><Icon n="hand" /></button>;
 
+  const tools = <><button className="tool glass" disabled={!free} onClick={() => setSheet('trade')}><Icon n="swap" s={18} />Trade</button><button className="tool glass" onClick={() => setSheet('dev')}><Icon n="card" s={18} />Cards{devs > 0 && <i className="dot">{devs}</i>}</button></>;
+
   return <div className={'game' + (cine ? ' game--cine' : '') + (help && canHelp && wide ? ' game--help' : '')} style={{ '--me': COLORS[me.color] }}>
     <header className="top">
       <button className="ib glass" onClick={() => setSheet('menu')} aria-label="Menu"><Icon n="menu" /></button>
@@ -118,7 +122,7 @@ export default function Game({ live, act, board, room, lost, onLeave, onAgain, s
     {views && !wide && <div className="viewmenu glass">{VIEWS.map((v) => <button key={v.id} aria-pressed={view === v.id} onClick={() => cam(v.id)}><Icon n={v.id} /><span><b>{v.name}</b><small>{v.hint}</small></span></button>)}</div>}
 
     <div className="side"><ul className="players">{S.players.map((p, i) => { const m = mem(i), pts = points(S, i, i === S.me || S.phase === 'over'); return <li key={i} data-seat={i} className={'pl glass' + (i === S.turn ? ' pl--turn' : '')} style={{ '--c': COLORS[p.color] }}>
-      <Avatar p={p} src={m?.avatar} s={wide ? 40 : 24} /><div className="pl__name"><b>{i === S.me ? 'You' : p.name}</b><small>{m?.gone ? 'AI took over' : m?.away ? `Away, ${clock(m.back - (Date.now() - room.at))} left` : p.bot ? 'AI' : wide ? cap(TINTNAME[p.color]) : ''}</small></div>
+      <Avatar p={p} src={m?.avatar} s={wide ? 32 : 24} /><div className="pl__name"><b>{i === S.me ? 'You' : p.name}</b><small>{m?.gone ? 'AI took over' : m?.away ? `Away, ${clock(m.back - (Date.now() - room.at))} left` : p.bot ? 'AI' : wide ? cap(TINTNAME[p.color]) : ''}</small></div>
       <strong className="pl__pts" aria-label={`${pts} points`}>{pts}</strong>
       <div className="pl__facts"><span title="Cards in hand"><Icon n="cards" s={16} />{cards(p)}</span><span title="Discoveries"><Icon n="card" s={16} />{p.dev ? sum(p.dev) + sum(p.fresh) : p.devN}</span><span title="Longest arc" className={S.longest === i ? 'hot' : ''}><Icon n="road" s={16} />{p.road}</span><span title="Sentinels played" className={S.army === i ? 'hot' : ''}><Icon n="fleet" s={16} />{p.used[0]}</span></div>
  </li>; })}</ul>
@@ -130,13 +134,12 @@ export default function Game({ live, act, board, room, lost, onLeave, onAgain, s
 
     {!cine && <footer className="dock">
       {pend != null && <div className="confirm glass"><span>{target?.t === 'robber' ? 'Move the singularity here?' : `Build ${target?.t === 'road' ? 'an arc' : target?.t === 'city' ? 'a citadel' : 'an outpost'} here?`}</span><button className="btn btn--ghost" onClick={() => setPend(null)}>Cancel</button><button className="btn" disabled={busy} onClick={() => place(pend)}>Confirm</button></div>}
-      {!wide && pend == null && <div className="tips">{help && canHelp && !open && advice?.title && <button className="tip glass" onClick={() => setOpen(true)}><Icon n="spark" s={18} /><span><b>{advice.title}</b></span></button>}<button className="tip tip--log glass" onClick={() => setSheet('log')}><Icon n="log" s={18} /><b>Log</b></button></div>}
+      {!wide && pend == null && <div className="tips">{help && canHelp && !open && advice?.title && <button className="tip glass" onClick={() => setOpen(true)}><Icon n="spark" s={18} /><span><b>{advice.title}</b></span></button>}<span className="tools">{tools}<button className="tool glass" onClick={() => setSheet('log')}><Icon n="log" s={18} />Log</button></span></div>}
       <div className="bar glass">
-        <div className="hand" aria-label="Your resources">{(me.res ?? Z).map((n, r) => <div key={r} data-res={r} className={'cardx' + (n ? '' : ' cardx--0')} style={{ backgroundImage: `url(${artUrl('cards/card-' + RES[r])})`, '--t': TINT[r] }} title={RNAME[r]}><b>{n}</b><small>{RNAME[r]}</small>{advice?.reserve?.hold[r] > 0 && <em title="Worth keeping">Keep {advice.reserve.hold[r]}</em>}</div>)}</div>
-        <div className="builds">{build.map((b) => { const pay = me.res && has(me, COST[b.k]), ok = free && pay && b.ok; return <button key={b.k} className={'bld' + (ok ? ' bld--ok' : '') + (mode === b.k ? ' bld--on' : '')} disabled={!ok} onClick={() => (b.k === 'dev' ? go({ t: 'dev' }) : setMode(mode === b.k ? null : b.k))} aria-pressed={mode === b.k}>{b.k === 'dev' ? <img src={artUrl('cards/card-back')} alt="" /> : <PieceIcon k={b.k} color={me.color} />}<b>{b.name}</b><span className="bld__cost">{COST[b.k].map((n, r) => n > 0 && <span key={r}>{n > 1 && n}<ResIcon r={r} s={16} /></span>)}</span></button>; })}</div>
+        <div className="hand" aria-label="Your resources">{(me.res ?? Z).map((n, r) => <button key={r} data-res={r} className={'cardx' + (n ? '' : ' cardx--0') + (lit === r ? ' cardx--lit' : '')} style={{ backgroundImage: `url(${artUrl('cards/card-' + RES[r])})`, '--t': T.tint[r] }} aria-pressed={lit === r} aria-label={`${n} ${RNAME[r]}. Show its worlds on the map`} title={`Show ${RNAME[r].toLowerCase()} worlds`} onPointerEnter={(e) => e.pointerType === 'mouse' && setOver(r)} onPointerLeave={() => setOver(null)} onClick={() => { setLit(lit === r ? null : r); setOver(null); }}><b>{n}</b><small>{RNAME[r]}</small>{advice?.reserve?.hold[r] > 0 && <em title="Worth keeping">Keep {advice.reserve.hold[r]}</em>}</button>)}</div>
+        <div className="builds">{build.map((b) => { const pay = me.res && has(me, COST[b.k]), ok = free && pay && b.ok; return <button key={b.k} className={'bld' + (ok ? ' bld--ok' : '') + (mode === b.k ? ' bld--on' : '')} disabled={!ok} onClick={() => (b.k === 'dev' ? go({ t: 'dev' }) : setMode(mode === b.k ? null : b.k))} aria-pressed={mode === b.k}>{b.k === 'dev' ? <img src={artUrl('cards/card-back')} alt="" /> : <PieceIcon k={b.k} color={me.color} />}<b>{b.name}</b><span className="bld__cost">{COST[b.k].map((n, r) => n > 0 && <span key={r}>{n > 1 && n}<ResIcon r={r} s={14} /></span>)}</span></button>; })}</div>
         <div className="acts">
-          <button className="btn btn--soft" disabled={!free} onClick={() => setSheet('trade')}><Icon n="swap" /><span>Trade</span></button>
-          <button className="btn btn--soft" onClick={() => setSheet('dev')}><Icon n="card" /><span>Cards</span>{devs > 0 && <i className="dot">{devs}</i>}</button>
+          {wide && tools}
           {turn && S.phase === 'roll' ? <button className="btn btn--main" disabled={busy || stale} onClick={() => go({ t: 'roll' })}>Roll dice</button> : S.free > 0 && turn ? <button className="btn btn--main" disabled={busy || stale} onClick={() => go({ t: 'skip' })}>Skip arcs</button> : <button className="btn btn--main" disabled={!free} onClick={() => go({ t: 'end' })}>End turn</button>}
         </div>
       </div>
@@ -212,7 +215,7 @@ function Devs({ S, me, go, can, onClose }) {
 }
 function Menu({ room, solo, onRules, onLeave, onClose }) {
   const [snd, set] = useState(soundOn());
-  return <Sheet title="Menu" onClose={onClose}><div className="rows"><button className="row" onClick={onRules}><Icon n="book" /><b>How to play</b></button><button className="row" onClick={() => { setSound(!snd); set(!snd); }}><Icon n={snd ? 'sound' : 'mute'} /><b>Sound {snd ? 'on' : 'off'}</b></button><button className="row" onClick={onLeave}><Icon n="out" /><span><b>Leave game</b><small>{solo ? 'Your game is saved on this device.' : room?.status === 'playing' ? 'An AI plays for you. You have 5 minutes to come back.' : ''}</small></span></button></div></Sheet>;
+  return <Sheet title="Menu" onClose={onClose}><ThemePick /><div className="rows"><button className="row" onClick={onRules}><Icon n="book" /><b>How to play</b></button><button className="row" onClick={() => { setSound(!snd); set(!snd); }}><Icon n={snd ? 'sound' : 'mute'} /><b>Sound {snd ? 'on' : 'off'}</b></button><button className="row" onClick={onLeave}><Icon n="out" /><span><b>Leave game</b><small>{solo ? 'Your game is saved on this device.' : room?.status === 'playing' ? 'An AI plays for you. You have 5 minutes to come back.' : ''}</small></span></button></div></Sheet>;
 }
 export function Rules({ onClose }) {
   return <Sheet title="How to play" onClose={onClose} wide><div className="rules">

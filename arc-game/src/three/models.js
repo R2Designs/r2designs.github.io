@@ -2,13 +2,10 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { T, artUrl } from '../theme.js';
 
 export const COLORS = ['#67E8F9', '#A78BFA', '#F5C76B', '#FF817D'];
 export const TILE = ['forest', 'brick', 'rhino', 'steel', 'meteor', 'void'];
-// The solid colour of each tile's card border.
-export const FRAME = ['#1a6b3e', '#a83216', '#c48424', '#66768c', '#157a84', '#343945'];
-export const TINT = ['#4cc47a', '#f0703a', '#e3bd7e', '#9db8d6', '#3fcfc4', '#8d959e'];
-const art = (p) => import.meta.env.BASE_URL + 'art/' + p;
 const S3 = Math.sqrt(3);
 
 export function rng(seed) { let a = seed | 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -20,7 +17,7 @@ const cyl = (a, b, h, n = 6) => new THREE.CylinderGeometry(a, b, h, n);
 const load = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Could not load ' + src)); i.src = src; });
 export async function loadArt(renderer, lite, tick) {
   const all = [...TILE.map((n) => 'tiles/tile-' + n), ...TILE.slice(0, 5).map((n) => 'cards/card-' + n)]; let n = 0;
-  const im = await Promise.all(all.map((p) => load(art(p + '.webp')).then((i) => (tick?.(++n / all.length), i))));
+  const im = await Promise.all(all.map((p) => load(artUrl(p)).then((i) => (tick?.(++n / all.length), i))));
   const tiles = im.slice(0, 6).map((i) => { const t = new THREE.Texture(i); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(lite ? 8 : 16, renderer.capabilities.getMaxAnisotropy()); t.needsUpdate = true; return t; });
   return { tiles, means: im.slice(0, 6).map(brightness) };
 }
@@ -33,24 +30,23 @@ const OUT = 0.972, IN = 0.8;
 const hexPath = (P, r) => { for (let i = 0; i < 6; i++) P[i ? 'lineTo' : 'moveTo'](Math.cos((i * Math.PI) / 3) * r, Math.sin((i * Math.PI) / 3) * r); P.closePath(); return P; };
 export function tileFrame() { const b = 0.014, s = hexPath(new THREE.Shape(), OUT - b); s.holes.push(hexPath(new THREE.Path(), IN + b)); return new THREE.ExtrudeGeometry(s, { depth: 0.07, bevelThickness: b, bevelSize: b, bevelSegments: 3, curveSegments: 1 }).rotateX(-Math.PI / 2).translate(0, -0.07 - b, 0); }
 export const tileTrim = () => new THREE.RingGeometry(IN + 0.004, IN + 0.022, 6, 1).rotateX(-Math.PI / 2).translate(0, 0.0015, 0);
-// The picture's own thin frame is cropped away: its hexagon is 85.3% of the image width and 74.2% of its height.
-export function tileTop() {
-  const p = [0, 0, 0], uv = [0.4996, 0.4998], n = [0, 1, 0], ix = [], R = IN + 0.02, Z = 0.965;
-  for (let i = 0; i < 6; i++) { const a = (i * Math.PI) / 3, x = Math.cos(a), z = Math.sin(a); p.push(x * R, 0, z * R); uv.push(0.4996 + (x / 2) * 0.853 * Z, 0.4998 - (z / S3) * 0.742 * Z); n.push(0, 1, 0); ix.push(0, 1 + ((i + 1) % 6), 1 + i); }
+// The picture's own thin frame is cropped away; each theme says where its hexagon sits in the image.
+export function tileTop([cx, cy, w, h, Z]) {
+  const p = [0, 0, 0], uv = [cx, cy], n = [0, 1, 0], ix = [], R = IN + 0.02;
+  for (let i = 0; i < 6; i++) { const a = (i * Math.PI) / 3, x = Math.cos(a), z = Math.sin(a); p.push(x * R, 0, z * R); uv.push(cx + (x / 2) * w * Z, cy - (z / S3) * h * Z); n.push(0, 1, 0); ix.push(0, 1 + ((i + 1) % 6), 1 + i); }
   const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); o.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); o.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); o.setIndex(ix); return o;
 }
-// Pictures are brought to one brightness with full colour, then kept dark and plain behind the number.
-export const LOOK = { level: 0.14, contrast: 1.1, colour: 1.18, centre: 0.7 };
+// Pictures are brought to the theme's brightness with full colour, then kept plainer behind the number.
 export function tileMaterial(map, i, mean) {
-  const m = new THREE.MeshStandardMaterial({ map, roughness: 1, metalness: 0, envMapIntensity: 0 }), L = LOOK;
-  m.userData.u = { mean: { value: mean }, look: { value: new THREE.Vector4(L.level * (i === 5 ? 0.4 : 1), L.contrast, L.colour, L.centre) } };
+  const m = new THREE.MeshStandardMaterial({ map, roughness: 1, metalness: 0, envMapIntensity: 0 }), L = T.look, [cx, cy, w, h] = T.hex;
+  m.userData.u = { mean: { value: mean }, look: { value: new THREE.Vector4(L.level[i], L.contrast, L.colour, L.centre) }, hexa: { value: new THREE.Vector4(cx, cy, w / 2, h / S3) }, dim: { value: 1 } };
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, m.userData.u);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float mean; uniform vec4 look;').replace('#include <map_fragment>', `
-      vec3 art = texture2D(map, vMapUv).rgb; float l = dot(art, vec3(.3,.59,.11)), r = length((vMapUv - vec2(.4996,.4998)) / vec2(.4265,.4284));
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float mean, dim; uniform vec4 look, hexa;').replace('#include <map_fragment>', `
+      vec3 art = texture2D(map, vMapUv).rgb; float l = dot(art, vec3(.3,.59,.11)), r = length((vMapUv - hexa.xy) / hexa.zw);
       float v = pow(l / mean, look.y); v = v / (1. + v * .12) * 1.12;
       vec3 c = max(mix(vec3(1.), art / max(l, .0005), look.z), 0.) * v * look.x;
-      diffuseColor.rgb = c * mix(1. - look.w, 1., smoothstep(.27, .5, r));`);
+      diffuseColor.rgb = c * mix(1. - look.w, 1., smoothstep(.27, .5, r)) * dim;`);
   }; return m;
 }
 export function rockBase() {
@@ -128,14 +124,14 @@ export const GLYPH = [
 ];
 export function dockLabel(type) {
   const map = canvasTex(640, 300, (x) => {
-    x.scale(2, 2); x.fillStyle = 'rgba(11,13,20,.92)'; x.beginPath(); x.roundRect(5, 5, 310, 140, 70); x.fill(); x.lineWidth = 5; x.strokeStyle = type === 5 ? '#ffffff88' : TINT[type]; x.stroke();
-    x.save(); if (type < 5) { x.translate(33, 33); x.scale(3.5, 3.5); x.fillStyle = TINT[type]; x.fill(new Path2D(GLYPH[type]), 'evenodd'); } else { x.fillStyle = '#f4f6f9'; x.font = `900 92px ${FONT}`; x.textAlign = 'center'; x.fillText('?', 75, 108); }
+    x.scale(2, 2); x.fillStyle = 'rgba(11,13,20,.92)'; x.beginPath(); x.roundRect(5, 5, 310, 140, 70); x.fill(); x.lineWidth = 5; x.strokeStyle = type === 5 ? '#ffffff88' : T.tint[type]; x.stroke();
+    x.save(); if (type < 5) { x.translate(33, 33); x.scale(3.5, 3.5); x.fillStyle = T.tint[type]; x.fill(new Path2D(GLYPH[type]), 'evenodd'); } else { x.fillStyle = '#f4f6f9'; x.font = `900 92px ${FONT}`; x.textAlign = 'center'; x.fillText('?', 75, 108); }
     x.restore(); x.fillStyle = '#f4f6f9'; x.font = `900 82px ${FONT}`; x.textAlign = 'center'; x.fillText(type === 5 ? '3:1' : '2:1', 212, 104);
   });
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthTest: true, color: '#d5dae4' })); s.scale.set(0.68, 0.32, 1); return s;
 }
 export function dock(type) {
-  const g = new THREE.Group(), c = type === 5 ? '#8fa0c8' : TINT[type], gl = new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 1.1 });
+  const g = new THREE.Group(), c = type === 5 ? '#8fa0c8' : T.tint[type], gl = new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 1.1 });
   const hull = new THREE.Mesh(geo('dh', () => merge([at(cyl(0.11, 0.05, 0.13, 8), 0, -0.04, 0), at(cyl(0.05, 0.08, 0.09, 8), 0, 0.07, 0), at(new THREE.TorusGeometry(0.2, 0.018, 8, 32), 0, 0, 0, Math.PI / 2), at(new THREE.BoxGeometry(0.4, 0.016, 0.03), 0, 0, 0), at(new THREE.BoxGeometry(0.03, 0.016, 0.4), 0, 0, 0)])), HULL);
   const lit = new THREE.Mesh(geo('dl', () => merge([at(new THREE.TorusGeometry(0.2, 0.0065, 6, 40), 0, 0.02, 0, Math.PI / 2), at(new THREE.SphereGeometry(0.03, 10, 8), 0, 0.13, 0)])), gl);
   hull.castShadow = true; g.add(hull, lit); return g;
