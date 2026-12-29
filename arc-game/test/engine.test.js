@@ -89,3 +89,13 @@ test('a bank trade is logged under its own name, with its rate', () => {
   const S = newGame([{ name: 'A', color: 0 }, { name: 'B', color: 1 }], 5); S.phase = 'main'; S.turn = 0; S.players[0].res = [4, 0, 0, 0, 0];
   apply(S, 0, { t: 'bank', give: 0, get: 3 }); const l = S.log.at(-1); assert.equal(l.k, 'bank'); assert.equal(l.n, 4); assert.deepEqual(S.players[0].res, [0, 0, 0, 1, 0]);
 });
+
+test('a played card tells everyone what it took and from whom', () => {
+  const S = newGame([{ name: 'A', color: 0 }, { name: 'B', color: 1 }, { name: 'C', color: 2 }], 3);
+  Object.assign(S, { phase: 'main', turn: 0 }); S.players[0].dev = [0, 0, 0, 1, 1]; S.players[1].res = [0, 3, 0, 0, 1]; S.players[2].res = [0, 2, 0, 0, 0];
+  apply(S, 0, { t: 'play', card: 4, r: 1 });
+  for (const me of [0, 1, 2]) { const l = viewFor(S, me).log.at(-1); assert.deepEqual([l.k, l.r, l.n, l.by], ['embargo', 1, 5, [0, 3, 2]]); }
+  assert.deepEqual([S.players[0].res[1], S.players[1].res[1], S.players[2].res[1]], [5, 0, 0]);
+  S.devPlayed = false; apply(S, 0, { t: 'play', card: 3, res: [1, 0, 0, 0, 1] });
+  assert.deepEqual(viewFor(S, 2).log.at(-1).res, [1, 0, 0, 0, 1]);
+});

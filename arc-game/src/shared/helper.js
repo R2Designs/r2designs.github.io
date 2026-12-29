@@ -13,7 +13,7 @@ export const DTEXT = [
 ];
 const GOALNAME = { city: 'a citadel', settle: 'an outpost', road: 'your next outpost', longest: 'the Longest Arc', dev: 'a discovery' };
 export const list = (a) => a.map((n, r) => (n ? n + ' ' + RNAME[r].toLowerCase() : 0)).filter(Boolean).join(' and ');
-const rolls = (n, players) => (n <= 0 ? 'within reach on your turn' : n >= 60 ? 'a long way off' : n <= players ? 'about 1 round away' : 'about ' + Math.round(n / players) + ' rounds away');
+const rolls = (n, players) => (n <= 0 ? 'within reach on your turn' : n >= 60 ? 'a long way off' : n < players * 1.5 ? 'about 1 round away' : 'about ' + Math.round(n / players) + ' rounds away');
 const spotText = (S, v) => VERT[v].h.filter((h) => S.hexes[h].t < 5).map((h) => RNAME[S.hexes[h].t] + ' ' + S.hexes[h].n).join(', ');
 const siteChance = (S, v) => { const n = new Set(VERT[v].h.map((h) => S.hexes[h].n).filter(Boolean)); let c = 0; n.forEach((x) => (c += pips(x))); return Math.round((c / 36) * 100); };
 

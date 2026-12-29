@@ -5,6 +5,7 @@ import { COLORS, PIECE, PNAME } from '../three/models.js';
 import { T, artUrl } from '../theme.js';
 import { VIEWS } from '../three/board.js';
 import { play, soundOn, setSound } from '../sound.js';
+import { CardFace, HUE, Reveal, loot, reveals } from './Cards.jsx';
 import { LogList, LogPanel, useLog } from './Log.jsx';
 import { Avatar, Bundle, Die, Icon, Picker, PieceIcon, ResIcon, Sheet, ThemePick } from './bits.jsx';
 
@@ -12,58 +13,75 @@ const Z = [0, 0, 0, 0, 0];
 const useMedia = (q) => { const [w, set] = useState(() => matchMedia(q).matches); useEffect(() => { const m = matchMedia(q), f = () => set(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []); return w; };
 const clock = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 
-// Plays incoming states in order, holding results back until the dice land.
+// Plays incoming states in order. Results wait until the dice land, or until everyone has seen the card that was played.
 function useStage(live, board) {
-  const [view, setView] = useState(null), [events, setEvents] = useState([]), q = useRef([]), busy = useRef(false), seen = useRef(null);
-  const next = useCallback(() => {
-    const S = q.current.shift(); if (!S) { busy.current = false; return; } busy.current = true;
-    const fresh = seen.current == null ? [] : S.log.filter((l) => l.i > seen.current); seen.current = S.logN - 1;
-    const show = () => { board.setState(S); setView(S); if (fresh.length) setEvents(fresh); };
-    const roll = fresh.find((l) => l.k === 'roll');
-    if (roll) { board.roll(roll.d); play('dice'); setTimeout(() => { show(); setTimeout(next, 800); }, 1250); } else { show(); setTimeout(next, q.current.length ? 60 : 0); }
+  const [view, setView] = useState(null), [events, setEvents] = useState([]), [show, setShow] = useState(null), q = useRef([]), busy = useRef(false), seen = useRef(null), gone = useRef(false), skip = useRef(null);
+  const run = useCallback(async () => {
+    if (busy.current) return; busy.current = true; const rest = (ms) => new Promise((r) => setTimeout(r, ms));
+    while (q.current.length && !gone.current) {
+      const S = q.current.shift(), fresh = seen.current == null ? [] : S.log.filter((l) => l.i > seen.current), roll = fresh.find((l) => l.k === 'roll'); seen.current = S.logN - 1;
+      if (roll) { board.roll(roll.d); play('dice'); await rest(1250); }
+      const cards = document.hidden || q.current.length > 8 ? [] : reveals(fresh, S); // never hold up someone who is catching up
+      for (const v of cards) { setShow({ v, S }); play('card'); await Promise.race([rest(v.p === S.me ? 2400 : 3200), new Promise((r) => { skip.current = r; })]); }
+      if (gone.current) break; if (cards.length) setShow((x) => ({ ...x, leaving: true }));
+      board.setState(S); setView(S); if (fresh.length) setEvents(fresh);
+      if (cards.length) { await rest(1100); setShow(null); } else if (roll) await rest(800); else if (fresh.some((l) => l.k === 'robber')) await rest(1300); else if (q.current.length) await rest(60);
+    }
+    busy.current = false;
   }, [board]);
-  useEffect(() => { if (!live) return; q.current.push(live); if (!busy.current) next(); }, [live, next]);
-  return [view, events];
+  useEffect(() => { gone.current = false; return () => { gone.current = true; }; }, []);
+  useEffect(() => { if (!live) return; q.current.push(live); run(); }, [live, run]);
+  return [view, events, show, useCallback(() => skip.current?.(), [])];
 }
 
-function fly(board, S, l) {
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; if (calm) return; let k = 0;
-  for (const [h, seat, r, n] of l.from) for (let i = 0; i < n; i++) {
-    const to = document.querySelector(seat === S.me ? `[data-res="${r}"]` : `[data-seat="${seat}"]`)?.getBoundingClientRect(); if (!to) continue; const a = board.hexPoint(h), d = document.createElement('div');
-    d.className = 'flyer'; d.style.backgroundImage = `url(${artUrl('cards/card-' + RES[r])})`; document.body.append(d);
-    const x = to.left + to.width / 2, y = to.top + to.height / 2, t = (px, py, s) => `translate(${px - 24}px, ${py - 36}px) scale(${s})`;
-    d.animate([{ transform: t(a.x, a.y, 0.2), opacity: 0 }, { transform: t(a.x, a.y - 56, 1), opacity: 1, offset: 0.3 }, { transform: t(x, y, 0.45), opacity: 0.9 }], { duration: 950, delay: k++ * 70, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'both' }).onfinish = () => d.remove();
+const spotOf = (q) => { const b = document.querySelector(q)?.getBoundingClientRect(); return b && { x: b.left + b.width / 2, y: b.top + b.height / 2 }; };
+const panel = (i) => spotOf(`[data-seat="${i}"]`), purse = (S, i, r) => (i === S.me && r != null ? spotOf(`[data-res="${r}"]`) : panel(i));
+// Little cards gliding from one place on screen to another. r is the resource, or null for a card nobody may see.
+function toss(list) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; let k = 0;
+  for (const { a, b, r } of list) {
+    if (!a || !b) continue; const d = document.createElement('div'), t = (p, up, s) => `translate(${p.x - 24}px, ${p.y - 36 - up}px) scale(${s})`; d.className = 'flyer'; d.style.backgroundImage = `url(${artUrl(r == null ? 'cards/card-back' : 'cards/card-' + RES[r])})`; document.body.append(d);
+    d.animate([{ transform: t(a, 0, 0.2), opacity: 0 }, { transform: t(a, 56, 1), opacity: 1, offset: 0.3 }, { transform: t(b, 0, 0.45), opacity: 0.9 }], { duration: 950, delay: k++ * 70, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'both' }).onfinish = () => d.remove();
   }
+}
+const fly = (board, S, l) => toss(l.from.flatMap(([h, seat, r, n]) => Array.from({ length: n }, () => ({ a: board.hexPoint(h), b: purse(S, seat, r), r }))));
+// What a played card does to the table, once it has been shown.
+function aftermath(board, S, l, mid) {
+  if (l.k === 'play' && l.c === 0) board.charge(); if (l.k === 'play' && l.c === 2) { board.arcs(HUE[2]); play('arcs'); }
+  if (l.k === 'play' && l.c === 3) { toss(loot(l).map((r) => ({ a: mid, b: purse(S, l.p, r), r }))); play('grab'); }
+  if (l.k === 'embargo' && l.n) { toss((l.by ?? S.players.map((_, i) => +(i !== l.p))).flatMap((n, i) => Array.from({ length: Math.min(n, 4) }, () => ({ a: purse(S, i, l.r), b: purse(S, l.p, l.r), r: l.r })))); play('grab'); }
+  if (l.k === 'steal') { toss([{ a: purse(S, l.o, l.r), b: purse(S, l.p, l.r), r: l.r }]); play('grab'); }
 }
 
 function tell(l, S) {
   const n = (i) => (i === S.me ? 'You' : S.players[i].name), me = l.p === S.me, r = (i) => RNAME[i].toLowerCase();
   switch (typeof l.k === 'number' ? 'bank' : l.k) {
     case 'settle': return me ? null : `${n(l.p)} built an outpost`; case 'city': return me ? null : `${n(l.p)} raised a citadel`;
-    case 'dev': return me ? null : `${n(l.p)} bought a discovery`; case 'play': return me ? null : `${n(l.p)} played ${DNAME[l.c]}`;
+    case 'dev': return me ? null : `${n(l.p)} bought a discovery`; case 'play': case 'embargo': return null; // the card itself was just shown
     case 'steal': return me || l.o === S.me ? `${n(l.p)} took ${l.r == null ? 'a card' : '1 ' + r(l.r)} from ${l.o === S.me ? 'you' : n(l.o)}` : `${n(l.p)} took a card from ${n(l.o)}`;
     case 'bank': return me ? null : `${n(l.p)} traded ${r(l.give)} for ${r(l.get)} with the bank`; case 'deal': return `${n(l.p)} traded ${list(l.give)} for ${list(l.get)} with ${l.o === S.me ? 'you' : n(l.o)}`;
-    case 'embargo': return `${n(l.p)} collected ${l.n} ${r(l.r)}`; case 'longest': return `${n(l.p)} ${me ? 'hold' : 'holds'} the Longest Arc (${l.n})`; case 'army': return `${n(l.p)} ${me ? 'command' : 'commands'} the largest fleet`;
+    case 'longest': return `${n(l.p)} ${me ? 'hold' : 'holds'} the Longest Arc (${l.n})`; case 'army': return `${n(l.p)} ${me ? 'command' : 'commands'} the largest fleet`;
     case 'gain': { const g = l.all[S.me]; return sum(g) ? `You collected ${list(g)}` : null; }
     default: return null;
   }
 }
 
 export default function Game({ live, act, board, room, lost, onLeave, onAgain, solo }) {
-  const [S, events] = useStage(live, board), log = useLog(S), wide = useMedia('(min-width: 960px)'), short = useMedia('(max-width: 959px) and (max-height: 480px)'), [mode, setMode] = useState(null), [sheet, setSheet] = useState(null), [pend, setPend] = useState(null), [vic, setVic] = useState(null);
+  const [S, events, show, skip] = useStage(live, board), log = useLog(S), wide = useMedia('(min-width: 960px)'), short = useMedia('(max-width: 959px) and (max-height: 480px)'), [mode, setMode] = useState(null), [sheet, setSheet] = useState(null), [pend, setPend] = useState(null), [vic, setVic] = useState(null);
   const [help, setHelp] = useState(() => localStorage.arcHelp !== 'off'), [open, setOpen] = useState(false), [toasts, setToasts] = useState([]), [view, setCam] = useState('orbit'), [views, setViews] = useState(false), [hand, setHand] = useState(false), [lit, setLit] = useState(null), [over, setOver] = useState(null), [busy, setBusy] = useState(false), [odds, setOdds] = useState(null);
   const [, beat] = useState(0); useEffect(() => { if (!room) return; const t = setInterval(() => beat((n) => n + 1), 1000); return () => clearInterval(t); }, [!!room]);
   const toast = useCallback((text, bad) => { if (!text) return; const id = Math.random(); setToasts((t) => [...t.slice(-2), { id, text, bad }]); setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), bad ? 4200 : 3600); }, []);
   const go = useCallback(async (a) => { if (busy) return false; setBusy(true); setPend(null); setVic(null); try { await act(a); play('tap'); return true; } catch (e) { play('no'); toast(e.message, true); return false; } finally { setBusy(false); } }, [act, busy, toast]);
   useEffect(() => { board.setHand(hand); return () => board.setHand(false); }, [board, hand]);
-  useEffect(() => { board.spot(over ?? lit); }, [board, over, lit]); useEffect(() => () => board.spot(null), [board]);
+  const ban = show?.v.c === 4 ? show.v.r : null; useEffect(() => { board.spot(ban ?? over ?? lit); }, [board, over, lit, ban]); useEffect(() => () => board.spot(null), [board]);
   const cam = useCallback((id) => { setCam(id); setViews(false); setLit(null); setOver(null); board.go(id); }, [board]);
 
   const stale = !!S && !!live && live.v > S.v; // results still landing on the board
   const mine = !!S && !stale && actors(S).includes(S.me), turn = !!S && S.turn === S.me, me = S?.players[S.me];
   const canHelp = !(room?.forfeited), advice = useMemo(() => (S && help && canHelp ? advise(S) : null), [S, help, canHelp]);
 
-  useEffect(() => { if (!S || !events.length) return; for (const l of events) { if (!wide || l.k === 'gain' || l.p === S.me || l.o === S.me) toast(tell(l, S)); /* on wide screens the log covers the rest */ if (l.k === 'gain') { board.flashHexes([...new Set(l.from.map((f) => f[0]))]); fly(board, S, l); if (sum(l.all[S.me])) play('gain'); } if (['settle', 'road', 'city'].includes(l.k)) play('build'); if (l.k === 'robber') play('rift'); if (l.k === 'turn' && l.p === S.me) play('turn'); if (l.k === 'win') play('win'); } }, [events]);
+  const cine = view === 'cinema', inset = useMemo(() => (cine ? { l: 0, r: 0, t: 0, b: 0 } : wide ? { l: 232, r: help && canHelp ? 336 : 0, t: 68, b: 92 } : short ? { l: 0, r: 0, t: 56, b: 80 } : { l: 0, r: 0, t: 140, b: 184 }), [cine, wide, short, help, canHelp]);
+  useEffect(() => { if (!S || !events.length) return; for (const l of events) { if (!wide || l.k === 'gain' || l.p === S.me || l.o === S.me || l.k === 'steal') toast(tell(l, S)); /* on wide screens the log covers the rest */ if (l.k === 'gain') { board.flashHexes([...new Set(l.from.map((f) => f[0]))]); fly(board, S, l); if (sum(l.all[S.me])) play('gain'); } aftermath(board, S, l, { x: inset.l + (innerWidth - inset.l - inset.r) / 2, y: inset.t + (innerHeight - inset.t - inset.b) / 2 }); if (['settle', 'road', 'city'].includes(l.k)) play('build'); if (l.k === 'robber') play('rift'); if (l.k === 'turn' && l.p === S.me) play('turn'); if (l.k === 'win') play('win'); } }, [events]);
   useEffect(() => { setMode(null); setPend(null); setVic(null); setLit(null); }, [S?.turn, S?.phase, S?.offer]);
   useEffect(() => { if (S && turn && S.phase !== 'main') setSheet((s) => (s === 'trade' ? null : s)); }, [S?.phase, turn]);
 
@@ -89,8 +107,8 @@ export default function Game({ live, act, board, room, lost, onLeave, onAgain, s
   useEffect(() => { board.setHints(advice && mine ? advice.mark : null); }, [advice, mine, board]);
   useEffect(() => () => { board.setTargets(null); board.setHints(null); }, [board]);
 
-  const cine = view === 'cinema', showHelp = S?.phase !== 'over' && help && canHelp && !cine && (wide || open);
-  useEffect(() => { board.setInset(cine ? { l: 0, r: 0, t: 0, b: 0 } : wide ? { l: 232, r: help && canHelp ? 336 : 0, t: 68, b: 92 } : short ? { l: 0, r: 0, t: 56, b: 80 } : { l: 0, r: 0, t: 140, b: 184 }); }, [cine, wide, short, help, canHelp, board]);
+  const showHelp = S?.phase !== 'over' && help && canHelp && !cine && (wide || open);
+  useEffect(() => { board.setInset(inset); }, [inset, board]);
   useEffect(() => { const f = (e) => { if (e.metaKey || e.ctrlKey || /INPUT|TEXTAREA/.test(e.target.tagName)) return; const v = VIEWS[+e.key - 1]; if (v) cam(v.id); else if (e.key === 'Escape') { setMode(null); setLit(null); setViews(false); if (cine) cam('orbit'); } else if (e.key === 'h') toggleHelp(); else if (e.key === 'm') setHand((v) => !v); }; addEventListener('keydown', f); return () => removeEventListener('keydown', f); });
   const toggleHelp = () => { if (!wide && help) return setOpen((o) => !o); const v = !help; setHelp(v); localStorage.arcHelp = v ? 'on' : 'off'; setOpen(v); if (!v) setOdds(null); };
 
@@ -147,6 +165,7 @@ export default function Game({ live, act, board, room, lost, onLeave, onAgain, s
     {cine && <button className="btn cineout glass" onClick={() => cam('orbit')}>Show controls</button>}
 
     {showHelp && <Helper S={S} a={advice} odds={odds} mine={mine} busy={busy} onDo={doHint} onClose={() => (wide ? toggleHelp() : setOpen(false))} onOff={wide ? null : () => { setHelp(false); setOpen(false); localStorage.arcHelp = 'off'; setOdds(null); }} />}
+    {show && <div className="stage" style={{ paddingLeft: inset.l, paddingRight: inset.r, paddingTop: short ? 8 : inset.t, paddingBottom: short ? 8 : inset.b }}><Reveal key={show.v.id} v={show.v} S={show.S} room={room} leaving={show.leaving} onSkip={skip} to={() => (show.v.c === 0 ? board.hexPoint(show.S.robber) : panel(show.v.p))} /></div>}
     {vic && <Sheet title="Take a card from" onClose={() => setVic(null)}><div className="rows">{vic.v.map((i) => <button key={i} className="row" onClick={() => go({ t: 'robber', hex: vic.hex, from: i })}><Avatar p={S.players[i]} /><b>{S.players[i].name}</b><span className="muted">{cards(S.players[i])} cards, {points(S, i, false)} points</span></button>)}</div></Sheet>}
     {S.phase === 'discard' && S.discard[S.me] && <Discard key={S.turnNo} n={S.discard[S.me]} me={me} go={go} busy={busy} tip={advice?.act?.t === 'discard' ? advice.act.res : null} />}
     {S.offer && (turn ? <Outgoing S={S} go={go} busy={busy} /> : S.offer.reply[S.me] == null && me.res && <Incoming key={S.logN} S={S} go={go} busy={busy} tip={advice} />)}
@@ -164,7 +183,7 @@ function say(S, mine, turn, mode, room) {
   const w = S.players[S.turn], n = w.name; if (S.phase === 'over') return S.winner === S.me ? 'You won' : `${S.players[S.winner].name} won`; if (room?.forfeited) return `AI has your seat. ${n}'s turn`;
   if (S.phase === 'setup') return turn ? (S.need === 'settle' ? 'Choose a corner for your outpost' : 'Now place an arc beside it') : `${n} is settling`;
   if (S.phase === 'discard') return mine ? 'Discard half your cards' : 'Waiting for others to discard'; if (S.phase === 'robber') return turn ? 'Move the singularity to a world' : `${n} is moving the singularity`;
-  if (S.offer) return turn ? 'Waiting for answers' : mine ? `${n} wants to trade` : `${n} is trading`; if (!turn) return S.phase === 'roll' ? `${n} is about to roll` : `${n}'s turn`;
+  if (S.offer) return turn ? 'Waiting for answers' : mine ? `${n} wants to trade` : `${n} is trading`; if (!turn && S.free) return `${n} is placing ${S.free} free ${S.free > 1 ? 'arcs' : 'arc'}`; if (!turn) return S.phase === 'roll' ? `${n} is about to roll` : `${n}'s turn`;
   if (S.free) return `Place ${S.free} free ${S.free > 1 ? 'arcs' : 'arc'}`; if (S.phase === 'roll') return 'Your turn. Roll the dice'; if (mode) return `Choose where to build your ${mode === 'road' ? 'arc' : mode === 'city' ? 'citadel' : 'outpost'}`; return 'Build, trade or end your turn';
 }
 
@@ -211,7 +230,7 @@ function Devs({ S, me, go, can, onClose }) {
   if (pick === 3) return <Sheet title="Supply drop" onClose={() => setPick(null)}><p className="muted">Take any two resources.</p><Picker label="Resources" value={v} max={S.bank.map((n, r) => (sum(v) < 2 ? n : v[r]))} onChange={set} /><footer className="sheet__foot"><button className="btn" disabled={sum(v) !== 2} onClick={() => use({ card: 3, res: v })}>Take them</button></footer></Sheet>;
   if (pick === 4) return <Sheet title="Embargo" onClose={() => setPick(null)}><p className="muted">Everyone gives you all of the resource you name.</p><div className="rows">{RNAME.map((n, r) => <button key={r} className="row" onClick={() => use({ card: 4, r })}><ResIcon r={r} s={40} /><b>{n}</b></button>)}</div></Sheet>;
   const own = DNAME.map((n, i) => [i, me.dev?.[i] ?? 0, me.fresh?.[i] ?? 0]).filter(([, a, b]) => a + b);
-  return <Sheet title="Discoveries" onClose={onClose}>{!own.length && <p className="muted">You have none yet. Buy one for 1 rhino, 1 steel and 1 meteor.</p>}<div className="rows">{own.map(([i, a, b]) => <div key={i} className="row row--dev"><img src={artUrl('cards/card-back')} alt="" /><span><b>{DNAME[i]}{a + b > 1 && ` x${a + b}`}</b><small>{DTEXT[i]}{!a && i !== 1 && ' You can play it next turn.'}</small></span>{i !== 1 && <button className="btn btn--sm" disabled={!can || !a} onClick={() => (i > 2 ? setPick(i) : use({ card: i }))}>Play</button>}</div>)}</div>{own.length > 0 && S.devPlayed && S.turn === S.me && <p className="muted">You have already played one this turn.</p>}</Sheet>;
+  return <Sheet title="Discoveries" onClose={onClose}>{!own.length && <p className="muted">You have none yet. Buy one for 1 rhino, 1 steel and 1 meteor.</p>}<div className="rows">{own.map(([i, a, b]) => <div key={i} className="row row--dev"><CardFace c={i} /><span><b>{DNAME[i]}{a + b > 1 && ` x${a + b}`}</b><small>{DTEXT[i]}{!a && i !== 1 && ' You can play it next turn.'}</small></span>{i !== 1 && <button className="btn btn--sm" disabled={!can || !a} onClick={() => (i > 2 ? setPick(i) : use({ card: i }))}>Play</button>}</div>)}</div>{own.length > 0 && S.devPlayed && S.turn === S.me && <p className="muted">You have already played one this turn.</p>}</Sheet>;
 }
 function Menu({ room, solo, onRules, onLeave, onClose }) {
   const [snd, set] = useState(soundOn());

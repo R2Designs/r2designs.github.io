@@ -11,6 +11,11 @@ export function newSolo({ rivals, level, color, name, names = [] }) {
   const rest = [0, 1, 2, 3].filter((c) => c !== color);
   return { state: newGame([{ name: cleanName(name) || 'You', color }, ...BOTS.slice(0, rivals).map((n, i) => ({ name: cleanName(names[i]) || n, color: rest[i], bot: true, level }))], (Math.random() * 2 ** 31) | 0) };
 }
+// How long the table needs before the next automatic move, so everyone sees what the last one did.
+export function pause(S, usual) {
+  const k = S.log.at(-1)?.k; if (k === 'play' || k === 'embargo' || k === 'army') return 4400;
+  return k === 'robber' || k === 'steal' ? 1700 : k === 'gain' && S.log.at(-2)?.k === 'roll' ? usual + 300 : usual;
+}
 export function stepBot(S) {
   const s = actors(S).find((i) => S.players[i].bot); if (s == null) return false;
   try { apply(S, s, botAction(viewFor(S, s), s)); } catch { apply(S, s, fallback(S, s)); } return true;
@@ -22,7 +27,7 @@ export function useSolo(start) {
   useEffect(() => { if (start && ref.current !== start) { ref.current = start; push(); } }, [start, push]);
   useEffect(() => {
     if (!view) return; const S = ref.current.state, s = actors(S).find((i) => S.players[i].bot); if (s == null) return;
-    const rolled = S.log.at(-1)?.k === 'gain' && S.log.at(-2)?.k === 'roll', t = setTimeout(() => { if (stepBot(S)) push(); }, S.phase === 'setup' ? 900 : S.offer ? 800 : rolled ? 1300 : 1050); return () => clearTimeout(t);
+    const t = setTimeout(() => { if (stepBot(S)) push(); }, S.phase === 'setup' ? 900 : S.offer ? 800 : pause(S, 1050)); return () => clearTimeout(t);
   }, [view, push]);
   const act = useCallback(async (a) => { apply(ref.current.state, 0, a); push(); }, [push]);
   return { view, act };
@@ -42,7 +47,7 @@ export function useRoom(id, onClosed) {
   // Whoever is present nudges the server when an AI, an absent player or an expired turn is due.
   useEffect(() => {
     if (!data || !view || data.status !== 'playing') return; const auto = actors(view).some((s) => view.players[s].bot || data.members.find((m) => m.seat === s)?.away);
-    const rolled = view.log.at(-1)?.k === 'gain' && view.log.at(-2)?.k === 'roll', wait = auto ? (rolled ? 1500 : 1100) + data.seat * 180 : Math.max(500, data.idleAt + data.skew - Date.now() + 300 + data.seat * 300), t = setTimeout(sync, wait); return () => clearTimeout(t);
+    const wait = auto ? pause(view, 1150) + data.seat * 180 : Math.max(500, data.idleAt + data.skew - Date.now() + 300 + data.seat * 300), t = setTimeout(sync, wait); return () => clearTimeout(t);
   }, [data, view, sync]);
   const send = useCallback(async (op, extra) => { try { const d = await call({ op, room: id, ...extra }); take(d); return d; } catch (e) { if (e.code === 'stale') sync(); throw e; } }, [id, take, sync]);
   const act = useCallback((action) => send('act', { action }), [send]);

@@ -272,16 +272,15 @@ const RULES = {
     if (a.card === 2 && (!roads(S, s).length || pieces(S, s).road >= LIMIT.road)) fail('Nowhere to build an arc');
     if (a.card === 3) { okRes(a.res); if (sum(a.res) !== 2 || a.res.some((n, i) => n > S.bank[i])) fail('Choose two available resources'); }
     if (a.card === 4) okId(a.r, RES);
-    p.dev[a.card]--; p.used[a.card]++; S.devPlayed = true; note(S, 'play', { p: s, c: a.card, r: a.r });
+    p.dev[a.card]--; p.used[a.card]++; S.devPlayed = true; note(S, 'play', { p: s, c: a.card, r: a.r, ...(a.card === 3 && { res: a.res }) }); // cards played, and what they take, are public
     if (a.card === 0) {
       if (p.used[0] >= 3 && (S.army < 0 || p.used[0] > S.players[S.army].used[0]) && S.army !== s) { S.army = s; note(S, 'army', { p: s, n: p.used[0] }); }
       S.back = S.phase; S.phase = 'robber';
     } else if (a.card === 2) S.free = Math.min(2, LIMIT.road - pieces(S, s).road);
     else if (a.card === 3) gain(S, p, a.res);
     else {
-      let n = 0;
-      S.players.forEach((o) => { if (o !== p) { n += o.res[a.r]; o.res[a.r] = 0; } });
-      p.res[a.r] += n; note(S, 'embargo', { p: s, r: a.r, n });
+      const by = S.players.map((o) => { if (o === p) return 0; const k = o.res[a.r]; o.res[a.r] = 0; return k; }), n = sum(by);
+      p.res[a.r] += n; note(S, 'embargo', { p: s, r: a.r, n, by });
     }
   },
   bank(S, s, a, p) {

@@ -3,6 +3,7 @@ import { useMemo, useRef } from 'react';
 import { sum } from '../shared/engine.js';
 import { DNAME, RNAME, list } from '../shared/helper.js';
 import { COLORS } from '../three/models.js';
+import { HUE } from './Cards.jsx';
 import { Die, Icon, ResIcon } from './bits.jsx';
 
 // The game state only carries its latest 40 events, so they are collected here and kept through a reload.
@@ -24,10 +25,10 @@ function rows(l, S) {
     case 'roll': return [[l.p, <>rolled <Die n={l.d[0]} /><Die n={l.d[1]} /> <b>{l.d[0] + l.d[1]}</b></>, 'head']];
     case 'gain': { const got = l.all.map((a, i) => [i, <>got <Got a={a} /></>, sum(a)]).filter((x) => x[2]).map(([i, t]) => [i, t]); return got.length ? got : [[null, 'Nobody collected anything']]; }
     case 'road': return one('built an arc'); case 'settle': return one('built an outpost'); case 'city': return one('raised a citadel'); case 'dev': return one('bought a discovery');
-    case 'play': return one(`played ${DNAME[l.c]}`); case 'discard': return one(`gave up ${l.n} cards`); case 'robber': return one('moved the singularity');
+    case 'play': return one(<><b style={{ color: HUE[l.c] }}>played {DNAME[l.c]}</b>{l.res && <> and took <Got a={l.res} /></>}</>); case 'discard': return one(`gave up ${l.n} cards`); case 'robber': return one('moved the singularity');
     case 'steal': return one(`took ${l.r == null ? 'a card' : '1 ' + r(l.r)} from ${name(l.o)}`);
     case 'bank': return one(`traded ${l.n} ${r(l.give)} for 1 ${r(l.get)} with the bank`); case 'offer': return one(`offered ${list(l.give)} for ${list(l.get)}`);
-    case 'deal': return one(`traded ${list(l.give)} for ${list(l.get)} with ${name(l.o)}`); case 'embargo': return one(`collected ${l.n} ${r(l.r)} from everyone`);
+    case 'deal': return one(`traded ${list(l.give)} for ${list(l.get)} with ${name(l.o)}`); case 'embargo': return [[l.p, `collected ${l.n} ${r(l.r)} from everyone`], ...(l.by ?? []).map((n, i) => [i, `gave up ${n} ${r(l.r)}`, n]).filter((x) => x[2]).map(([i, t]) => [i, t])];
     case 'longest': return one(`${me ? 'have' : 'has'} the Longest Arc (${l.n})`); case 'army': return one(`${me ? 'have' : 'has'} the largest fleet (${l.n})`); case 'win': return one('won the game');
     default: return [];
   }

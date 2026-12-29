@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { Board } from './three/board.js';
 import { PIECE, PNAME } from './three/models.js';
 import { cleanName, newGame, viewFor } from './shared/engine.js';
@@ -9,12 +9,13 @@ import { useTheme } from './theme.js';
 import Game, { Rules } from './ui/Game.jsx';
 import { Avatar, Choice, Google, Icon, Mark, NameField, Sheet, ThemePick } from './ui/bits.jsx';
 
+const Coach = lazy(() => import('./coach/Coach.jsx')), CoachSetup = lazy(() => import('./coach/Coach.jsx').then((m) => ({ default: m.CoachSetup })));
 const LEVEL = [[0, 'Cadet'], [1, 'Captain'], [2, 'Admiral']];
 const demo = () => newGame(['Vega', 'Orion', 'Lyra', 'Atlas'].map((name, color) => ({ name, color, bot: true, level: 2 })), (Math.random() * 2 ** 31) | 0);
 
 export default function App() {
   const host = useRef(null), [board, setBoard] = useState(null), [pct, setPct] = useState(0), [fail, setFail] = useState(''), [user, setUser] = useState(undefined);
-  const [solo, setSolo] = useState(null), [roomId, setRoomId] = useState(null), [sheet, setSheet] = useState(null), [msg, setMsg] = useState(''), [back, setBack] = useState(null), [busy, setBusy] = useState(false);
+  const [solo, setSolo] = useState(null), [roomId, setRoomId] = useState(null), [sheet, setSheet] = useState(null), [msg, setMsg] = useState(''), [back, setBack] = useState(null), [busy, setBusy] = useState(false), [coach, setCoach] = useState(null);
 
   useEffect(() => {
     let b, dead = false;
@@ -31,10 +32,11 @@ export default function App() {
 
   // AI players keep a game going behind the menus
   useEffect(() => {
-    if (!board || !home) return; let g = demo(); for (let i = 0; i < 40; i++) stepBot(g); const wide = innerWidth >= 960;
+    if (!board || !home || coach) return; let g = demo(); for (let i = 0; i < 40; i++) stepBot(g); const wide = innerWidth >= 960;
     board.setInset(wide ? { l: 520, r: 0, t: 0, b: 0 } : { l: 0, r: 0, t: 0, b: innerHeight * 0.56 }); board.setState(viewFor(g, 0)); board.go('cinema', 0);
     const t = setInterval(() => { if (document.hidden) return; if (!stepBot(g)) g = demo(); board.setState(viewFor(g, 0)); }, 1400); return () => clearInterval(t);
-  }, [board, home]);
+  }, [board, home, !!coach]);
+  useEffect(() => { if (board && coach) { board.sleep(true); return () => board.sleep(false); } }, [board, !!coach]);
   useEffect(() => { if (board && playing) board.go('orbit', 1800); }, [board, !!playing]);
 
   const refresh = useCallback(() => { if (user) call({ op: 'active' }).then((r) => setBack(r.room && { ...r.room, at: Date.now() })).catch(() => {}); else setBack(null); }, [user]);
@@ -49,6 +51,7 @@ export default function App() {
   const startSolo = (o) => { localStorage.arcOpts = JSON.stringify(o); setSheet(null); setSolo(newSolo({ ...o, name: myName.get() || user?.name.split(' ')[0] })); };
   const again = saved();
 
+  if (coach) return <><div className="space" ref={host} aria-hidden="true" /><Suspense fallback={null}><Coach setup={coach} onLeave={() => setCoach(null)} /></Suspense></>;
   return <><div className="space" ref={host} aria-hidden="true" />
     {!board && <div className="center"><Mark s={64} />{fail ? <p className="pill glass" role="alert">{fail}</p> : <div className="load"><i style={{ transform: `scaleX(${pct})` }} /></div>}</div>}
     {board && playing && (roomId ? <Game key={roomId} live={R.view} act={R.act} room={R.room} lost={R.lost} board={board} onLeave={leave} /> : <Game key={solo.state.seed0 ?? 'solo'} live={S.view} act={S.act} board={board} solo onLeave={leave} onAgain={() => { setSolo(null); setTimeout(() => startSolo(JSON.parse(localStorage.arcOpts)), 0); }} />)}
@@ -58,8 +61,9 @@ export default function App() {
       <div className="hero"><h1>Arc</h1><p>Settle a star system. Build arcs between worlds, trade what you find, and be first to 10 points.</p>
         {back && <button className="resume glass" onClick={() => setRoomId(back.id)}><span><b>Return to room {back.code}</b><small>{back.status === 'playing' ? <Left ms={back.back} at={back.at} done={() => setBack(null)} /> : 'Your room is waiting'}</small></span><span className="btn btn--sm">Rejoin</span></button>}
         {again && !back && <button className="resume glass" onClick={() => setSolo(again)}><span><b>Continue your game</b><small>Turn {again.state.turnNo || 1} against AI</small></span><span className="btn btn--sm">Continue</span></button>}
-        <div className="hero__acts"><button className="btn btn--big" onClick={() => setSheet('solo')}>Play against AI</button><button className="btn btn--big btn--glass" disabled={busy} onClick={create}>Create a room</button><button className="btn btn--big btn--glass" onClick={() => setSheet(user ? 'join' : 'signin')}>Join with a code</button></div>
+        <div className="hero__acts"><button className="btn btn--big" onClick={() => setSheet('solo')}>Play against AI</button><button className="btn btn--big btn--glass" disabled={busy} onClick={create}>Create a room</button><button className="btn btn--big btn--glass" onClick={() => setSheet(user ? 'join' : 'signin')}>Join with a code</button><button className="btn btn--big btn--glass" onClick={() => setSheet('coach')}><Icon n="camera" />Coach a real board</button></div>
         {msg && <p className="alert" role="alert">{msg}</p>}<nav className="hero__links"><button className="link" onClick={() => setSheet('rules')}>How to play</button><button className="link" onClick={() => setSheet('theme')}>Theme</button><a className="link" href="privacy.html">Privacy</a></nav></div>
+      {sheet === 'coach' && <Suspense fallback={null}><CoachSetup onClose={() => setSheet(null)} onStart={(o) => { setSheet(null); setCoach(o); }} /></Suspense>}
       {sheet === 'solo' && <SoloSetup user={user} onStart={startSolo} onClose={() => setSheet(null)} />}
       {sheet === 'join' && (user ? <Join onJoin={join} busy={busy} msg={msg} onClose={() => { setSheet(null); setMsg(''); }} /> : <SignIn invited={invite.get()} busy={busy} msg={msg} onGo={() => run(signIn)} onClose={() => { setSheet(null); setMsg(''); }} />)}
       {sheet === 'signin' && <SignIn busy={busy} msg={msg} onGo={() => run(signIn)} onClose={() => { setSheet(null); setMsg(''); }} />}{sheet === 'theme' && <Sheet title="Theme" onClose={() => setSheet(null)}><ThemePick bare /></Sheet>}{sheet === 'rules' && <Rules onClose={() => setSheet(null)} />}

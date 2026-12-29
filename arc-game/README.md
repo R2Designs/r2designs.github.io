@@ -47,3 +47,18 @@ replace the contents of `/arc/` with `dist/`, and commit only that folder.
 
 Pieces are black, white, dark blue and dark orange (`PIECE` in `src/three/models.js`), with a lighter version of each for text on the dark screen (`COLORS`).
 Names are typed in the solo setup or the room lobby, tidied by `cleanName` in `engine.js`, and kept on the device. Rooms accept them through `create`, `join` and `rename`, so publish the `arc` function before the site when this changes.
+
+## Played cards
+
+`src/ui/Cards.jsx` holds the five discovery card pictures (drawn as SVG inside the theme's card frame) and the reveal every player sees when one is played. `useStage` in `Game.jsx` holds later moves back until the reveal ends, and `pause` in `play.js` makes automatic moves wait for it.
+The game log carries what a Supply drop took (`res`) and who paid an Embargo (`by`). An older `arc` function leaves those out and the reveal falls back to a general sentence, so publish the function before the site.
+
+## Coach a real board
+
+"Coach a real board" on the first screen opens the camera, reads a standard 19-tile Catan board and keeps telling you what to do. Everything runs on the device: no picture is uploaded and there is no AI key or cost.
+
+- `src/coach/vision.js` finds the board by its round number tokens, lines it up with the printed borders, reads lands and numbers, spots pieces by colour and the robber by the number it hides, and follows the board as the phone moves. `digits.js` is the small trained number reader. `worker.js` runs all of it off the main thread.
+- `src/coach/state.js` keeps the count: new pieces need several sightings, rolls add cards, builds take them away. `coach()` turns that into a game view, asks the same helper the game uses, and puts the answer in the words on the real box (Wood, Sheep, Ore, Wheat).
+- `src/coach/Coach.jsx` is the screen: setup, camera, drawing on the picture, dice, cards, fixes, voice.
+- The player enters dice rolls and trades. Harbours are added by hand. The 5-6 player board is not supported. Sculpted pieces from older sets can be mistaken for cities, so tap Fix to correct them.
+- Browsers only allow the camera on https or localhost.

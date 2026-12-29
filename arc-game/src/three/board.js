@@ -48,6 +48,7 @@ export class Board {
     this.art = a; this.top = a.top ??= tileTop(T.hex); this.tileMat = a.mats ??= a.tiles.map((map, i) => tileMaterial(map, i, a.means[i])); this.scene.background.set(T.deep);
     if (this.state && this.rock) { this.id = null; this.setState(this.state); }
   }
+  sleep(on) { this.r.setAnimationLoop(on ? null : () => this.frame()); } // nothing to draw while the camera is open
   dispose() { this.dead = true; this.r.setAnimationLoop(null); this.ro.disconnect(); this.ctl.dispose(); this.unbind(); this.comp.dispose(); this.r.dispose(); this.r.domElement.remove(); }
 
   // ---------- sharpness ----------
@@ -149,7 +150,7 @@ export class Board {
     if (this.robAt === h) return; const a = this.robAt == null ? null : this.rob.position.clone(), b = V(HEX[h].x, 0.62, HEX[h].z); const first = this.robAt == null; this.robAt = h;
     this.shade();
     if (first || this.calm) return void (this.robBase = b);
-    this.robBase = b; this.run(1.3, (t) => { this.rob.position.lerpVectors(a, b, ease(t)); this.rob.position.y = 0.62 + Math.sin(t * Math.PI) * 1.3; });
+    this.robBase = b; this.run(1.3, (t) => { this.rob.position.lerpVectors(a, b, ease(t)); this.rob.position.y = 0.62 + Math.sin(t * Math.PI) * 1.3; }, () => { for (const k of [1.5, 1]) this.pulse(b.x, b.z, '#c084fc', k); });
   }
   // Light only the worlds that pay one resource; everything else steps back. null lights them all.
   spot(r) { if (this.lit === r) return; this.lit = r; if (this.frames) this.shade(); }
@@ -162,6 +163,17 @@ export class Board {
   pulse(x, z, color, size) {
     if (this.calm) return; const m = new THREE.Mesh(new THREE.RingGeometry(0.86, 1, 6, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color, transparent: true, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })); m.position.set(x, 0.09, z); this.fx.add(m);
     this.run(0.9, (t) => { m.scale.setScalar(size * (0.3 + out(t) * 0.75)); m.material.opacity = (1 - t) * 0.9; m.position.y = 0.09 + t * 0.25; }, () => { this.fx.remove(m); m.geometry.dispose(); m.material.dispose(); });
+  }
+  // A Sentinel was played: the singularity swells and sends out rings before it moves.
+  charge() {
+    if (this.calm || !this.rob) return; const p = this.robBase; [0, 260, 520].forEach((ms) => setTimeout(() => !this.dead && this.pulse(p.x, p.z, '#c084fc', 1.7), ms)); this.run(1.2, (t) => this.rob.scale.setScalar(1 + Math.sin(t * Math.PI) * 0.7));
+  }
+  // Twin arcs were played: two bridges of light sweep over the whole board.
+  arcs(color) {
+    if (this.calm) return; [-1, 1].forEach((s, i) => {
+      const path = new THREE.QuadraticBezierCurve3(V(-4.6, 0, s * 1.1), V(0, 5.4, s * 1.1), V(4.6, 0, s * 1.1)), n = 96, g = new THREE.TubeGeometry(path, n, 0.07, 8), m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: new THREE.Color(color).lerp(new THREE.Color('#fff'), 0.35), transparent: true, depthWrite: false, toneMapped: false })); this.fx.add(m);
+      this.run(1.7 + i * 0.25, (t) => { const head = Math.min(1, t * 1.8), tail = Math.max(0, t * 1.8 - 0.8), a = Math.floor(tail * n) * 48; g.setDrawRange(a, Math.max(0, Math.floor(head * n) * 48 - a)); m.material.opacity = Math.min(1, (1 - t) * 3); }, () => { this.fx.remove(m); g.dispose(); m.material.dispose(); });
+    });
   }
   run(d, f, done) { const a = { t: 0, d, f, done }; this.anim.add(a); f(0); return a; }
 
