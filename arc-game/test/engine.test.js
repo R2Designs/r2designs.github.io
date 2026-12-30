@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { HEX, VERT, EDGE, newGame, apply, actors, points, viewFor, roadLength, cards, sum, GOAL, DEV_COUNT, COST } from '../src/shared/engine.js';
+import { HEX, VERT, EDGE, newGame, apply, actors, points, viewFor, roadLength, pieces, cards, sum, GOAL, DEV_COUNT, COST } from '../src/shared/engine.js';
 import { choose } from '../src/shared/bot.js';
 
 const mk = (n, seed, level = 2) => newGame(Array.from({ length: n }, (_, i) => ({ name: 'P' + i, color: i, bot: true, level })), seed);
@@ -62,6 +62,12 @@ test('a rival outpost breaks the longest arc', () => {
   const S = mk(2, 4), ring = HEX[9].v; S.phase = 'main'; S.turn = 0;
   HEX[9].e.slice(0, 5).forEach((e) => (S.edge[e] = 0));
   assert.equal(roadLength(S, 0), 5); S.vert[ring[2]] = [1, 1]; assert.equal(roadLength(S, 0), 3);
+});
+
+test('side branches count as built arcs but not towards the longest one', () => {
+  // The board from a real game: 9 arcs built, 6 of them in a row.
+  const S = mk(4, 4); [24, 30, 36, 42, 43, 45, 46, 48, 57].forEach((e) => (S.edge[e] = 2)); [22, 30, 35, 44].forEach((v) => (S.vert[v] = [2, 1])); S.vert[26] = S.vert[39] = [1, 2];
+  assert.equal(pieces(S, 2).road, 9); assert.equal(roadLength(S, 2), 6);
 });
 
 test('a new discovery waits a turn; bank trade uses 4:1', () => {

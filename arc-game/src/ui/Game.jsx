@@ -142,7 +142,7 @@ export default function Game({ live, act, board, room, lost, onLeave, onAgain, s
     <div className="side"><ul className="players">{S.players.map((p, i) => { const m = mem(i), pts = points(S, i, i === S.me || S.phase === 'over'); return <li key={i} data-seat={i} className={'pl glass' + (i === S.turn ? ' pl--turn' : '') + (i === S.me ? ' pl--me' : '')} style={{ '--c': COLORS[p.color], '--p': PIECE[p.color] }}>
       <Avatar p={p} src={m?.avatar} s={wide ? 32 : 24} /><div className="pl__name"><b><i className="pip" />{p.name}</b><small>{m?.gone ? 'AI took over' : m?.away ? `Away, ${clock(m.back - (Date.now() - room.at))} left` : `${i === S.me && p.name !== 'You' ? 'You' : p.bot ? 'AI' : 'Player'}, ${PNAME[p.color].toLowerCase()}`}</small></div>
       <strong className="pl__pts" aria-label={`${pts} points`}>{pts}</strong>
-      <div className="pl__facts"><span title="Cards in hand"><Icon n="cards" s={16} />{cards(p)}</span><span title="Discoveries"><Icon n="card" s={16} />{p.dev ? sum(p.dev) + sum(p.fresh) : p.devN}</span><span title="Longest arc" className={S.longest === i ? 'hot' : ''}><Icon n="road" s={16} />{p.road}</span><span title="Sentinels played" className={S.army === i ? 'hot' : ''}><Icon n="fleet" s={16} />{p.used[0]}</span></div>
+      <div className="pl__facts"><span title="Cards in hand"><Icon n="cards" s={16} />{cards(p)}</span><span title="Discoveries"><Icon n="card" s={16} />{p.dev ? sum(p.dev) + sum(p.fresh) : p.devN}</span><span title={`${pieces(S, i).road} arcs on the board, ${p.road} in a row at most`} className={S.longest === i ? 'hot' : ''}><Icon n="road" s={16} /><i className="pl__built">{pieces(S, i).road}</i><small>{p.road}<em> long</em></small></span><span title="Sentinels played" className={S.army === i ? 'hot' : ''}><Icon n="fleet" s={16} />{p.used[0]}</span></div>
  </li>; })}</ul>
       {wide && !cine && <LogPanel items={log} S={S} />}</div>
 
@@ -244,11 +244,11 @@ export function Rules({ onClose }) {
     <h4>Building</h4><p>Outposts sit on corners, touch one of your arcs, and stay at least two corners apart. A citadel replaces an outpost.</p>
     <h4>Rolling a 7</h4><p>Anyone with more than 7 cards discards half. The roller moves the singularity, which stops that world from paying, and takes a card from a player beside it.</p>
     <h4>Trading</h4><p>The bank takes 4 of one resource for 1 of another. Build beside a dock to pay 3 or 2. You can also trade with players on your turn.</p>
-    <h4>Bonus points</h4><p>The Longest Arc, 5 or more in a row, is worth 2 points. So is the largest fleet, 3 or more Sentinels played. A Relic discovery is worth 1.</p></div></Sheet>;
+    <h4>Bonus points</h4><p>The Longest Arc, 5 or more in a row, is worth 2 points. Only one unbroken line counts: side branches do not add to it, and a rival outpost in the middle cuts it. So on a player card, “9” and “6 long” means 9 arcs built, 6 of them in a row.</p><p>Also worth 2 points is the largest fleet, 3 or more Sentinels played. A Relic discovery is worth 1.</p></div></Sheet>;
 }
 function Over({ S, onAgain, onLeave, onLook }) {
   const won = S.winner === S.me, w = S.players[S.winner];
   return <div className="veil veil--over"><section className="over glass" style={{ '--c': COLORS[w.color] }} role="dialog" aria-label="Game over"><h1>{won ? 'You won' : `${w.name} won`}</h1><p className="muted">{won ? 'The system is yours.' : 'The system has a new ruler.'} The game took {S.turnNo} turns.</p>
-    <table><thead><tr><th>Player</th><th>Points</th><th>Arc</th><th>Fleet</th><th>Collected</th></tr></thead><tbody>{S.players.map((p, i) => [p, i, points(S, i)]).sort((a, b) => b[2] - a[2]).map(([p, i, n]) => <tr key={i}><td><Avatar p={p} s={24} />{i === S.me ? 'You' : p.name}</td><td><b>{n}</b></td><td>{p.road}</td><td>{p.used[0]}</td><td>{p.got}</td></tr>)}</tbody></table>
+    <table><thead><tr><th>Player</th><th>Points</th><th>Longest arc</th><th>Fleet</th><th>Collected</th></tr></thead><tbody>{S.players.map((p, i) => [p, i, points(S, i)]).sort((a, b) => b[2] - a[2]).map(([p, i, n]) => <tr key={i}><td><Avatar p={p} s={24} />{i === S.me ? 'You' : p.name}</td><td><b>{n}</b></td><td>{p.road}</td><td>{p.used[0]}</td><td>{p.got}</td></tr>)}</tbody></table>
     <footer className="sheet__foot"><button className="btn btn--ghost" onClick={onLook}>View board</button><button className="btn btn--soft" onClick={onLeave}>Home</button>{onAgain && <button className="btn" onClick={onAgain}>Play again</button>}</footer></section></div>;
 }
