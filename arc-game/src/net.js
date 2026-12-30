@@ -7,8 +7,9 @@ const params = new URLSearchParams(location.search); let back = params.has('code
 export const devName = import.meta.env.DEV ? params.get('dev') : null;
 const sb = devName ? null : createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { flowType: 'pkce' } });
 
-if (params.get('room')) sessionStorage.arcInvite = params.get('room').replace(/\D/g, '').slice(0, 6);
-export const invite = { get: () => sessionStorage.arcInvite || '', clear: () => { delete sessionStorage.arcInvite; const u = new URL(location.href); u.searchParams.delete('room'); history.replaceState(null, '', u); } };
+// An invite is remembered for this tab and taken out of the address, so the room code goes no further.
+if (params.has('room')) { sessionStorage.arcInvite = params.get('room').replace(/\D/g, '').slice(0, 6); const u = new URL(location.href); u.searchParams.delete('room'); history.replaceState(null, '', u); }
+export const invite = { get: () => sessionStorage.arcInvite || '', clear: () => { delete sessionStorage.arcInvite; } };
 export const inviteLink = (code) => { const u = new URL(location.origin + location.pathname); u.searchParams.set('room', code); return u.href; };
 
 const person = (u) => u && { id: u.id, name: u.user_metadata?.full_name || u.user_metadata?.name || 'Player', avatar: u.user_metadata?.avatar_url || null };
