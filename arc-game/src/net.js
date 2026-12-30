@@ -1,8 +1,9 @@
 // Sign-in and room requests. `npm run dev` with ?dev=Name uses the local room server.
 import { createClient } from '@supabase/supabase-js';
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
+import { track } from './track.js';
 
-const params = new URLSearchParams(location.search);
+const params = new URLSearchParams(location.search); let back = params.has('code'); // just returned from Google
 export const devName = import.meta.env.DEV ? params.get('dev') : null;
 const sb = devName ? null : createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { flowType: 'pkce' } });
 
@@ -13,7 +14,7 @@ export const inviteLink = (code) => { const u = new URL(location.origin + locati
 const person = (u) => u && { id: u.id, name: u.user_metadata?.full_name || u.user_metadata?.name || 'Player', avatar: u.user_metadata?.avatar_url || null };
 export function watchUser(cb) {
   if (devName) { cb({ id: 'dev-' + devName, name: devName, avatar: null }); return () => {}; }
-  const { data } = sb.auth.onAuthStateChange((_e, s) => cb(person(s?.user) ?? null)); return () => data.subscription.unsubscribe();
+  const { data } = sb.auth.onAuthStateChange((_e, s) => { if (back && s) { back = false; track('login', { method: 'Google' }); } cb(person(s?.user) ?? null); }); return () => data.subscription.unsubscribe();
 }
 export async function signIn() {
   const s = await fetch(SUPABASE_URL + '/auth/v1/settings', { headers: { apikey: SUPABASE_KEY } }).then((r) => r.json()).catch(() => null);

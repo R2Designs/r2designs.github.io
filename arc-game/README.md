@@ -68,3 +68,9 @@ The game log carries what a Supply drop took (`res`) and who paid an Embargo (`b
 - `src/coach/Coach.jsx` is the screen: setup, camera, drawing on the picture, dice, cards, fixes, voice.
 - The player enters dice rolls and trades. Harbours are added by hand. The 5-6 player board is not supported. Sculpted pieces from older sets can be mistaken for cities, so tap Fix to correct them.
 - Browsers only allow the camera on https or localhost.
+
+## Search and analytics
+
+- The main address is `https://cokoo.in/arc/`. The copy at `https://r2designs.github.io/arc/` points search engines there (canonical links).
+- `public/ga.js` holds the Google Analytics ID and sends visits. It only runs on those two addresses. Game events go through `src/track.js`: `game_start`, `game_end`, `room_create`, `room_join`, `invite_share`, `rematch`, `theme_pick`, `coach_start`, `login`. Never send names, emails or room codes.
+- `how-to-play/index.html` is the public guide. Keep it in step with the rules in `src/shared/engine.js`, and update `public/sitemap.xml` when pages are added.

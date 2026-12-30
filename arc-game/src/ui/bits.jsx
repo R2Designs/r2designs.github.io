@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { COLORS, PIECE, glyph } from '../three/models.js';
+import { track } from '../track.js';
 import { T, THEMES, artUrl, previewUrl, setTheme, useTheme } from '../theme.js';
 import { NAME_MAX, RES, sum } from '../shared/engine.js';
 import { RNAME } from '../shared/helper.js';
@@ -38,7 +39,7 @@ export function Sheet({ title, onClose, children, wide, side }) {
 export const NameField = ({ label, value, onChange, placeholder, hide, ...rest }) => <label className="field"><span className={hide ? 'sr' : ''}>{label}</span><input type="text" value={value} placeholder={placeholder} maxLength={NAME_MAX} autoComplete="off" autoCapitalize="words" spellCheck="false" enterKeyHint="done" onChange={(e) => onChange(e.target.value)} {...rest} /></label>;
 export const Choice = ({ label, value, onChange, items }) => <fieldset className="choice"><legend>{label}</legend><div className="seg">{items.map(([v, t]) => <button key={v} type="button" aria-pressed={v === value} onClick={() => onChange(v)}>{t}</button>)}</div></fieldset>;
 // Which art the board and cards are drawn with.
-export function ThemePick({ bare }) { const t = useTheme(); return <fieldset className="choice" aria-label="Theme">{!bare && <legend>Theme</legend>}<div className="themes">{THEMES.map((x) => <button key={x.id} type="button" aria-pressed={x.id === t.id} onClick={() => setTheme(x.id)}><img src={previewUrl(x.id)} alt="" /><b>{x.name}</b><small>{x.note}</small></button>)}</div></fieldset>; }
+export function ThemePick({ bare }) { const t = useTheme(); return <fieldset className="choice" aria-label="Theme">{!bare && <legend>Theme</legend>}<div className="themes">{THEMES.map((x) => <button key={x.id} type="button" aria-pressed={x.id === t.id} onClick={() => { setTheme(x.id); track('theme_pick', { theme: x.id }); }}><img src={previewUrl(x.id)} alt="" /><b>{x.name}</b><small>{x.note}</small></button>)}</div></fieldset>; }
 // A row of five resources, each with a count the player can raise or lower.
 export const Picker = ({ value, max, onChange, label, note }) => <div className="picker" role="group" aria-label={label}>{value.map((n, r) => <div key={r} className={'pick' + (n ? ' pick--on' : '') + (max[r] < 1 && !n ? ' pick--off' : '')}>
   <button className="pick__main" disabled={n >= max[r]} onClick={() => onChange(value.map((x, i) => (i === r ? x + 1 : x)))} aria-label={`Add ${RNAME[r]}`}><ResIcon r={r} s={48} /><b>{n}</b></button>

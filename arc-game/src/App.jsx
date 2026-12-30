@@ -6,6 +6,7 @@ import { BOTS, myName, newSolo, saved, stepBot, useRoom, useSolo } from './play.
 import { call, invite, inviteLink, signIn, signOut, watchUser } from './net.js';
 import { play } from './sound.js';
 import { useTheme } from './theme.js';
+import { track } from './track.js';
 import History from './ui/History.jsx';
 import Game, { Rules } from './ui/Game.jsx';
 import { Avatar, Choice, Google, Icon, Mark, NameField, Sheet, ThemePick } from './ui/bits.jsx';
@@ -46,31 +47,35 @@ export default function App() {
 
   const run = async (f) => { setBusy(true); setMsg(''); try { await f(); } catch (e) { play('no'); setMsg(e.message); } finally { setBusy(false); } };
   const enter = (d) => { setSheet(null); setRoomId(d.room.id); };
-  const create = () => (user ? run(async () => enter(await call({ op: 'create', name: myName.get(), config: { bots: 0, level: 1 } }))) : setSheet('signin'));
-  const join = (code) => run(async () => { try { enter(await call({ op: 'join', name: myName.get(), code })); } finally { invite.clear(); } });
+  const create = () => (user ? run(async () => { enter(await call({ op: 'create', name: myName.get(), config: { bots: 0, level: 1 } })); track('room_create'); }) : setSheet('signin'));
+  const join = (code) => run(async () => { try { enter(await call({ op: 'join', name: myName.get(), code })); track('room_join'); } finally { invite.clear(); } });
   const leave = async () => { if (roomId) { const id = roomId; setRoomId(null); await call({ op: 'leave', room: id }).catch(() => {}); refresh(); } else setSolo(null); };
-  const startSolo = (o) => { localStorage.arcOpts = JSON.stringify(o); setSheet(null); setSolo(newSolo({ ...o, name: myName.get() || user?.name.split(' ')[0] })); };
+  const startSolo = (o) => { localStorage.arcOpts = JSON.stringify(o); setSheet(null); track('game_start', { mode: 'ai', opponents: o?.rivals, level: LEVEL[o?.level]?.[1] }); setSolo(newSolo({ ...o, name: myName.get() || user?.name.split(' ')[0] })); };
   const again = saved();
+  // Counted once, when a room we were waiting in begins.
+  const was = useRef(null), now = R.room?.status; useEffect(() => { if (was.current === 'lobby' && now === 'playing') track('game_start', { mode: 'friends', people: R.room.members.length, opponents: R.view ? R.view.players.length - 1 : undefined }); was.current = roomId ? now ?? was.current : null; }, [roomId, now]);
 
   if (coach) return <><div className="space" ref={host} aria-hidden="true" /><Suspense fallback={null}><Coach setup={coach} onLeave={() => setCoach(null)} /></Suspense></>;
   return <><div className="space" ref={host} aria-hidden="true" />
-    {!board && <div className="center"><Mark s={64} />{fail ? <p className="pill glass" role="alert">{fail}</p> : <div className="load"><i style={{ transform: `scaleX(${pct})` }} /></div>}</div>}
-    {board && playing && (roomId ? <Game key={roomId} live={R.view} act={R.act} room={R.room} lost={R.lost} says={R.says} onSay={R.react} board={board} onLeave={leave} onRematch={async () => enter(await call({ op: 'rematch', room: roomId }))} /> : <Game key={solo.state.seed0 ?? 'solo'} live={S.view} act={S.act} board={board} solo onLeave={leave} onAgain={() => { setSolo(null); setTimeout(() => startSolo(JSON.parse(localStorage.arcOpts)), 0); }} />)}
+    {!board && !fail && <div className="center"><Mark s={64} /><div className="load"><i style={{ transform: `scaleX(${pct})` }} /></div></div>}
+    {!board && fail && <main className="home"><div className="hero"><Title /><p>A 3D strategy board game in space. Settle worlds, trade what you find, and be first to 10 points, against AI or with friends.</p><p className="alert" role="alert">{fail}</p><nav className="hero__links"><a className="link" href="how-to-play/">How to play</a><a className="link" href="privacy.html">Privacy</a></nav></div></main>}
+    {board && playing && (roomId ? <Game key={roomId} live={R.view} act={R.act} room={R.room} lost={R.lost} says={R.says} onSay={R.react} board={board} onLeave={leave} onRematch={async () => { enter(await call({ op: 'rematch', room: roomId })); track('rematch'); }} /> : <Game key={solo.state.seed0 ?? 'solo'} live={S.view} act={S.act} board={board} solo onLeave={leave} onAgain={() => { setSolo(null); setTimeout(() => startSolo(JSON.parse(localStorage.arcOpts)), 0); }} />)}
     {board && home && roomId && <Lobby R={R} user={user} onLeave={leave} />}
     {board && home && !roomId && <main className="home">
       <header className="home__top">{user ? <div className="me glass"><Avatar p={{ name: user.name }} src={user.avatar} s={32} /><b>{user.name}</b><button className="ib" onClick={() => signOut()} aria-label="Sign out"><Icon n="out" /></button></div> : user === null && <button className="btn btn--glass" disabled={busy} onClick={() => run(signIn)}><Google />Sign in with Google</button>}</header>
-      <div className="hero"><h1>Arc</h1><p>Settle a star system. Build arcs between worlds, trade what you find, and be first to 10 points.</p>
+      <div className="hero"><Title /><p>Settle a star system. Build arcs between worlds, trade what you find, and be first to 10 points.</p>
         {back && <button className="resume glass" onClick={() => setRoomId(back.id)}><span><b>Return to room {back.code}</b><small>{back.status === 'playing' ? <Left ms={back.back} at={back.at} done={() => setBack(null)} /> : 'Your room is waiting'}</small></span><span className="btn btn--sm">Rejoin</span></button>}
         {again && !back && <button className="resume glass" onClick={() => setSolo(again)}><span><b>Continue your game</b><small>Turn {again.state.turnNo || 1} against AI</small></span><span className="btn btn--sm">Continue</span></button>}
         <div className="hero__acts"><button className="btn btn--big" onClick={() => setSheet('solo')}>Play against AI</button><button className="btn btn--big btn--glass" disabled={busy} onClick={create}>Create a room</button><button className="btn btn--big btn--glass" onClick={() => setSheet(user ? 'join' : 'signin')}>Join with a code</button><button className="btn btn--big btn--glass" onClick={() => setSheet('coach')}><Icon n="camera" />Coach a real board</button></div>
-        {msg && <p className="alert" role="alert">{msg}</p>}<nav className="hero__links"><button className="link" onClick={() => setSheet('rules')}>How to play</button><button className="link" onClick={() => setSheet(user ? 'history' : 'signin')}>History</button><button className="link" onClick={() => setSheet('theme')}>Theme</button><a className="link" href="privacy.html">Privacy</a></nav></div>
-      {sheet === 'coach' && <Suspense fallback={null}><CoachSetup onClose={() => setSheet(null)} onStart={(o) => { setSheet(null); setCoach(o); }} /></Suspense>}
+        {msg && <p className="alert" role="alert">{msg}</p>}<nav className="hero__links"><a className="link" href="how-to-play/" onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); setSheet('rules'); }}>How to play</a><button className="link" onClick={() => setSheet(user ? 'history' : 'signin')}>History</button><button className="link" onClick={() => setSheet('theme')}>Theme</button><a className="link" href="privacy.html">Privacy</a></nav></div>
+      {sheet === 'coach' && <Suspense fallback={null}><CoachSetup onClose={() => setSheet(null)} onStart={(o) => { setSheet(null); setCoach(o); track('coach_start'); }} /></Suspense>}
       {sheet === 'solo' && <SoloSetup user={user} onStart={startSolo} onClose={() => setSheet(null)} />}
       {sheet === 'join' && (user ? <Join onJoin={join} busy={busy} msg={msg} onClose={() => { setSheet(null); setMsg(''); }} /> : <SignIn invited={invite.get()} busy={busy} msg={msg} onGo={() => run(signIn)} onClose={() => { setSheet(null); setMsg(''); }} />)}
       {sheet === 'signin' && <SignIn busy={busy} msg={msg} onGo={() => run(signIn)} onClose={() => { setSheet(null); setMsg(''); }} />}{sheet === 'theme' && <Sheet title="Theme" onClose={() => setSheet(null)}><ThemePick bare /></Sheet>}{sheet === 'history' && <History onClose={() => setSheet(null)} />}{sheet === 'rules' && <Rules onClose={() => setSheet(null)} />}
     </main>}</>;
 }
 
+const Title = () => <h1>Arc<span className="sr">, a free 3D strategy board game in space</span></h1>;
 function Left({ ms, at, done }) { const [, t] = useState(0), n = ms - (Date.now() - at); useEffect(() => { const i = setInterval(() => t((x) => x + 1), 1000); return () => clearInterval(i); }, []); useEffect(() => { if (n <= 0) done(); }); const s = Math.max(0, Math.ceil(n / 1000)); return <>AI is playing for you. {Math.floor(s / 60)}:{String(s % 60).padStart(2, '0')} left</>; }
 const SignIn = ({ onGo, onClose, busy, msg, invited }) => <Sheet title={invited ? `Join room ${invited}` : 'Play with friends'} onClose={onClose}><p className="muted">Sign in so your friends can see who joined, and so you can get your seat back if you drop out.</p>{msg && <p className="alert" role="alert">{msg}</p>}<footer className="sheet__foot"><button className="btn btn--wide" disabled={busy} onClick={onGo}><Google />Sign in with Google</button></footer></Sheet>;
 
@@ -88,7 +93,7 @@ function Join({ onJoin, onClose, busy, msg }) {
 function Lobby({ R, user, onLeave }) {
   const r = R.room, [msg, setMsg] = useState(''), [done, setDone] = useState(false), [busy, setBusy] = useState(false), [name, setName] = useState(null); if (!r) return <div className="center"><p className="pill glass">Opening the room</p></div>;
   const link = inviteLink(r.code), send = async (op, x) => { setBusy(true); setMsg(''); try { await R.send(op, x); } catch (e) { setMsg(e.message); } finally { setBusy(false); } }, cfg = (k) => (v) => send('config', { config: { [k]: v } });
-  const share = async () => { try { if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ title: 'Arc', text: `Join my Arc game. Room code ${r.code}`, url: link }); else { await navigator.clipboard.writeText(link); setDone(true); setTimeout(() => setDone(false), 2000); } } catch { /* share sheet dismissed */ } };
+  const share = async () => { try { if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ title: 'Arc', text: `Join my Arc game. Room code ${r.code}`, url: link }).then(() => track('invite_share')); else { await navigator.clipboard.writeText(link); track('invite_share'); setDone(true); setTimeout(() => setDone(false), 2000); } } catch { /* share sheet dismissed */ } };
   const mine = r.members.find((m) => m.seat === r.seat)?.name ?? '', typed = name ?? mine, changed = cleanName(typed) && cleanName(typed) !== mine;
   const rename = async (e) => { e.preventDefault(); if (!changed || busy) return; myName.set(typed); await send('rename', { name: typed }); setName(null); document.activeElement?.blur?.(); };
   const free = 4 - r.members.length, bots = Math.min(r.config.bots, free), total = r.members.length + bots;

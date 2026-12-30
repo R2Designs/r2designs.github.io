@@ -5,6 +5,7 @@ import { COLORS, PIECE, PNAME } from '../three/models.js';
 import { T, artUrl } from '../theme.js';
 import { VIEWS } from '../three/board.js';
 import { play, soundOn, setSound } from '../sound.js';
+import { track } from '../track.js';
 import { CardFace, HUE, Reveal, awards, loot, preload, reveals, specialUrl } from './Cards.jsx';
 import Over from './Over.jsx';
 import { Said, SayButton } from './Say.jsx';
@@ -72,6 +73,7 @@ function tell(l, S) {
 export default function Game({ live, act, board, room, lost, says, onSay, onLeave, onAgain, onRematch, solo }) {
   const [S, events, show, skip] = useStage(live, board), log = useLog(S), wide = useMedia('(min-width: 960px)'), short = useMedia('(max-width: 959px) and (max-height: 480px)'), [mode, setMode] = useState(null), [sheet, setSheet] = useState(null), [pend, setPend] = useState(null), [vic, setVic] = useState(null);
   const [help, setHelp] = useState(() => localStorage.arcHelp !== 'off'), [open, setOpen] = useState(false), [toasts, setToasts] = useState([]), [view, setCam] = useState('orbit'), [views, setViews] = useState(false), [hand, setHand] = useState(false), [lit, setLit] = useState(null), [over, setOver] = useState(null), [busy, setBusy] = useState(false), [odds, setOdds] = useState(null);
+  const was = useRef(null); useEffect(() => { if (S && was.current && was.current !== 'over' && S.phase === 'over') track('game_end', { mode: solo ? 'ai' : 'friends', result: S.winner === S.me ? 'won' : 'lost', turns: S.turnNo }); was.current = S?.phase ?? null; }, [S?.phase]);
   const [, beat] = useState(0); useEffect(() => { if (!room) return; const t = setInterval(() => beat((n) => n + 1), 1000); return () => clearInterval(t); }, [!!room]);
   const toast = useCallback((text, bad) => { if (!text) return; const id = Math.random(); setToasts((t) => [...t.slice(-2), { id, text, bad }]); setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), bad ? 4200 : 3600); }, []);
   const go = useCallback(async (a) => { if (busy) return false; setBusy(true); setPend(null); setVic(null); try { await act(a); play('tap'); return true; } catch (e) { play('no'); toast(e.message, true); return false; } finally { setBusy(false); } }, [act, busy, toast]);
@@ -249,5 +251,5 @@ export function Rules({ onClose }) {
     <h4>Building</h4><p>Outposts sit on corners, touch one of your arcs, and stay at least two corners apart. A citadel replaces an outpost.</p>
     <h4>Rolling a 7</h4><p>Anyone with more than 7 cards discards half. The roller moves the {WORD.thief}, which stops that world from paying, and takes a card from a player beside it.</p>
     <h4>Trading</h4><p>The bank takes 4 of one resource for 1 of another. Build beside a dock to pay 3 or 2. You can also trade with players on your turn.</p>
-    <h4>Bonus points</h4><p>The Longest Arc, 5 or more in a row, is worth 2 points. Only one unbroken line counts: side branches do not add to it, and a rival outpost in the middle cuts it. So on a player card, “9” and “6 long” means 9 arcs built, 6 of them in a row.</p><p>Also worth 2 points is the largest fleet, 3 or more Sentinels played. A Relic discovery is worth 1.</p></div></Sheet>;
+    <h4>Bonus points</h4><p>The Longest Arc, 5 or more in a row, is worth 2 points. Only one unbroken line counts: side branches do not add to it, and a rival outpost in the middle cuts it. So on a player card, “9” and “6 long” means 9 arcs built, 6 of them in a row.</p><p>Also worth 2 points is the largest fleet, 3 or more Sentinels played. A Relic discovery is worth 1.</p><p><a className="link" href="how-to-play/" target="_blank" rel="noopener">Read the full guide</a></p></div></Sheet>;
 }

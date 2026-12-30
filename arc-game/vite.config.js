@@ -19,4 +19,4 @@ const localRooms = () => ({
     });
   },
 });
-export default defineConfig({ base: './', plugins: [react(), localRooms()], worker: { format: 'es' }, build: { chunkSizeWarningLimit: 1200 } });
+export default defineConfig({ base: './', plugins: [react(), localRooms()], worker: { format: 'es' }, build: { chunkSizeWarningLimit: 1200, rolldownOptions: { input: ['index.html', 'how-to-play/index.html'] } } });
