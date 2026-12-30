@@ -61,7 +61,7 @@ function tell(l, S) {
     case 'steal': return me || l.o === S.me ? `${n(l.p)} took ${l.r == null ? 'a card' : '1 ' + r(l.r)} from ${l.o === S.me ? 'you' : n(l.o)}` : `${n(l.p)} took a card from ${n(l.o)}`;
     case 'bank': return me ? null : `${n(l.p)} traded ${r(l.give)} for ${r(l.get)} with the bank`; case 'deal': return `${n(l.p)} traded ${list(l.give)} for ${list(l.get)} with ${l.o === S.me ? 'you' : n(l.o)}`;
     case 'longest': return `${n(l.p)} ${me ? 'hold' : 'holds'} the Longest Arc (${l.n})`; case 'army': return `${n(l.p)} ${me ? 'command' : 'commands'} the largest fleet`;
-    case 'gain': { const g = l.all[S.me]; return sum(g) ? `You collected ${list(g)}` : null; }
+    case 'gain': { const g = l.all[S.me]; return sum(g) ? `${S.turnNo ? 'You collected' : 'Your starting cards:'} ${list(g)}` : null; }
     default: return null;
   }
 }

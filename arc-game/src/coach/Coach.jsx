@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { EDGE, HEX, VERT, sum } from '../shared/engine.js';
 import { play, setSound, soundOn } from '../sound.js';
 import { Choice, Icon, Sheet } from '../ui/bits.jsx';
-import { CARDS, LAND, coach, confirm, didIt, missing, newCoach, rolled, seePieces, setHand, setKnights, toView } from './state.js';
+import { CARDS, LAND, coach, confirm, deal, didIt, missing, newCoach, rolled, seePieces, setHand, setKnights, toView } from './state.js';
 
 export const TEAMS = [['Red', '#d8322f'], ['Blue', '#2360c9'], ['White', '#f3f1ea'], ['Orange', '#f08a24']];
 const LANDC = ['#2f8a42', '#c8562c', '#9ccb48', '#edb92e', '#9aa0ae', '#dcc48e'], NUMS = [2, 3, 4, 5, 6, 8, 9, 10, 11, 12], MARK = '#67e8f9';
@@ -137,7 +137,8 @@ export default function Coach({ setup, onLeave }) {
       : pane === 'roll' ? <section className="coach__panel glass"><div className="coach__head"><h2>What was rolled?</h2><button className="ib" onClick={() => setPane(null)} aria-label="Close"><Icon n="close" /></button></div><div className="dicepad">{[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => <button key={n} onClick={() => roll(n)} className={n === 6 || n === 8 ? 'hot' : ''}>{n}</button>)}</div></section>
       : pane === 'cards' ? <Cards C={C} setC={setC} onClose={() => setPane(null)} />
       : <section className="coach__panel glass" aria-live="polite"><div className="coach__say"><h2>{A.title}</h2><p>{A.why}</p>{A.alerts.map((t) => <p key={t} className="coach__warn">{t}</p>)}</div>
-        {A.ask === 'seven' ? <div className="coach__acts"><button className="btn btn--soft" onClick={() => setC({ ...C, seven: null })}>Someone else</button><button className="btn" onClick={() => setC({ ...C, seven: 'move' })}>I did</button></div>
+        {A.ask === 'second' ? <div className="coach__pick">{A.pick.map((p) => <button key={p.v} className="btn btn--soft" onClick={() => { const D = deal(C, p.v); play('gain'); change(D, `You got ${words(p.res)}`); }}>{p.name}</button>)}<button className="btn btn--ghost" onClick={() => setC({ ...C, dealt: Object.fromEntries(C.teams.map((t) => [t, true])) })}>We are already playing</button></div>
+          : A.ask === 'seven' ? <div className="coach__acts"><button className="btn btn--soft" onClick={() => setC({ ...C, seven: null })}>Someone else</button><button className="btn" onClick={() => setC({ ...C, seven: 'move' })}>I did</button></div>
           : A.wait ? <button className="btn btn--soft" onClick={() => change({ ...C, going: true }, 'Game on')}>Everyone has placed</button>
           : hidden ? <div className="coach__acts"><button className="btn" onClick={act}>{A.act.t === 'offer' ? 'They accepted' : A.act.t === 'robber' ? 'Moved it' : 'I did this'}</button></div> : A.others[0] && <p className="coach__or"><b>Or</b> {A.others[0].title[0].toLowerCase() + A.others[0].title.slice(1)}. {A.others[0].why}</p>}
         <button className="hand5" onClick={() => setPane('cards')} aria-label={`Your cards: ${words(mine) || 'none'}. Change`}>{mine.map((n, r) => <span key={r} className={n ? '' : 'none'} style={{ '--c': LANDC[r] }}><b>{n}</b><small>{LAND[r]}</small></span>)}</button>
