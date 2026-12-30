@@ -10,10 +10,20 @@ const ok = ({ data, error }) => { if (error) throw error; return data; };
 const UUID = /^[0-9a-f-]{36}$/i;
 const rooms = () => db.from('arc_rooms'), members = () => db.from('arc_members');
 
+const cast = (id, event, payload) => fetch(URL_ + '/realtime/v1/api/broadcast', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: [{ topic: 'arc-' + id, event, payload, private: false }] }) }).then((r) => r.body?.cancel()).catch(() => {});
+
 const store = {
   seed: () => crypto.getRandomValues(new Int32Array(1))[0],
   // The ping carries only a version number; players then fetch their own view.
-  ping: (id, v) => fetch(URL_ + '/realtime/v1/api/broadcast', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: [{ topic: 'arc-' + id, event: 'v', payload: { v }, private: false }] }) }).then((r) => r.body?.cancel()).catch(() => {}),
+  ping: (id, v) => cast(id, 'v', { v }),
+  // A quick reaction: a seat and the number of a ready-made phrase, never typed text.
+  say: (id, x) => cast(id, 'say', x),
+  saveResults: async (l) => { ok(await db.from('arc_results').upsert(l, { onConflict: 'game_id,user_id', ignoreDuplicates: true })); },
+  results: async (u) => {
+    const ids = ok(await db.from('arc_results').select('game_id').eq('user_id', u).order('ended_at', { ascending: false }).limit(500)).map((r) => r.game_id), parts = [];
+    for (let i = 0; i < ids.length; i += 100) parts.push(db.from('arc_results').select('*').in('game_id', ids.slice(i, i + 100)));
+    return (await Promise.all(parts)).flatMap(ok);
+  },
   room: async (id) => (UUID.test(id) ? ok(await rooms().select('*').eq('id', id).maybeSingle()) : null),
   roomByCode: async (code) => ok(await rooms().select('*').eq('code', code).neq('status', 'over').maybeSingle()),
   createRoom: async ({ host, config, now }) => {

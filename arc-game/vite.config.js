@@ -8,7 +8,8 @@ import { memoryStore } from './src/shared/memory.js';
 const localRooms = () => ({
   name: 'arc-local-rooms',
   configureServer(server) {
-    const store = memoryStore();
+    const said = [], store = memoryStore(undefined, (room, x) => said.push({ room, x }));
+    server.middlewares.use('/api/arc-said', (req, res) => { const q = new URL(req.url, 'http://x').searchParams, from = q.get('from'); res.setHeader('content-type', 'application/json'); res.end(JSON.stringify({ at: said.length, said: from ? said.slice(+from).filter((s) => s.room === q.get('room')).map((s) => s.x) : [] })); });
     server.middlewares.use('/api/arc', (req, res) => {
       let raw = ''; req.on('data', (c) => (raw += c)); req.on('end', async () => {
         res.setHeader('content-type', 'application/json');

@@ -6,6 +6,7 @@ import { BOTS, myName, newSolo, saved, stepBot, useRoom, useSolo } from './play.
 import { call, invite, inviteLink, signIn, signOut, watchUser } from './net.js';
 import { play } from './sound.js';
 import { useTheme } from './theme.js';
+import History from './ui/History.jsx';
 import Game, { Rules } from './ui/Game.jsx';
 import { Avatar, Choice, Google, Icon, Mark, NameField, Sheet, ThemePick } from './ui/bits.jsx';
 
@@ -25,7 +26,7 @@ export default function App() {
     return () => { dead = true; b.dispose(); };
   }, []);
   useEffect(() => watchUser(setUser), []);
-  const theme = useTheme(); useEffect(() => { document.documentElement.style.setProperty('--deep', theme.deep); board?.setTheme().catch(() => setMsg('Could not load that theme. Check your connection.')); }, [board, theme]);
+  const theme = useTheme(); useEffect(() => { document.documentElement.style.setProperty('--deep', theme.deep); document.documentElement.dataset.theme = theme.id; board?.setTheme().catch(() => setMsg('Could not load that theme. Check your connection.')); }, [board, theme]);
 
   const closed = useCallback((m) => { setRoomId(null); setMsg(m); }, []);
   const S = useSolo(solo), R = useRoom(roomId, closed), playing = (roomId && R.room && R.room.status !== 'lobby' && R.view) || solo, home = !playing;
@@ -54,7 +55,7 @@ export default function App() {
   if (coach) return <><div className="space" ref={host} aria-hidden="true" /><Suspense fallback={null}><Coach setup={coach} onLeave={() => setCoach(null)} /></Suspense></>;
   return <><div className="space" ref={host} aria-hidden="true" />
     {!board && <div className="center"><Mark s={64} />{fail ? <p className="pill glass" role="alert">{fail}</p> : <div className="load"><i style={{ transform: `scaleX(${pct})` }} /></div>}</div>}
-    {board && playing && (roomId ? <Game key={roomId} live={R.view} act={R.act} room={R.room} lost={R.lost} board={board} onLeave={leave} /> : <Game key={solo.state.seed0 ?? 'solo'} live={S.view} act={S.act} board={board} solo onLeave={leave} onAgain={() => { setSolo(null); setTimeout(() => startSolo(JSON.parse(localStorage.arcOpts)), 0); }} />)}
+    {board && playing && (roomId ? <Game key={roomId} live={R.view} act={R.act} room={R.room} lost={R.lost} says={R.says} onSay={R.react} board={board} onLeave={leave} onRematch={async () => enter(await call({ op: 'rematch', room: roomId }))} /> : <Game key={solo.state.seed0 ?? 'solo'} live={S.view} act={S.act} board={board} solo onLeave={leave} onAgain={() => { setSolo(null); setTimeout(() => startSolo(JSON.parse(localStorage.arcOpts)), 0); }} />)}
     {board && home && roomId && <Lobby R={R} user={user} onLeave={leave} />}
     {board && home && !roomId && <main className="home">
       <header className="home__top">{user ? <div className="me glass"><Avatar p={{ name: user.name }} src={user.avatar} s={32} /><b>{user.name}</b><button className="ib" onClick={() => signOut()} aria-label="Sign out"><Icon n="out" /></button></div> : user === null && <button className="btn btn--glass" disabled={busy} onClick={() => run(signIn)}><Google />Sign in with Google</button>}</header>
@@ -62,11 +63,11 @@ export default function App() {
         {back && <button className="resume glass" onClick={() => setRoomId(back.id)}><span><b>Return to room {back.code}</b><small>{back.status === 'playing' ? <Left ms={back.back} at={back.at} done={() => setBack(null)} /> : 'Your room is waiting'}</small></span><span className="btn btn--sm">Rejoin</span></button>}
         {again && !back && <button className="resume glass" onClick={() => setSolo(again)}><span><b>Continue your game</b><small>Turn {again.state.turnNo || 1} against AI</small></span><span className="btn btn--sm">Continue</span></button>}
         <div className="hero__acts"><button className="btn btn--big" onClick={() => setSheet('solo')}>Play against AI</button><button className="btn btn--big btn--glass" disabled={busy} onClick={create}>Create a room</button><button className="btn btn--big btn--glass" onClick={() => setSheet(user ? 'join' : 'signin')}>Join with a code</button><button className="btn btn--big btn--glass" onClick={() => setSheet('coach')}><Icon n="camera" />Coach a real board</button></div>
-        {msg && <p className="alert" role="alert">{msg}</p>}<nav className="hero__links"><button className="link" onClick={() => setSheet('rules')}>How to play</button><button className="link" onClick={() => setSheet('theme')}>Theme</button><a className="link" href="privacy.html">Privacy</a></nav></div>
+        {msg && <p className="alert" role="alert">{msg}</p>}<nav className="hero__links"><button className="link" onClick={() => setSheet('rules')}>How to play</button><button className="link" onClick={() => setSheet(user ? 'history' : 'signin')}>History</button><button className="link" onClick={() => setSheet('theme')}>Theme</button><a className="link" href="privacy.html">Privacy</a></nav></div>
       {sheet === 'coach' && <Suspense fallback={null}><CoachSetup onClose={() => setSheet(null)} onStart={(o) => { setSheet(null); setCoach(o); }} /></Suspense>}
       {sheet === 'solo' && <SoloSetup user={user} onStart={startSolo} onClose={() => setSheet(null)} />}
       {sheet === 'join' && (user ? <Join onJoin={join} busy={busy} msg={msg} onClose={() => { setSheet(null); setMsg(''); }} /> : <SignIn invited={invite.get()} busy={busy} msg={msg} onGo={() => run(signIn)} onClose={() => { setSheet(null); setMsg(''); }} />)}
-      {sheet === 'signin' && <SignIn busy={busy} msg={msg} onGo={() => run(signIn)} onClose={() => { setSheet(null); setMsg(''); }} />}{sheet === 'theme' && <Sheet title="Theme" onClose={() => setSheet(null)}><ThemePick bare /></Sheet>}{sheet === 'rules' && <Rules onClose={() => setSheet(null)} />}
+      {sheet === 'signin' && <SignIn busy={busy} msg={msg} onGo={() => run(signIn)} onClose={() => { setSheet(null); setMsg(''); }} />}{sheet === 'theme' && <Sheet title="Theme" onClose={() => setSheet(null)}><ThemePick bare /></Sheet>}{sheet === 'history' && <History onClose={() => setSheet(null)} />}{sheet === 'rules' && <Rules onClose={() => setSheet(null)} />}
     </main>}</>;
 }
 

@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { handle } from '../src/shared/rooms.js';
+import { SAYS, handle, record } from '../src/shared/rooms.js';
 import { memoryStore } from '../src/shared/memory.js';
-import { actors, cards, viewFor, newGame, apply, sum } from '../src/shared/engine.js';
+import { actors, cards, points, viewFor, newGame, apply, sum } from '../src/shared/engine.js';
 import { choose } from '../src/shared/bot.js';
 import { advise, stats, playout } from '../src/shared/helper.js';
 
@@ -99,4 +99,47 @@ test('players choose their own names, kept tidy and different from each other', 
   r = await call(A, { op: 'start', room: id }); assert.deepEqual(r.game.players.slice(1).map((p) => p.name), ['Vega', 'Vega 2']);
   await assert.rejects(call(B, { op: 'rename', room: id, name: 'Late' }), /before the game starts/);
   const plain = await call(C, { op: 'create' }); assert.deepEqual(names(plain), ['Cy']);
+});
+
+// Plays a started room to the end with the AI making everyone's choices.
+async function finish(r, people) {
+  for (let i = 0; i < 6000; i++) { const x = await r.st.room(r.id); if (x.status === 'over') return x; const s = actors(x.state)[0]; if (people[s]) await r.call(people[s], { op: 'act', room: r.id, action: choose({ ...viewFor(x.state, s), players: viewFor(x.state, s).players.map((p) => ({ ...p, level: 2 })) }, s) }, 200); else await r.call(people[0], { op: 'sync', room: r.id }, 1000); for (const p of people) await r.call(p, { op: 'sync', room: r.id }); }
+  throw new Error('The game never ended');
+}
+
+test('a rematch brings the group back to one new room, even when two people ask at once', async () => {
+  const r = await room(1); await assert.rejects(r.call(A, { op: 'rematch', room: r.id }), /still going/);
+  await r.call(A, { op: 'start', room: r.id }); await assert.rejects(r.call(B, { op: 'rematch', room: r.id }), /still going/); await finish(r, [A, B]);
+  await assert.rejects(r.call(C, { op: 'rematch', room: r.id }), /not in this room/);
+  const [a, b] = await Promise.all([r.call(A, { op: 'rematch', room: r.id }), r.call(B, { op: 'rematch', room: r.id })]);
+  assert.equal(a.room.id, b.room.id); assert.notEqual(a.room.id, r.id); assert.equal(a.room.status, 'lobby'); assert.equal(a.room.config.bots, 1);
+  const again = await r.call(A, { op: 'rematch', room: r.id }); assert.equal(again.room.id, a.room.id);
+  assert.deepEqual(again.room.members.map((m) => [m.seat, m.name]).sort(), [[0, 'Asha'], [1, 'Ben']]);
+  const host = again.room.host ? A : B; await r.call(host, { op: 'start', room: a.room.id }); assert.equal((await r.call(A, { op: 'sync', room: a.room.id })).game.players.length, 3);
+});
+
+test('a rematch nobody waited in can be asked for again', async () => {
+  const r = await room(0); await r.call(A, { op: 'start', room: r.id }); await finish(r, [A, B]);
+  const one = await r.call(A, { op: 'rematch', room: r.id }); assert.equal((await r.call(B, { op: 'sync', room: r.id })).room.config.by, 'Asha');
+  await r.call(A, { op: 'leave', room: one.room.id }); const two = await r.call(B, { op: 'rematch', room: r.id });
+  assert.notEqual(two.room.id, one.room.id); assert.equal(two.room.host, true); assert.equal(two.room.members[0].seat, 1);
+});
+
+test('reactions reach the room as numbers, one at a time, and only from members', async () => {
+  const heard = [], st = memoryStore(undefined, (_, x) => heard.push(x)); let now = 1e6; const call = (u, b, dt = 0) => handle(st, u, b, (now += dt));
+  const r = await call(A, { op: 'create' }), id = r.room.id; await call(B, { op: 'join', code: r.room.code });
+  await call(B, { op: 'react', room: id, say: SAYS - 1 }); assert.deepEqual(heard, [{ seat: 1, say: SAYS - 1 }]);
+  await assert.rejects(call(B, { op: 'react', room: id, say: 0 }), /One at a time/); await call(A, { op: 'react', room: id, say: 0 }); await call(B, { op: 'react', room: id, say: 0 }, 1300);
+  for (const say of [SAYS, -1, '1', 'hello', null]) await assert.rejects(call(A, { op: 'react', room: id, say }, 2000), /Unknown/);
+  await assert.rejects(call(C, { op: 'react', room: id, say: 1 }), /not in this room/); assert.equal(heard.length, 3);
+});
+
+test('finished games are kept once, and add up to a record against each friend', async () => {
+  const r = await room(1); assert.equal((await r.call(A, { op: 'history' })).history.played, 0);
+  await r.call(A, { op: 'start', room: r.id }); const end = await finish(r, [A, B]); await r.call(A, { op: 'sync', room: r.id });
+  const h = (await r.call(A, { op: 'history' })).history; assert.equal(h.played, 1); assert.equal(h.won, +(end.state.winner === 0)); assert.equal(h.games[0].ais, 1); assert.equal(h.games[0].points, points(end.state, 0)); assert.deepEqual(h.friends.map((f) => f.name), ['Ben']);
+  assert.equal((await r.call(C, { op: 'history' })).history.played, 0); assert.ok(!JSON.stringify(h).includes('user_id'));
+  const g = (id, at, who) => ['a', 'b', 'c'].map((u) => ({ game_id: id, user_id: u, ended_at: at, name: u.toUpperCase() + at, points: 5, won: u === who, turns: 9, ais: 0 }));
+  const x = record('a', [...g(1, 1, 'a'), ...g(2, 2, 'a'), ...g(3, 3, 'b'), ...g(4, 4, 'a')]);
+  assert.deepEqual([x.played, x.won, x.streak, x.best], [4, 3, 1, 2]); assert.deepEqual(x.friends.find((f) => f.name === 'B4'), { name: 'B4', played: 4, mine: 3, theirs: 1 });
 });

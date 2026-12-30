@@ -1,10 +1,12 @@
 // Room server logic. Storage is passed in, so the same code runs in the Supabase
 // function and in the local dev server. All timing is judged by the server clock.
-import { newGame, apply, actors, viewFor, cleanName } from './engine.js';
+import { newGame, apply, actors, points, viewFor, cleanName } from './engine.js';
 import { botAction, fallback } from './bot.js';
 
 export const AWAY_MS = 25_000, RETURN_MS = 5 * 60_000, IDLE_MS = 120_000, BOT_MS = 900;
-const LOBBY_MS = 2 * 3600_000;
+const LOBBY_MS = 2 * 3600_000, SAY_MS = 1200;
+export const SAYS = 14; // how many quick reactions there are; `SAY` in src/ui/Say.jsx lists them
+const spoke = new Map(); // who reacted when, to stop floods
 const BOT_NAMES = ['Vega', 'Orion', 'Lyra', 'Atlas'];
 const no = (msg, code = 'refused') => { throw Object.assign(new Error(msg), { code }); };
 const int = (n, lo, hi, d) => (Number.isInteger(n) && n >= lo && n <= hi ? n : d);
@@ -42,13 +44,32 @@ function autoStep(room, members, now) {
   return true;
 }
 
+// One line per person who was in the game. AI players are only counted.
+function results(room, members, now) {
+  const S = room.state, people = members.filter((m) => S.players[m.seat]);
+  return people.map((m) => ({ game_id: room.id, user_id: m.user_id, ended_at: now, name: m.name, points: points(S, m.seat), won: S.winner === m.seat && !m.forfeited, turns: S.turnNo, ais: S.players.length - people.length }));
+}
+// Everything the match history screen shows. `all` holds every person's line for the games `me` was in.
+export function record(me, all) {
+  const own = all.filter((r) => r.user_id === me).sort((a, b) => b.ended_at - a.ended_at), foes = new Map(), by = new Map(); let run = 0, best = 0, streak = 0;
+  for (const r of all) by.set(r.game_id, [...(by.get(r.game_id) ?? []), r]);
+  for (const r of [...own].reverse()) { run = r.won ? run + 1 : 0; best = Math.max(best, run); } streak = run;
+  const games = own.map((r) => ({ at: r.ended_at, won: r.won, points: r.points, turns: r.turns, ais: r.ais, others: by.get(r.game_id).filter((o) => o !== r).map((o) => ({ name: o.name, points: o.points, won: o.won })) }));
+  for (const r of own) for (const o of by.get(r.game_id)) if (o !== r) { const f = foes.get(o.user_id) ?? { name: o.name, played: 0, mine: 0, theirs: 0 }; f.played++; f.mine += r.won; f.theirs += o.won; foes.set(o.user_id, f); } // newest first, so the latest name is kept
+  return { played: own.length, won: own.filter((r) => r.won).length, streak, best, friends: [...foes.values()].sort((a, b) => b.played - a.played).slice(0, 20), games: games.slice(0, 20) };
+}
+
 export async function handle(store, user, body, now = Date.now()) {
   const { op } = body ?? {};
   const save = async (room, patch) => {
     const next = { ...patch, version: room.version + 1, updated_at: now };
     if (!(await store.updateRoom(room.id, room.version, next))) no('The game moved on. Try again.', 'stale');
-    Object.assign(room, next); await store.ping(room.id, room.version);
+    Object.assign(room, next);
+    // A history problem must never spoil the end of a game.
+    if (patch.status === 'over') await store.saveResults(results(room, members, now)).catch((e) => console.error('results', e));
+    await store.ping(room.id, room.version);
   };
+  let members;
   const finish = (room) => (room.state.phase === 'over' ? 'over' : 'playing');
 
   if (op === 'create') {
@@ -85,8 +106,10 @@ export async function handle(store, user, body, now = Date.now()) {
     return { room: { id: r.id, code: r.code, status: r.status, back: RETURN_MS - awayMs(m, now) } };
   }
 
+  if (op === 'history') return { history: record(user.id, await store.results(user.id)) };
+
   const room = await store.room(String(body.room ?? '')); if (!room) no('This room has closed', 'closed');
-  let members = await store.members(room.id); const mine = members.find((m) => m.user_id === user.id);
+  members = await store.members(room.id); const mine = members.find((m) => m.user_id === user.id);
   if (!mine) no('You are not in this room', 'closed');
 
   if (op === 'leave') {
@@ -127,6 +150,29 @@ export async function handle(store, user, body, now = Date.now()) {
     if (mine.forfeited) no('An AI has taken over this seat');
     try { apply(room.state, mine.seat, body.action); } catch (e) { no(e.message); }
     await save(room, { state: room.state, status: finish(room) });
+  } else if (op === 'react') {
+    if (int(body.say, 0, SAYS - 1, -1) < 0) no('Unknown reaction');
+    const k = room.id + user.id; if (now - (spoke.get(k) ?? 0) < SAY_MS) no('One at a time'); if (spoke.size > 500) spoke.clear(); spoke.set(k, now);
+    await store.say(room.id, { seat: mine.seat, say: body.say }); return { ok: true };
+  } else if (op === 'rematch') {
+    if (room.status !== 'over') no('This game is still going');
+    // The first person to ask opens a new room and leaves its address on the old one. Everyone else follows it.
+    for (let i = 0; i < 4; i++) {
+      const old = i ? await store.room(room.id) : room, next = old.config.next && (await store.room(old.config.next));
+      if (next && next.status !== 'over' && !(next.status === 'lobby' && now - next.updated_at > LOBBY_MS)) {
+        const there = await store.members(next.id); if (there.some((m) => m.user_id === user.id)) return handle(store, user, { op: 'sync', room: next.id }, now);
+        if (next.status !== 'lobby') no('They have already started the next game');
+        const seat = [mine.seat, 0, 1, 2, 3].find((s) => !there.some((m) => m.seat === s)); if (seat == null) no('That room is full');
+        if (!(await store.addMember({ room_id: next.id, user_id: user.id, seat, name: named(mine.name, user, there), avatar: user.avatar, last_seen: now }))) continue;
+        await store.ping(next.id, next.version); return describe(next, await store.members(next.id), user.id, now);
+      }
+      await store.leaveLobbies(user.id);
+      const fresh = await store.createRoom({ host: user.id, config: config(old.config), now }), patch = { config: { ...old.config, next: fresh.id, by: mine.name }, version: old.version + 1, updated_at: now };
+      if (!(await store.updateRoom(old.id, old.version, patch))) { await store.deleteRoom(fresh.id); continue; } // someone else asked first
+      await store.addMember({ room_id: fresh.id, user_id: user.id, seat: mine.seat, name: mine.name, avatar: user.avatar, last_seen: now });
+      await store.ping(old.id, patch.version); return describe(fresh, await store.members(fresh.id), user.id, now);
+    }
+    no('Could not open the rematch. Try again.', 'stale');
   } else if (op === 'sync') {
     if (autoStep(room, members, now)) {
       try { await save(room, { state: room.state, status: finish(room) }); } catch (e) {

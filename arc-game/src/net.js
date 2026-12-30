@@ -30,7 +30,7 @@ export async function call(body) {
   else { const r = await sb.functions.invoke('arc', { body }); if (r.error) throw Object.assign(new Error('Connection lost. Trying again.'), { code: 'net' }); data = r.data; }
   if (data?.error) throw Object.assign(new Error(data.error), { code: data.code }); return data;
 }
-export function listen(id, cb) {
-  if (devName) { const t = setInterval(cb, 600); return () => clearInterval(t); }
-  const ch = sb.channel('arc-' + id).on('broadcast', { event: 'v' }, cb).subscribe(); return () => sb.removeChannel(ch);
+export function listen(id, cb, onSay) {
+  if (devName) { let from = null; const t = setInterval(async () => { cb(); const d = await fetch(`/api/arc-said?room=${id}&from=${from ?? ''}`).then((r) => r.json()).catch(() => null); if (d) { from = d.at; d.said.forEach(onSay); } }, 600); return () => clearInterval(t); }
+  const ch = sb.channel('arc-' + id).on('broadcast', { event: 'v' }, cb).on('broadcast', { event: 'say' }, (m) => onSay(m.payload)).subscribe(); return () => sb.removeChannel(ch);
 }

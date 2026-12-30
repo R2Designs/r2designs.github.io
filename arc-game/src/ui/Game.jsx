@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { COST, LIMIT, GOAL, actors, cards, has, pieces, pips, points, rates, roads, sites, sum, towns, victims, RES } from '../shared/engine.js';
-import { advise, stats, DNAME, DTEXT, RNAME, list } from '../shared/helper.js';
+import { advise, stats, DNAME, DTEXT, RNAME, WORD, list } from '../shared/helper.js';
 import { COLORS, PIECE, PNAME } from '../three/models.js';
 import { T, artUrl } from '../theme.js';
 import { VIEWS } from '../three/board.js';
 import { play, soundOn, setSound } from '../sound.js';
-import { CardFace, HUE, Reveal, loot, reveals } from './Cards.jsx';
+import { CardFace, HUE, Reveal, awards, loot, preload, reveals, specialUrl } from './Cards.jsx';
+import Over from './Over.jsx';
+import { Said, SayButton } from './Say.jsx';
 import { LogList, LogPanel, useLog } from './Log.jsx';
 import { Avatar, Bundle, Die, Icon, Picker, PieceIcon, ResIcon, Sheet, ThemePick } from './bits.jsx';
 
@@ -21,11 +23,13 @@ function useStage(live, board) {
     while (q.current.length && !gone.current) {
       const S = q.current.shift(), fresh = seen.current == null ? [] : S.log.filter((l) => l.i > seen.current), roll = fresh.find((l) => l.k === 'roll'); seen.current = S.logN - 1;
       if (roll) { board.roll(roll.d); play('dice'); await rest(1250); }
-      const cards = document.hidden || q.current.length > 8 ? [] : reveals(fresh, S); // never hold up someone who is catching up
-      for (const v of cards) { setShow({ v, S }); play('card'); await Promise.race([rest(v.p === S.me ? 2400 : 3200), new Promise((r) => { skip.current = r; })]); }
+      const late = document.hidden || q.current.length > 8, cards = late ? [] : reveals(fresh, S), prizes = late ? [] : awards(fresh, S); // never hold up someone who is catching up
+      const present = async (v) => { setShow({ v, S }); play('card'); await Promise.race([rest(v.p === S.me ? 2400 : 3200), new Promise((r) => { skip.current = r; })]); };
+      for (const v of cards) await present(v);
       if (gone.current) break; if (cards.length) setShow((x) => ({ ...x, leaving: true }));
       board.setState(S); setView(S); if (fresh.length) setEvents(fresh);
       if (cards.length) { await rest(1100); setShow(null); } else if (roll) await rest(800); else if (fresh.some((l) => l.k === 'robber')) await rest(1300); else if (q.current.length) await rest(60);
+      if (!gone.current) for (const v of prizes) { await rest(cards.length ? 100 : 700); await present(v); setShow((x) => ({ ...x, leaving: true })); await rest(700); setShow(null); }
     }
     busy.current = false;
   }, [board]);
@@ -57,16 +61,15 @@ function tell(l, S) {
   const n = (i) => (i === S.me ? 'You' : S.players[i].name), me = l.p === S.me, r = (i) => RNAME[i].toLowerCase();
   switch (typeof l.k === 'number' ? 'bank' : l.k) {
     case 'settle': return me ? null : `${n(l.p)} built an outpost`; case 'city': return me ? null : `${n(l.p)} raised a citadel`;
-    case 'dev': return me ? null : `${n(l.p)} bought a discovery`; case 'play': case 'embargo': return null; // the card itself was just shown
+    case 'dev': return me ? null : `${n(l.p)} bought a discovery`; case 'play': case 'embargo': case 'longest': case 'army': return null; // the card itself was just shown
     case 'steal': return me || l.o === S.me ? `${n(l.p)} took ${l.r == null ? 'a card' : '1 ' + r(l.r)} from ${l.o === S.me ? 'you' : n(l.o)}` : `${n(l.p)} took a card from ${n(l.o)}`;
     case 'bank': return me ? null : `${n(l.p)} traded ${r(l.give)} for ${r(l.get)} with the bank`; case 'deal': return `${n(l.p)} traded ${list(l.give)} for ${list(l.get)} with ${l.o === S.me ? 'you' : n(l.o)}`;
-    case 'longest': return `${n(l.p)} ${me ? 'hold' : 'holds'} the Longest Arc (${l.n})`; case 'army': return `${n(l.p)} ${me ? 'command' : 'commands'} the largest fleet`;
     case 'gain': { const g = l.all[S.me]; return sum(g) ? `${S.turnNo ? 'You collected' : 'Your starting cards:'} ${list(g)}` : null; }
     default: return null;
   }
 }
 
-export default function Game({ live, act, board, room, lost, onLeave, onAgain, solo }) {
+export default function Game({ live, act, board, room, lost, says, onSay, onLeave, onAgain, onRematch, solo }) {
   const [S, events, show, skip] = useStage(live, board), log = useLog(S), wide = useMedia('(min-width: 960px)'), short = useMedia('(max-width: 959px) and (max-height: 480px)'), [mode, setMode] = useState(null), [sheet, setSheet] = useState(null), [pend, setPend] = useState(null), [vic, setVic] = useState(null);
   const [help, setHelp] = useState(() => localStorage.arcHelp !== 'off'), [open, setOpen] = useState(false), [toasts, setToasts] = useState([]), [view, setCam] = useState('orbit'), [views, setViews] = useState(false), [hand, setHand] = useState(false), [lit, setLit] = useState(null), [over, setOver] = useState(null), [busy, setBusy] = useState(false), [odds, setOdds] = useState(null);
   const [, beat] = useState(0); useEffect(() => { if (!room) return; const t = setInterval(() => beat((n) => n + 1), 1000); return () => clearInterval(t); }, [!!room]);
@@ -78,8 +81,9 @@ export default function Game({ live, act, board, room, lost, onLeave, onAgain, s
 
   const stale = !!S && !!live && live.v > S.v; // results still landing on the board
   const mine = !!S && !stale && actors(S).includes(S.me), turn = !!S && S.turn === S.me, me = S?.players[S.me];
-  const canHelp = !(room?.forfeited), advice = useMemo(() => (S && help && canHelp ? advise(S) : null), [S, help, canHelp]);
+  const canHelp = !(room?.forfeited), advice = useMemo(() => (S && help && canHelp ? advise(S) : null), [S, help, canHelp, T.id]);
 
+  useEffect(() => { const t = setTimeout(preload, 2500); return () => clearTimeout(t); }, [T.id]);
   const cine = view === 'cinema', inset = useMemo(() => (cine ? { l: 0, r: 0, t: 0, b: 0 } : wide ? { l: 232, r: help && canHelp ? 336 : 0, t: 68, b: 92 } : short ? { l: 0, r: 0, t: 56, b: 80 } : { l: 0, r: 0, t: 140, b: 184 }), [cine, wide, short, help, canHelp]);
   useEffect(() => { if (!S || !events.length) return; for (const l of events) { if (!wide || l.k === 'gain' || l.p === S.me || l.o === S.me || l.k === 'steal') toast(tell(l, S)); /* on wide screens the log covers the rest */ if (l.k === 'gain') { board.flashHexes([...new Set(l.from.map((f) => f[0]))]); fly(board, S, l); if (sum(l.all[S.me])) play('gain'); } aftermath(board, S, l, { x: inset.l + (innerWidth - inset.l - inset.r) / 2, y: inset.t + (innerHeight - inset.t - inset.b) / 2 }); if (['settle', 'road', 'city'].includes(l.k)) play('build'); if (l.k === 'robber') play('rift'); if (l.k === 'turn' && l.p === S.me) play('turn'); if (l.k === 'win') play('win'); } }, [events]);
   useEffect(() => { setMode(null); setPend(null); setVic(null); setLit(null); }, [S?.turn, S?.phase, S?.offer]);
@@ -126,6 +130,7 @@ export default function Game({ live, act, board, room, lost, onLeave, onAgain, s
 
   const handBtn = <button className={'ib glass ib--hand' + (hand ? ' on' : '')} aria-pressed={hand} aria-label="Move the map" title="Drag to move the map (M). Pick a view to centre it again." onClick={() => { setViews(false); setHand(!hand); }}><Icon n="hand" /></button>;
 
+  const chat = room?.members.length > 1, sayBtn = chat && <SayButton onSay={onSay} color={me.color} />;
   const tools = <><button className="tool glass" disabled={!free} onClick={() => setSheet('trade')}><Icon n="swap" s={18} />Trade</button><button className="tool glass" onClick={() => setSheet('dev')}><Icon n="card" s={18} />Cards{devs > 0 && <i className="dot">{devs}</i>}</button></>;
 
   return <div className={'game' + (cine ? ' game--cine' : '') + (help && canHelp && wide ? ' game--help' : '')} style={{ '--me': COLORS[me.color] }}>
@@ -133,17 +138,17 @@ export default function Game({ live, act, board, room, lost, onLeave, onAgain, s
       <button className="ib glass" onClick={() => setSheet('menu')} aria-label="Menu"><Icon n="menu" /></button>
       <div className={'status glass' + (mine ? ' status--me' : '')} style={{ '--c': COLORS[who.color] }} role="status" aria-live="polite"><i /><span>{status}</span>{wide && lastRoll}{idle != null && idle < 45000 && idle > 0 && !who.bot && <b className="status__time">{clock(idle)}</b>}</div>
       {wide ? <nav className="views glass" aria-label="Camera">{VIEWS.map((v, i) => <button key={v.id} aria-pressed={view === v.id} title={`${v.hint} (${i + 1})`} onClick={() => cam(v.id)}><Icon n={v.id} s={18} />{v.name}</button>)}</nav> : <button className="ib glass" aria-label="Change camera" aria-expanded={views} onClick={() => setViews(!views)}><Icon n="eye" /></button>}
-      {wide && handBtn}
+      {wide && handBtn}{wide && sayBtn}
       {canHelp && <button className={'ib glass ib--help' + (help ? ' on' : '')} onClick={toggleHelp} aria-pressed={wide ? help : open} aria-label="AI helper"><Icon n="spark" /></button>}
     </header>
-    {!wide && !cine && handBtn}
+    {!wide && !cine && handBtn}{!wide && !cine && sayBtn}
     {views && !wide && <div className="viewmenu glass">{VIEWS.map((v) => <button key={v.id} aria-pressed={view === v.id} onClick={() => cam(v.id)}><Icon n={v.id} /><span><b>{v.name}</b><small>{v.hint}</small></span></button>)}</div>}
 
     <div className="side"><ul className="players">{S.players.map((p, i) => { const m = mem(i), pts = points(S, i, i === S.me || S.phase === 'over'); return <li key={i} data-seat={i} className={'pl glass' + (i === S.turn ? ' pl--turn' : '') + (i === S.me ? ' pl--me' : '')} style={{ '--c': COLORS[p.color], '--p': PIECE[p.color] }}>
       <Avatar p={p} src={m?.avatar} s={wide ? 32 : 24} /><div className="pl__name"><b><i className="pip" />{p.name}</b><small>{m?.gone ? 'AI took over' : m?.away ? `Away, ${clock(m.back - (Date.now() - room.at))} left` : `${i === S.me && p.name !== 'You' ? 'You' : p.bot ? 'AI' : 'Player'}, ${PNAME[p.color].toLowerCase()}`}</small></div>
       <strong className="pl__pts" aria-label={`${pts} points`}>{pts}</strong>
       <div className="pl__facts"><span title="Cards in hand"><Icon n="cards" s={16} />{cards(p)}</span><span title="Discoveries"><Icon n="card" s={16} />{p.dev ? sum(p.dev) + sum(p.fresh) : p.devN}</span><span title={`${pieces(S, i).road} arcs on the board, ${p.road} in a row at most`} className={S.longest === i ? 'hot' : ''}><Icon n="road" s={16} /><i className="pl__built">{pieces(S, i).road}</i><small>{p.road}<em> long</em></small></span><span title="Sentinels played" className={S.army === i ? 'hot' : ''}><Icon n="fleet" s={16} />{p.used[0]}</span></div>
- </li>; })}</ul>
+      {S.phase !== 'over' && <Said says={says} seat={i} color={p.color} />}</li>; })}</ul>
       {wide && !cine && <LogPanel items={log} S={S} />}</div>
 
     {!wide && !cine && lastRoll && <div className="lastroll glass">{lastRoll}</div>}
@@ -151,11 +156,11 @@ export default function Game({ live, act, board, room, lost, onLeave, onAgain, s
     <div className="toasts toasts--bad" role="alert">{toasts.filter((t) => t.bad).map((t) => <p key={t.id} className="toast glass toast--bad">{t.text}</p>)}</div>
 
     {!cine && <footer className="dock">
-      {pend != null && <div className="confirm glass"><span>{target?.t === 'robber' ? 'Move the singularity here?' : `Build ${target?.t === 'road' ? 'an arc' : target?.t === 'city' ? 'a citadel' : 'an outpost'} here?`}</span><button className="btn btn--ghost" onClick={() => setPend(null)}>Cancel</button><button className="btn" disabled={busy} onClick={() => place(pend)}>Confirm</button></div>}
+      {pend != null && <div className="confirm glass"><span>{target?.t === 'robber' ? `Move the ${WORD.thief} here?` : `Build ${target?.t === 'road' ? 'an arc' : target?.t === 'city' ? 'a citadel' : 'an outpost'} here?`}</span><button className="btn btn--ghost" onClick={() => setPend(null)}>Cancel</button><button className="btn" disabled={busy} onClick={() => place(pend)}>Confirm</button></div>}
       {!wide && pend == null && <div className="tips">{help && canHelp && !open && advice?.title && <button className="tip glass" onClick={() => setOpen(true)}><Icon n="spark" s={18} /><span><b>{advice.title}</b></span></button>}<span className="tools">{tools}<button className="tool glass" onClick={() => setSheet('log')}><Icon n="log" s={18} />Log</button></span></div>}
       <div className="bar glass">
         <div className="hand" aria-label="Your resources">{(me.res ?? Z).map((n, r) => <button key={r} data-res={r} className={'cardx' + (n ? '' : ' cardx--0') + (lit === r ? ' cardx--lit' : '')} style={{ backgroundImage: `url(${artUrl('cards/card-' + RES[r])})`, '--t': T.tint[r] }} aria-pressed={lit === r} aria-label={`${n} ${RNAME[r]}. Show its worlds on the map`} title={`Show ${RNAME[r].toLowerCase()} worlds`} onPointerEnter={(e) => e.pointerType === 'mouse' && setOver(r)} onPointerLeave={() => setOver(null)} onClick={() => { setLit(lit === r ? null : r); setOver(null); }}><b>{n}</b><small>{RNAME[r]}</small>{advice?.reserve?.hold[r] > 0 && <em title="Worth keeping">Keep {advice.reserve.hold[r]}</em>}</button>)}</div>
-        <div className="builds">{build.map((b) => { const pay = me.res && has(me, COST[b.k]), ok = free && pay && b.ok; return <button key={b.k} className={'bld' + (ok ? ' bld--ok' : '') + (mode === b.k ? ' bld--on' : '')} disabled={!ok} onClick={() => (b.k === 'dev' ? go({ t: 'dev' }) : setMode(mode === b.k ? null : b.k))} aria-pressed={mode === b.k}>{b.k === 'dev' ? <img src={artUrl('cards/card-back')} alt="" /> : <PieceIcon k={b.k} color={me.color} />}<b>{b.name}</b><span className="bld__cost">{COST[b.k].map((n, r) => n > 0 && <span key={r}>{n > 1 && n}<ResIcon r={r} s={14} /></span>)}</span></button>; })}</div>
+        <div className="builds">{build.map((b) => { const pay = me.res && has(me, COST[b.k]), ok = free && pay && b.ok; return <button key={b.k} className={'bld' + (ok ? ' bld--ok' : '') + (mode === b.k ? ' bld--on' : '')} disabled={!ok} onClick={() => (b.k === 'dev' ? go({ t: 'dev' }) : setMode(mode === b.k ? null : b.k))} aria-pressed={mode === b.k}>{b.k === 'dev' ? <img src={specialUrl('back')} alt="" /> : <PieceIcon k={b.k} color={me.color} />}<b>{b.name}</b><span className="bld__cost">{COST[b.k].map((n, r) => n > 0 && <span key={r}>{n > 1 && n}<ResIcon r={r} s={14} /></span>)}</span></button>; })}</div>
         <div className="acts">
           {wide && tools}
           {turn && S.phase === 'roll' ? <button className="btn btn--main" disabled={busy || stale} onClick={() => go({ t: 'roll' })}>Roll dice</button> : S.free > 0 && turn ? <button className="btn btn--main" disabled={busy || stale} onClick={() => go({ t: 'skip' })}>Skip arcs</button> : <button className="btn btn--main" disabled={!free} onClick={() => go({ t: 'end' })}>End turn</button>}
@@ -174,7 +179,7 @@ export default function Game({ live, act, board, room, lost, onLeave, onAgain, s
     {sheet === 'dev' && <Devs S={S} me={me} go={go} can={turn && !S.devPlayed && !S.offer && !S.free && ['roll', 'main'].includes(S.phase) && !busy && !stale} onClose={() => setSheet(null)} />}
     {sheet === 'menu' && <Menu room={room} solo={solo} onRules={() => setSheet('rules')} onLeave={onLeave} onClose={() => setSheet(null)} />}
     {sheet === 'rules' && <Rules onClose={() => setSheet(null)} />}
-    {S.phase === 'over' && sheet !== 'board' && <Over S={S} onAgain={onAgain} onLeave={onLeave} onLook={() => { setSheet('board'); cam('orbit'); }} />}
+    {S.phase === 'over' && sheet !== 'board' && <Over S={S} room={room} says={says} onSay={chat && onSay} onRematch={room && onRematch} onAgain={onAgain} onLeave={onLeave} onLook={() => { setSheet('board'); cam('orbit'); }} />}
     {S.phase === 'over' && sheet === 'board' && <button className="btn cineout" onClick={() => setSheet(null)}>Back to results</button>}
   </div>;
 }
@@ -182,7 +187,7 @@ export default function Game({ live, act, board, room, lost, onLeave, onAgain, s
 function say(S, mine, turn, mode, room) {
   const w = S.players[S.turn], n = w.name; if (S.phase === 'over') return S.winner === S.me ? 'You won' : `${S.players[S.winner].name} won`; if (room?.forfeited) return `AI has your seat. ${n}'s turn`;
   if (S.phase === 'setup') return turn ? (S.need === 'settle' ? 'Choose a corner for your outpost' : 'Now place an arc beside it') : `${n} is settling`;
-  if (S.phase === 'discard') return mine ? 'Discard half your cards' : 'Waiting for others to discard'; if (S.phase === 'robber') return turn ? 'Move the singularity to a world' : `${n} is moving the singularity`;
+  if (S.phase === 'discard') return mine ? 'Discard half your cards' : 'Waiting for others to discard'; if (S.phase === 'robber') return turn ? `Move the ${WORD.thief} to a world` : `${n} is moving the ${WORD.thief}`;
   if (S.offer) return turn ? 'Waiting for answers' : mine ? `${n} wants to trade` : `${n} is trading`; if (!turn && S.free) return `${n} is placing ${S.free} free ${S.free > 1 ? 'arcs' : 'arc'}`; if (!turn) return S.phase === 'roll' ? `${n} is about to roll` : `${n}'s turn`;
   if (S.free) return `Place ${S.free} free ${S.free > 1 ? 'arcs' : 'arc'}`; if (S.phase === 'roll') return 'Your turn. Roll the dice'; if (mode) return `Choose where to build your ${mode === 'road' ? 'arc' : mode === 'city' ? 'citadel' : 'outpost'}`; return 'Build, trade or end your turn';
 }
@@ -230,7 +235,7 @@ function Devs({ S, me, go, can, onClose }) {
   if (pick === 3) return <Sheet title="Supply drop" onClose={() => setPick(null)}><p className="muted">Take any two resources.</p><Picker label="Resources" value={v} max={S.bank.map((n, r) => (sum(v) < 2 ? n : v[r]))} onChange={set} /><footer className="sheet__foot"><button className="btn" disabled={sum(v) !== 2} onClick={() => use({ card: 3, res: v })}>Take them</button></footer></Sheet>;
   if (pick === 4) return <Sheet title="Embargo" onClose={() => setPick(null)}><p className="muted">Everyone gives you all of the resource you name.</p><div className="rows">{RNAME.map((n, r) => <button key={r} className="row" onClick={() => use({ card: 4, r })}><ResIcon r={r} s={40} /><b>{n}</b></button>)}</div></Sheet>;
   const own = DNAME.map((n, i) => [i, me.dev?.[i] ?? 0, me.fresh?.[i] ?? 0]).filter(([, a, b]) => a + b);
-  return <Sheet title="Discoveries" onClose={onClose}>{!own.length && <p className="muted">You have none yet. Buy one for 1 rhino, 1 steel and 1 meteor.</p>}<div className="rows">{own.map(([i, a, b]) => <div key={i} className="row row--dev"><CardFace c={i} /><span><b>{DNAME[i]}{a + b > 1 && ` x${a + b}`}</b><small>{DTEXT[i]}{!a && i !== 1 && ' You can play it next turn.'}</small></span>{i !== 1 && <button className="btn btn--sm" disabled={!can || !a} onClick={() => (i > 2 ? setPick(i) : use({ card: i }))}>Play</button>}</div>)}</div>{own.length > 0 && S.devPlayed && S.turn === S.me && <p className="muted">You have already played one this turn.</p>}</Sheet>;
+  return <Sheet title="Discoveries" onClose={onClose}>{!own.length && <p className="muted">You have none yet. Buy one for {[2, 3, 4].map((r) => '1 ' + RNAME[r].toLowerCase()).join(', ').replace(/, (?=[^,]*$)/, ' and ')}.</p>}<div className="rows">{own.map(([i, a, b]) => <div key={i} className="row row--dev"><CardFace c={i} seat={S.me} /><span><b>{DNAME[i]}{a + b > 1 && ` x${a + b}`}</b><small>{DTEXT[i]}{!a && i !== 1 && ' You can play it next turn.'}</small></span>{i !== 1 && <button className="btn btn--sm" disabled={!can || !a} onClick={() => (i > 2 ? setPick(i) : use({ card: i }))}>Play</button>}</div>)}</div>{own.length > 0 && S.devPlayed && S.turn === S.me && <p className="muted">You have already played one this turn.</p>}</Sheet>;
 }
 function Menu({ room, solo, onRules, onLeave, onClose }) {
   const [snd, set] = useState(soundOn());
@@ -242,13 +247,7 @@ export function Rules({ onClose }) {
     <h4>Your turn</h4><p>Roll the dice. Every world with that number pays each outpost beside it one resource, and each citadel two. Then trade and build as much as you like.</p>
     <h4>What things cost</h4><div className="costs">{[['Arc', 'road'], ['Outpost', 'settle'], ['Citadel', 'city'], ['Discovery', 'dev']].map(([n, k]) => <div key={k}><b>{n}</b><Bundle a={COST[k]} s={32} /></div>)}</div>
     <h4>Building</h4><p>Outposts sit on corners, touch one of your arcs, and stay at least two corners apart. A citadel replaces an outpost.</p>
-    <h4>Rolling a 7</h4><p>Anyone with more than 7 cards discards half. The roller moves the singularity, which stops that world from paying, and takes a card from a player beside it.</p>
+    <h4>Rolling a 7</h4><p>Anyone with more than 7 cards discards half. The roller moves the {WORD.thief}, which stops that world from paying, and takes a card from a player beside it.</p>
     <h4>Trading</h4><p>The bank takes 4 of one resource for 1 of another. Build beside a dock to pay 3 or 2. You can also trade with players on your turn.</p>
     <h4>Bonus points</h4><p>The Longest Arc, 5 or more in a row, is worth 2 points. Only one unbroken line counts: side branches do not add to it, and a rival outpost in the middle cuts it. So on a player card, “9” and “6 long” means 9 arcs built, 6 of them in a row.</p><p>Also worth 2 points is the largest fleet, 3 or more Sentinels played. A Relic discovery is worth 1.</p></div></Sheet>;
-}
-function Over({ S, onAgain, onLeave, onLook }) {
-  const won = S.winner === S.me, w = S.players[S.winner];
-  return <div className="veil veil--over"><section className="over glass" style={{ '--c': COLORS[w.color] }} role="dialog" aria-label="Game over"><h1>{won ? 'You won' : `${w.name} won`}</h1><p className="muted">{won ? 'The system is yours.' : 'The system has a new ruler.'} The game took {S.turnNo} turns.</p>
-    <table><thead><tr><th>Player</th><th>Points</th><th>Longest arc</th><th>Fleet</th><th>Collected</th></tr></thead><tbody>{S.players.map((p, i) => [p, i, points(S, i)]).sort((a, b) => b[2] - a[2]).map(([p, i, n]) => <tr key={i}><td><Avatar p={p} s={24} />{i === S.me ? 'You' : p.name}</td><td><b>{n}</b></td><td>{p.road}</td><td>{p.used[0]}</td><td>{p.got}</td></tr>)}</tbody></table>
-    <footer className="sheet__foot"><button className="btn btn--ghost" onClick={onLook}>View board</button><button className="btn btn--soft" onClick={onLeave}>Home</button>{onAgain && <button className="btn" onClick={onAgain}>Play again</button>}</footer></section></div>;
 }

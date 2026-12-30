@@ -3,14 +3,18 @@ import { DEV_COUNT, HEX, VERT, EDGE, COST, pips, sum, cards, has, points, rates,
 import { income, plans, setupSites, setupRoad, bestRobber, bestDiscard, devMove, buildMove, tradeIdea, dealValue, choose, fallback, eta, stepFor } from './bot.js';
 
 export const RNAME = ['Forest', 'Brick', 'Rhino', 'Steel', 'Meteor'];
+// What a theme calls the piece that blocks a world, and the world that pays nothing.
+export const WORD = { thief: 'singularity', barren: 'the void' };
 export const DNAME = ['Sentinel', 'Relic', 'Twin arcs', 'Supply drop', 'Embargo'];
 export const DTEXT = [
-  'Move the singularity and take a card from a neighbour. Three played earns the Fleet bonus.',
+  '', // names the piece, so it follows the theme
   'Worth 1 point. It counts by itself.',
   'Build two arcs for free.',
   'Take any two resources from the bank.',
   'Name a resource. Everyone hands you all they have of it.',
 ];
+const thiefText = () => `Move the ${WORD.thief} and take a card from a neighbour. Three played earns the Fleet bonus.`; DTEXT[0] = thiefText();
+export function setWords(names, thief, barren) { RNAME.splice(0, 5, ...names); Object.assign(WORD, { thief, barren }); DTEXT[0] = thiefText(); }
 const GOALNAME = { city: 'a citadel', settle: 'an outpost', road: 'your next outpost', longest: 'the Longest Arc', dev: 'a discovery' };
 export const list = (a) => a.map((n, r) => (n ? n + ' ' + RNAME[r].toLowerCase() : 0)).filter(Boolean).join(' and ');
 const rolls = (n, players) => (n <= 0 ? 'within reach on your turn' : n >= 60 ? 'a long way off' : n < players * 1.5 ? 'about 1 round away' : 'about ' + Math.round(n / players) + ' rounds away');
@@ -28,7 +32,7 @@ export function advise(S) {
     const n = sum(p.res), g = top[0];
     if (n > 7) out.alerts.push(`You hold ${n} cards. A 7 costs you ${n >> 1} of them, and that is 1 roll in 6.`);
     S.players.forEach((o, i) => { if (i !== me && points(S, i, false) >= 8) out.alerts.push(`${o.name} has ${points(S, i, false)} points. Avoid trading with them.`); });
-    if (HEX[S.robber].v.some((v) => S.vert[v]?.[0] === me) && S.hexes[S.robber].n) out.alerts.push(`The singularity is blocking your ${RNAME[S.hexes[S.robber].t].toLowerCase()} on ${S.hexes[S.robber].n}.`);
+    if (HEX[S.robber].v.some((v) => S.vert[v]?.[0] === me) && S.hexes[S.robber].n) out.alerts.push(`The ${WORD.thief} is blocking your ${RNAME[S.hexes[S.robber].t].toLowerCase()} on ${S.hexes[S.robber].n}.`);
     if (g) {
       const hold = g.cost.map((c, i) => Math.min(c, p.res[i])), miss = g.cost.map((c, i) => c - hold[i]);
       out.reserve = { goal: GOALNAME[g.k], hold, miss, when: rolls(g.eta, N), spare: p.res.map((c, i) => c - hold[i]) };
@@ -64,7 +68,7 @@ export function advise(S) {
     out.act = y.length ? { t: 'deal', with: y[0] } : { t: 'cancel' }; return out;
   }
   if (S.phase === 'robber') {
-    const b = bestRobber(S, me); out.title = `Send the singularity to ${RNAME[S.hexes[b.hex].t]?.toLowerCase() ?? 'the void'}${S.hexes[b.hex].n ? ' ' + S.hexes[b.hex].n : ''}`;
+    const b = bestRobber(S, me); out.title = `Send the ${WORD.thief} to ${RNAME[S.hexes[b.hex].t]?.toLowerCase() ?? WORD.barren}${S.hexes[b.hex].n ? ' ' + S.hexes[b.hex].n : ''}`;
     out.why = b.from != null ? `It slows ${S.players[b.from].name} and takes one of their ${cards(S.players[b.from])} cards.` : 'It hurts rivals without touching you.';
     out.act = { t: 'robber', hex: b.hex, ...(b.from != null && { from: b.from }) }; out.mark = { hex: [b.hex] }; return out;
   }

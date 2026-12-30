@@ -63,7 +63,7 @@ export function toView(C) {
 
 // Arc's names for things, back into the words printed on the real box.
 const WORDS = [[/\bfleet bonus\b/gi, 'Largest Army bonus'], [/\btwin arcs\b/gi, 'Road building'], [/\bsupply drop\b/gi, 'Year of plenty'], [/\bembargo\b/gi, 'Monopoly'], [/\blongest arc\b/gi, 'Longest Road'], [/\ba relic\b/gi, 'a victory point card'], [/\brelic\b/gi, 'Victory point'], [/\bsentinel\b/gi, 'Knight'],
-  [/\ban arc\b/g, 'a road'], [/\bAn arc\b/g, 'A road'], [/\ban outpost\b/g, 'a settlement'], [/\bAn outpost\b/g, 'A settlement'], [/\bfree arcs\b/g, 'free roads'], [/\barcs\b/g, 'roads'], [/\barc\b/g, 'road'], [/\boutposts\b/g, 'settlements'], [/\boutpost\b/g, 'settlement'], [/\bcitadel\b/g, 'city'], [/\bdiscovery\b/g, 'development card'], [/\bsingularity\b/g, 'robber'], [/\bthe void\b/g, 'the desert'], [/\bworlds\b/g, 'tiles'], [/\bworld\b/g, 'tile'],
+  [/\ban arc\b/g, 'a road'], [/\bAn arc\b/g, 'A road'], [/\ban outpost\b/g, 'a settlement'], [/\bAn outpost\b/g, 'A settlement'], [/\bfree arcs\b/g, 'free roads'], [/\barcs\b/g, 'roads'], [/\barc\b/g, 'road'], [/\boutposts\b/g, 'settlements'], [/\boutpost\b/g, 'settlement'], [/\bcitadel\b/g, 'city'], [/\bdiscovery\b/g, 'development card'], [/\b(singularity|bandit)\b/g, 'robber'], [/\bthe void\b/g, 'the desert'], [/\bworlds\b/g, 'tiles'], [/\bworld\b/g, 'tile'],
   [/\bForest\b/g, 'Wood'], [/\bforest\b/g, 'wood'], [/\bRhino\b/g, 'Sheep'], [/\brhino\b/g, 'sheep'], [/\bSteel\b/g, 'Wheat'], [/\bsteel\b/g, 'wheat'], [/\bMeteor\b/g, 'Ore'], [/\bmeteor\b/g, 'ore']];
 export const plain = (s) => WORDS.reduce((t, [a, b]) => t.replace(a, b), s ?? '');
 

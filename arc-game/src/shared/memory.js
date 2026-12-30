@@ -1,9 +1,12 @@
 // In-memory room storage for local development and tests.
-export function memoryStore(onPing = () => {}) {
-  const rooms = new Map(), mem = [], bad = []; let id = 0; const copy = (x) => (x ? structuredClone(x) : null);
+export function memoryStore(onPing = () => {}, onSay = () => {}) {
+  const rooms = new Map(), mem = [], bad = [], done = []; let id = 0; const copy = (x) => (x ? structuredClone(x) : null);
   return {
     seed: () => (Math.random() * 2 ** 31) | 0,
     ping: async (r, v) => onPing(r, v),
+    say: async (r, x) => onSay(r, x),
+    saveResults: async (l) => { for (const x of l) if (!done.some((d) => d.game_id === x.game_id && d.user_id === x.user_id)) done.push(structuredClone(x)); },
+    results: async (u) => { const g = new Set(done.filter((d) => d.user_id === u).map((d) => d.game_id)); return copy(done.filter((d) => g.has(d.game_id))); },
     room: async (r) => copy(rooms.get(r)),
     roomByCode: async (c) => copy([...rooms.values()].find((r) => r.code === c && r.status !== 'over')),
     createRoom: async ({ host, config, now }) => { const r = { id: 'local-' + ++id, code: String(100000 + Math.floor(Math.random() * 900000)), host, config, status: 'lobby', state: null, version: 1, updated_at: now }; rooms.set(r.id, r); return copy(r); },

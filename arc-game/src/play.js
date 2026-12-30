@@ -13,7 +13,7 @@ export function newSolo({ rivals, level, color, name, names = [] }) {
 }
 // How long the table needs before the next automatic move, so everyone sees what the last one did.
 export function pause(S, usual) {
-  const k = S.log.at(-1)?.k; if (k === 'play' || k === 'embargo' || k === 'army') return 4400;
+  const k = S.log.at(-1)?.k; if (k === 'army') return 8400; if (k === 'play' || k === 'embargo') return 4400; if (k === 'longest') return 4800;
   return k === 'robber' || k === 'steal' ? 1700 : k === 'gain' && S.log.at(-2)?.k === 'roll' ? usual + 300 : usual;
 }
 export function stepBot(S) {
@@ -34,16 +34,19 @@ export function useSolo(start) {
 }
 
 export function useRoom(id, onClosed) {
-  const [data, setData] = useState(null), [view, setView] = useState(null), [lost, setLost] = useState(false), v = useRef(0), busy = useRef(false), again = useRef(false), closed = useRef(onClosed); closed.current = onClosed;
-  const take = useCallback((d) => { if (!d?.room) return; setLost(false); setData({ ...d.room, skew: Date.now() - d.now, at: Date.now() }); if (d.game && d.room.version >= v.current) { v.current = d.room.version; setView(d.game); } }, []);
+  const [data, setData] = useState(null), [view, setView] = useState(null), [lost, setLost] = useState(false), [says, setSays] = useState([]), seat = useRef(-1), v = useRef(0), busy = useRef(false), again = useRef(false), closed = useRef(onClosed); closed.current = onClosed;
+  const take = useCallback((d) => { if (!d?.room) return; setLost(false); seat.current = d.room.seat; setData({ ...d.room, skew: Date.now() - d.now, at: Date.now() }); if (d.game && d.room.version >= v.current) { v.current = d.room.version; setView(d.game); } }, []);
   const sync = useCallback(async () => {
     if (!id) return; if (busy.current) { again.current = true; return; } busy.current = true;
     try { take(await call({ op: 'sync', room: id, v: v.current })); } catch (e) { if (e.code === 'closed') closed.current?.(e.message); else setLost(true); } finally { busy.current = false; if (again.current) { again.current = false; setTimeout(sync, 60); } }
   }, [id, take]);
+  // One reaction per seat at a time, gone after a few seconds. Yours shows at once; the echo from the server is ignored.
+  const hear = useCallback((x) => { const id = Math.random(); setSays((l) => [{ id, seat: x.seat, say: x.say }, ...l.filter((s) => s.seat !== x.seat)]); setTimeout(() => setSays((l) => l.filter((s) => s.id !== id)), 4000); }, []);
+  const react = useCallback((say) => { hear({ seat: seat.current, say }); call({ op: 'react', room: id, say }).catch(() => {}); }, [id, hear]);
   useEffect(() => {
-    setData(null); setView(null); v.current = 0; if (!id) return; sync(); const off = listen(id, sync), t = setInterval(sync, 8000), vis = () => !document.hidden && sync();
+    setData(null); setView(null); setSays([]); v.current = 0; if (!id) return; sync(); const off = listen(id, sync, (x) => x && x.seat !== seat.current && hear(x)), t = setInterval(sync, 8000), vis = () => !document.hidden && sync();
     document.addEventListener('visibilitychange', vis); return () => { off(); clearInterval(t); document.removeEventListener('visibilitychange', vis); };
-  }, [id, sync]);
+  }, [id, sync, hear]);
   // Whoever is present nudges the server when an AI, an absent player or an expired turn is due.
   useEffect(() => {
     if (!data || !view || data.status !== 'playing') return; const auto = actors(view).some((s) => view.players[s].bot || data.members.find((m) => m.seat === s)?.away);
@@ -51,5 +54,6 @@ export function useRoom(id, onClosed) {
   }, [data, view, sync]);
   const send = useCallback(async (op, extra) => { try { const d = await call({ op, room: id, ...extra }); take(d); return d; } catch (e) { if (e.code === 'stale') sync(); throw e; } }, [id, take, sync]);
   const act = useCallback((action) => send('act', { action }), [send]);
-  return { view, act, room: data, send, lost };
+  const here = data?.id === id; // for a moment after changing rooms, the old one is still loaded
+  return { view: here ? view : null, act, room: here ? data : null, send, lost, says, react };
 }

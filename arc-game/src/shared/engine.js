@@ -89,13 +89,12 @@ export const pieces = (S, s) => {
   for (const v in S.vert) if (S.vert[v][0] === s) o[S.vert[v][1] === 2 ? 'city' : 'settle']++;
   return o;
 };
-export function points(S, s, hidden = true) {
-  let n = (S.longest === s ? 2 : 0) + (S.army === s ? 2 : 0);
-  for (const v in S.vert) if (S.vert[v][0] === s) n += S.vert[v][1];
-  const p = S.players[s];
-  if (hidden && p.dev) n += p.dev[1] + p.fresh[1];
-  return n;
+// Where a player's points come from: outposts, citadels, Longest Arc, fleet, Relics.
+export function score(S, s, hidden = true) {
+  const k = pieces(S, s), p = S.players[s];
+  return [k.settle, k.city * 2, S.longest === s ? 2 : 0, S.army === s ? 2 : 0, hidden && p.dev ? p.dev[1] + p.fresh[1] : 0];
 }
+export const points = (S, s, hidden = true) => sum(score(S, s, hidden));
 export function rates(S, s) {
   const r = [4, 4, 4, 4, 4];
   for (const d of S.docks) {
@@ -252,7 +251,7 @@ const RULES = {
   },
   robber(S, s, a) {
     okId(a.hex, HEX);
-    if (S.phase !== 'robber') fail('The singularity is not moving now');
+    if (S.phase !== 'robber') fail('Nothing needs moving right now');
     if (a.hex === S.robber) fail('Move it to a different world');
     const vs = victims(S, s, a.hex);
     if (vs.length && !vs.includes(a.from)) fail('Choose who to take a card from');

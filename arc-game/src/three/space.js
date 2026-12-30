@@ -1,6 +1,7 @@
-// What sits behind the board: plain dark space with small, still stars, plus the lights.
+// What sits behind the board: plain dark space with small, still stars, or a theme's sea. Plus the lights.
 import * as THREE from 'three';
 import { T } from '../theme.js';
+import { sea } from './sea.js';
 
 const SUN = new THREE.Vector3(-0.62, 0.42, -0.66).normalize();
 
@@ -15,6 +16,8 @@ export class Space {
       fragmentShader: 'varying float a;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(.82,.87,1.,a*smoothstep(.5,.2,d));}' });
     this.stars = new THREE.Points(g, this.starMat); this.stars.frustumCulled = false; scene.add(this.stars);
 
+    this.scene = scene; this.dress();
+
     // Soft studio light, never seen directly: it gives metal and glass something to reflect.
     const room = new THREE.Scene(); room.background = new THREE.Color('#141a2c');
     for (const [c, k, x, y, z, w, h] of [['#fff1de', 9, -6, 7, -5, 7, 4], ['#9fb4ff', 4, 8, 4, 5, 5, 6], ['#ffffff', 5, 0, 10, 0, 6, 6]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); room.add(m); }
@@ -25,4 +28,10 @@ export class Space {
     this.fill = new THREE.DirectionalLight('#e8eaf4', 0.5); this.fill.position.set(9, 7, 10); this.hemi = new THREE.HemisphereLight('#dfe5ff', '#2a2c38', 0.9);
     scene.add(this.key, this.fill, this.hemi);
   }
+  // Stars, or the theme's own sea.
+  dress() {
+    this.scene.background.set(T.deep); this.stars.visible = !T.sea;
+    if (T.sea && !this.sea) this.scene.add((this.sea = sea(T.sea))); if (this.sea) this.sea.visible = !!T.sea;
+  }
+  tick(t) { if (this.sea?.visible) this.sea.userData.t.value = t; }
 }

@@ -1,7 +1,8 @@
 // The running record of everything that has happened in this game, newest first.
 import { useMemo, useRef } from 'react';
+import { T } from '../theme.js';
 import { sum } from '../shared/engine.js';
-import { DNAME, RNAME, list } from '../shared/helper.js';
+import { DNAME, RNAME, WORD, list } from '../shared/helper.js';
 import { COLORS } from '../three/models.js';
 import { HUE } from './Cards.jsx';
 import { Die, Icon, ResIcon } from './bits.jsx';
@@ -25,7 +26,7 @@ function rows(l, S) {
     case 'roll': return [[l.p, <>rolled <Die n={l.d[0]} /><Die n={l.d[1]} /> <b>{l.d[0] + l.d[1]}</b></>, 'head']];
     case 'gain': { const got = l.all.map((a, i) => [i, <>got <Got a={a} /></>, sum(a)]).filter((x) => x[2]).map(([i, t]) => [i, t]); return got.length ? got : [[null, 'Nobody collected anything']]; }
     case 'road': return one('built an arc'); case 'settle': return one('built an outpost'); case 'city': return one('raised a citadel'); case 'dev': return one('bought a discovery');
-    case 'play': return one(<><b style={{ color: HUE[l.c] }}>played {DNAME[l.c]}</b>{l.res && <> and took <Got a={l.res} /></>}</>); case 'discard': return one(`gave up ${l.n} cards`); case 'robber': return one('moved the singularity');
+    case 'play': return one(<><b style={{ color: HUE[l.c] }}>played {DNAME[l.c]}</b>{l.res && <> and took <Got a={l.res} /></>}</>); case 'discard': return one(`gave up ${l.n} cards`); case 'robber': return one(`moved the ${WORD.thief}`);
     case 'steal': return one(`took ${l.r == null ? 'a card' : '1 ' + r(l.r)} from ${name(l.o)}`);
     case 'bank': return one(`traded ${l.n} ${r(l.give)} for 1 ${r(l.get)} with the bank`); case 'offer': return one(`offered ${list(l.give)} for ${list(l.get)}`);
     case 'deal': return one(`traded ${list(l.give)} for ${list(l.get)} with ${name(l.o)}`); case 'embargo': return [[l.p, `collected ${l.n} ${r(l.r)} from everyone`], ...(l.by ?? []).map((n, i) => [i, `gave up ${n} ${r(l.r)}`, n]).filter((x) => x[2]).map(([i, t]) => [i, t])];
@@ -34,7 +35,7 @@ function rows(l, S) {
   }
 }
 export function LogList({ items, S }) {
-  const all = useMemo(() => items.flatMap((l) => rows(l, S).map((x, j) => ({ key: l.i + '-' + j, x }))).reverse(), [items, S]);
+  const all = useMemo(() => items.flatMap((l) => rows(l, S).map((x, j) => ({ key: l.i + '-' + j, x }))).reverse(), [items, S, T.id]);
   if (!all.length) return <p className="muted log__none">Moves will appear here once the game starts.</p>;
   return <ol className="log__list" role="log" aria-label="Game log, newest first">{all.map(({ key, x: [p, text, kind] }) => <li key={key} className={kind === 'head' ? 'log__head' : ''}>{p == null ? <span className="muted">{text}</span> : <><b className="log__who" style={{ color: COLORS[S.players[p].color] }}>{p === S.me ? 'You' : S.players[p].name}</b> {text}</>}</li>)}{items[0]?.i > 0 && <li className="muted">Earlier moves are not available</li>}</ol>;
 }

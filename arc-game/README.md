@@ -25,6 +25,12 @@ That shortcut and its local room server do not exist in the built site.
   It checks every login itself, so its "Verify JWT with legacy secret" setting must be off:
   that older check cannot read this project's logins and would block every online game.
 
+## Rematch, reactions and match history
+
+- Rematch: the first person to ask opens a new room, and its id is kept in the old room's `config.next`, so the rest of the group follows with one tap and keeps their seats.
+- Reactions: `SAY` in `src/ui/Say.jsx`. Only a number is sent. Add new ones at the end and raise `SAYS` in `rooms.js`.
+- History: `supabase/migrations/arc_results.sql` holds one line per person per finished online game; `record()` in `rooms.js` turns them into totals. Create that table before publishing the function, and the function before the site.
+
 ## Turn on Google sign-in (once)
 
 1. In Google Cloud Console, create an OAuth client of type "Web application".
@@ -41,7 +47,7 @@ replace the contents of `/arc/` with `dist/`, and commit only that folder.
 
 ## Themes
 
-`src/theme.js` lists the themes (art folder, border colours, icon colours, picture brightness). Alien art lives in `public/art/`, Terra art in `public/art/terra/`. The choice is saved per device and never affects other players in a room.
+`src/theme.js` lists the themes (art folder, border colours, icon colours, picture brightness). Alien art lives in `public/art/`, Terra art in `public/art/terra/`, Island art in `public/art/island/`. Island also has its own resource names, icons, special cards, bandit and harbour figures; the rules and saved games are the same, so two players in one room can use different themes. The choice is saved per device and never affects other players in a room.
 
 ## Player colours and names
 
@@ -50,7 +56,7 @@ Names are typed in the solo setup or the room lobby, tidied by `cleanName` in `e
 
 ## Played cards
 
-`src/ui/Cards.jsx` holds the five discovery card pictures (drawn as SVG inside the theme's card frame) and the reveal every player sees when one is played. `useStage` in `Game.jsx` holds later moves back until the reveal ends, and `pause` in `play.js` makes automatic moves wait for it.
+`src/ui/Cards.jsx` holds the special cards (art in `public/art/special/`, or a theme's own `special/` folder) and the reveal every player sees when a discovery is played or a bonus card changes hands. The `win-*` pictures there are the win screen's scenes. `useStage` in `Game.jsx` holds later moves back until the reveal ends, and `pause` in `play.js` makes automatic moves wait for it.
 The game log carries what a Supply drop took (`res`) and who paid an Embargo (`by`). An older `arc` function leaves those out and the reveal falls back to a general sentence, so publish the function before the site.
 
 ## Coach a real board

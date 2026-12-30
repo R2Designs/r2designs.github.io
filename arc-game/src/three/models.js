@@ -20,9 +20,9 @@ const cyl = (a, b, h, n = 6) => new THREE.CylinderGeometry(a, b, h, n);
 const load = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Could not load ' + src)); i.src = src; });
 export async function loadArt(renderer, lite, tick) {
   const all = [...TILE.map((n) => 'tiles/tile-' + n), ...TILE.slice(0, 5).map((n) => 'cards/card-' + n)]; let n = 0;
-  const im = await Promise.all(all.map((p) => load(artUrl(p)).then((i) => (tick?.(++n / all.length), i))));
-  const tiles = im.slice(0, 6).map((i) => { const t = new THREE.Texture(i); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(lite ? 8 : 16, renderer.capabilities.getMaxAnisotropy()); t.needsUpdate = true; return t; });
-  return { tiles, means: im.slice(0, 6).map(brightness) };
+  const [im, figures] = await Promise.all([Promise.all(all.map((p) => load(artUrl(p)).then((i) => (tick?.(++n / all.length), i)))), Promise.all((T.figures ?? []).map((p) => load(artUrl(p))))]);
+  const tex = (i) => { const t = new THREE.Texture(i); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(lite ? 8 : 16, renderer.capabilities.getMaxAnisotropy()); t.needsUpdate = true; return t; };
+  return { tiles: im.slice(0, 6).map(tex), figures: figures.map(tex), means: im.slice(0, 6).map(brightness) };
 }
 // Average linear brightness of the picture inside its hexagon.
 function brightness(img) { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, img.width * 0.25, img.height * 0.2, img.width * 0.5, img.height * 0.6, 0, 0, 32, 32); const d = x.getImageData(0, 0, 32, 32).data; let t = 0; for (let i = 0; i < d.length; i += 4) t += 0.3 * (d[i] / 255) ** 2.2 + 0.59 * (d[i + 1] / 255) ** 2.2 + 0.11 * (d[i + 2] / 255) ** 2.2; return t / 1024; }
@@ -92,6 +92,11 @@ export function piece(kind, color) {
 const ghostMat = new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: 0.4, depthWrite: false, blending: THREE.AdditiveBlending });
 export function ghost(kind, color) { const g = piece(kind, color); g.remove(g.children[1]); g.traverse((o) => { if (o.isMesh) { o.material = ghostMat.clone(); o.material.color.set(COLORS[color]); o.castShadow = false; } }); return g; }
 
+// A painted figure that stands on the board and always faces the player.
+export function figure(map, h) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, alphaTest: 0.02, toneMapped: false })); s.center.set(0.5, 0.08); s.scale.set((h * map.image.width) / map.image.height, h, 1); s.renderOrder = 4;
+  const g = new THREE.Group(); g.add(s); g.userData = { still: true }; return g;
+}
 export function singularity() {
   const g = new THREE.Group(), core = new THREE.Mesh(new THREE.SphereGeometry(0.15, 32, 20), new THREE.MeshBasicMaterial({ color: '#000' }));
   const disc = new THREE.ShaderMaterial({ side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { t: { value: 0 } },
@@ -127,13 +132,14 @@ export const GLYPH = [
   'M3 3h18v4.500h-6v9h6V21H3v-4.500h6v-9H3z',
   'M22 2l-8.2 3.700A8 8 0 1 0 18.3 10zM8.5 12a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM13.5 15.500a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z',
 ];
+export const glyph = (r) => T.glyph?.[r] ?? GLYPH[r];
 export function dockLabel(type) {
   const map = canvasTex(640, 300, (x) => {
     x.scale(2, 2); x.fillStyle = 'rgba(11,13,20,.92)'; x.beginPath(); x.roundRect(5, 5, 310, 140, 70); x.fill(); x.lineWidth = 5; x.strokeStyle = type === 5 ? '#ffffff88' : T.tint[type]; x.stroke();
-    x.save(); if (type < 5) { x.translate(33, 33); x.scale(3.5, 3.5); x.fillStyle = T.tint[type]; x.fill(new Path2D(GLYPH[type]), 'evenodd'); } else { x.fillStyle = '#f4f6f9'; x.font = `900 92px ${FONT}`; x.textAlign = 'center'; x.fillText('?', 75, 108); }
+    x.save(); if (type < 5) { x.translate(33, 33); x.scale(3.5, 3.5); x.fillStyle = T.tint[type]; x.fill(new Path2D(glyph(type)), 'evenodd'); } else { x.fillStyle = '#f4f6f9'; x.font = `900 92px ${FONT}`; x.textAlign = 'center'; x.fillText('?', 75, 108); }
     x.restore(); x.fillStyle = '#f4f6f9'; x.font = `900 82px ${FONT}`; x.textAlign = 'center'; x.fillText(type === 5 ? '3:1' : '2:1', 212, 104);
   });
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthTest: true, color: '#d5dae4' })); s.scale.set(0.68, 0.32, 1); return s;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthTest: true, color: '#d5dae4' })); s.scale.set(0.68, 0.32, 1); s.renderOrder = 5; return s;
 }
 export function dock(type) {
   const g = new THREE.Group(), c = type === 5 ? '#8fa0c8' : T.tint[type], gl = new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 1.1 });

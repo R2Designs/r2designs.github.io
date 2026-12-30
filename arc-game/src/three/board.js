@@ -8,7 +8,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { HEX, VERT, EDGE } from '../shared/engine.js';
 import { Space } from './space.js';
 import { T } from '../theme.js';
-import { loadArt, tileTop, rockBase, rng, piece, ghost, singularity, token, dock, dockLabel, die, FACE_ROT, FACING, COLORS, tileMaterial, tileFrame, tileTrim } from './models.js';
+import { loadArt, tileTop, rockBase, rng, piece, ghost, singularity, figure, token, dock, dockLabel, die, FACE_ROT, FACING, COLORS, tileMaterial, tileFrame, tileTrim } from './models.js';
 
 export const VIEWS = [
   { id: 'orbit', name: 'Command', hint: 'Angled view of the whole board' },
@@ -45,7 +45,7 @@ export class Board {
   // Fetch the current theme's art (once each), then redraw the map with it.
   async setTheme(tick) {
     const id = T.id, a = await ((this.arts ??= {})[id] ??= loadArt(this.r, this.lite, tick).catch((e) => { delete this.arts[id]; throw e; })); if (this.dead || T.id !== id || this.art === a) return;
-    this.art = a; this.top = a.top ??= tileTop(T.hex); this.tileMat = a.mats ??= a.tiles.map((map, i) => tileMaterial(map, i, a.means[i])); this.scene.background.set(T.deep);
+    this.art = a; this.top = a.top ??= tileTop(T.hex); this.tileMat = a.mats ??= a.tiles.map((map, i) => tileMaterial(map, i, a.means[i])); this.space.dress();
     if (this.state && this.rock) { this.id = null; this.setState(this.state); }
   }
   sleep(on) { this.r.setAnimationLoop(on ? null : () => this.frame()); } // nothing to draw while the camera is open
@@ -89,7 +89,7 @@ export class Board {
   // The closest camera at this tilt that still shows every tile and dock sign inside the free part of the screen (w by h).
   fit(tilt, fov, w, h) {
     const a = (tilt * Math.PI) / 180, back = V(0, Math.sin(a), Math.cos(a)), up = V(0, Math.cos(a), -Math.sin(a)), k = Math.tan((fov * Math.PI) / 360) / this.h, tx = k * w, ty = k * h, pts = VERT.map((v) => V(v.x, 0, v.z));
-    this.docks?.forEach((g) => { const l = g.userData.label.position; pts.push(V(l.x - 0.36, l.y + 0.16, l.z), V(l.x + 0.36, l.y - 0.16, l.z)); });
+    this.docks?.forEach((g) => { const l = g.userData.label.position; pts.push(V(l.x - 0.36, l.y + 0.16, l.z), V(l.x + 0.36, l.y - 0.16, l.z)); if (g.userData.still) pts.push(V(l.x, 0.45, l.z - 0.4)); });
     const span = (f, t) => { let hi = -1e9, lo = 1e9; for (const p of pts) { const s = f(p), z = p.dot(back) * t; hi = Math.max(hi, s + z); lo = Math.min(lo, s - z); } return [(hi - lo) / (2 * t), (hi + lo) / 2]; };
     const [dx, ox] = span((p) => p.x, tx), [dy, oy] = span((p) => p.dot(up), ty), d = Math.max(dx, dy) * 1.02, off = V(ox, 0, 0).addScaledVector(up, oy), t = off.clone().addScaledVector(back, -off.y / back.y);
     return { p: off.addScaledVector(back, d), t, fov };
@@ -126,7 +126,7 @@ export class Board {
   }
   buildMap(S) {
     this.map.clear(); this.built.clear(); this.have = {}; this.tokens = []; this.fresh = true; this.robAt = null; const r = rng(S.hexes.reduce((a, h, i) => (a * 31 + h.t * 13 + h.n + i) | 0, 7));
-    const seen = {}, rock = new THREE.InstancedMesh(this.rock, new THREE.MeshStandardMaterial({ color: '#31383d', roughness: 0.92, metalness: 0.15, flatShading: true }), 19), m = new THREE.Matrix4(); rock.receiveShadow = true;
+    const seen = {}, rock = new THREE.InstancedMesh(this.rock, new THREE.MeshStandardMaterial({ color: '#31383d', roughness: 0.92, metalness: 0.15, flatShading: true }), 19), m = new THREE.Matrix4(); rock.receiveShadow = true; rock.visible = !T.sea;
     const frames = new THREE.InstancedMesh(this.frameGeo, new THREE.MeshLambertMaterial(), 19), trims = new THREE.InstancedMesh(this.trimGeo, new THREE.MeshBasicMaterial(), 19), white = new THREE.Color('#ffffff'); frames.receiveShadow = frames.castShadow = true;
     this.tileMesh = S.hexes.map((h, i) => {
       const H = HEX[i], t = new THREE.Mesh(this.top, this.tileMat[h.t]); t.position.set(H.x, -0.045, H.z); if (((seen[h.t] = (seen[h.t] ?? 0) + 1) & 1) === 0) t.scale.x = -1; // pictures stay the right way up; every other one is mirrored
@@ -137,20 +137,20 @@ export class Board {
       return t;
     });
     this.map.add(rock, frames, trims); this.frames = frames; this.trims = trims; this.shade();
-    // docks with light bridges to their two corners
+    // docks with light bridges to their two corners; where a theme has boats, the sign hangs below the boat
     this.docks = S.docks.map((d) => {
-      const E = EDGE[d.e], h = HEX[E.h[0]], n = V(E.x - h.x, 0, E.z - h.z).normalize(), g = dock(d.t); g.position.set(E.x + n.x * 0.5, -0.02, E.z + n.z * 0.5); this.map.add(g);
-      const l = dockLabel(d.t); l.position.set(E.x + n.x * 0.62, 0.42, E.z + n.z * 0.62); this.map.add(l); g.userData.label = l;
-      for (const v of [E.a, E.b]) { const a = g.position, b = VERT[v], dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz) - 0.3, k = new THREE.Mesh(new THREE.BoxGeometry(L, 0.012, 0.03), new THREE.MeshBasicMaterial({ color: d.t === 5 ? '#7f8fb8' : T.tint[d.t], transparent: true, opacity: 0.45 })); k.position.set(a.x + dx * 0.53, -0.01, a.z + dz * 0.53); k.rotation.y = -Math.atan2(dz, dx); this.map.add(k); }
+      const E = EDGE[d.e], h = HEX[E.h[0]], n = V(E.x - h.x, 0, E.z - h.z).normalize(), boat = this.art.figures[1], out = boat ? 0.68 : 0.5, g = boat ? figure(boat, 0.66) : dock(d.t); g.position.set(E.x + n.x * out, -0.02, E.z + n.z * out); this.map.add(g);
+      const l = dockLabel(d.t); if (boat) l.position.set(g.position.x, 0, g.position.z + 0.2); else l.position.set(E.x + n.x * 0.62, 0.42, E.z + n.z * 0.62); this.map.add(l); g.userData.label = l;
+      for (const v of [E.a, E.b]) { const a = g.position, b = VERT[v], dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz) - 0.3, k = new THREE.Mesh(new THREE.BoxGeometry(L, 0.012, 0.03), new THREE.MeshBasicMaterial({ color: T.jetty ?? (d.t === 5 ? '#7f8fb8' : T.tint[d.t]), transparent: true, opacity: T.jetty ? 0.9 : 0.45 })); k.position.set(a.x + dx * 0.53, -0.01, a.z + dz * 0.53); k.rotation.y = -Math.atan2(dz, dx); this.map.add(k); }
       return g;
     });
-    this.rob = singularity(); this.map.add(this.rob);
+    this.rob = this.art.figures[0] ? figure(this.art.figures[0], 0.98) : singularity(); this.robY = this.rob.userData.still ? 0.03 : 0.62; this.map.add(this.rob);
   }
   moveRobber(h) {
-    if (this.robAt === h) return; const a = this.robAt == null ? null : this.rob.position.clone(), b = V(HEX[h].x, 0.62, HEX[h].z); const first = this.robAt == null; this.robAt = h;
+    if (this.robAt === h) return; const a = this.robAt == null ? null : this.rob.position.clone(), b = V(HEX[h].x, this.robY, HEX[h].z); const first = this.robAt == null; this.robAt = h;
     this.shade();
     if (first || this.calm) return void (this.robBase = b);
-    this.robBase = b; this.run(1.3, (t) => { this.rob.position.lerpVectors(a, b, ease(t)); this.rob.position.y = 0.62 + Math.sin(t * Math.PI) * 1.3; }, () => { for (const k of [1.5, 1]) this.pulse(b.x, b.z, '#c084fc', k); });
+    this.robBase = b; this.run(1.3, (t) => { this.rob.position.lerpVectors(a, b, ease(t)); this.rob.position.y = this.robY + Math.sin(t * Math.PI) * 1.3; }, () => { for (const k of [1.5, 1]) this.pulse(b.x, b.z, T.glow ?? '#c084fc', k); });
   }
   // Light only the worlds that pay one resource; everything else steps back. null lights them all.
   spot(r) { if (this.lit === r) return; this.lit = r; if (this.frames) this.shade(); }
@@ -166,7 +166,7 @@ export class Board {
   }
   // A Sentinel was played: the singularity swells and sends out rings before it moves.
   charge() {
-    if (this.calm || !this.rob) return; const p = this.robBase; [0, 260, 520].forEach((ms) => setTimeout(() => !this.dead && this.pulse(p.x, p.z, '#c084fc', 1.7), ms)); this.run(1.2, (t) => this.rob.scale.setScalar(1 + Math.sin(t * Math.PI) * 0.7));
+    if (this.calm || !this.rob) return; const p = this.robBase; [0, 260, 520].forEach((ms) => setTimeout(() => !this.dead && this.pulse(p.x, p.z, T.glow ?? '#c084fc', 1.7), ms)); this.run(1.2, (t) => this.rob.scale.setScalar(1 + Math.sin(t * Math.PI) * 0.7));
   }
   // Twin arcs were played: two bridges of light sweep over the whole board.
   arcs(color) {
@@ -231,7 +231,8 @@ export class Board {
     const c = this.cam.position, look = V(0, 0, 0);
     const ppu = this.h / 2 / (Math.tan((this.cam.fov * Math.PI) / 360) * c.distanceTo(this.ctl.target)), big = Math.min(1.4, Math.max(1, 32 / (0.53 * ppu))); // numbers stay readable when the board is small on screen
     for (const k of this.tokens) { look.copy(c).sub(k.position); const flat = Math.hypot(look.x, look.z), el = Math.atan2(look.y, flat), tilt = Math.max(0.5, Math.min(1.57, el * 0.85 + 0.35)); const az = this.ctl.getAzimuthalAngle(); k.rotation.set(0, 0, 0); k.rotation.order = 'YXZ'; k.rotation.y = az; k.rotation.x = -tilt; const z = Math.min(big, 0.25 + look.length() * 0.19); k.position.y = 0.075 + Math.cos(tilt) * 0.24 * z; const H = HEX[k.userData.hex], low = 0.15 * Math.sin(tilt); k.position.x = H.x + Math.sin(az) * low; k.position.z = H.z + Math.cos(az) * low; /* a little toward the viewer, so the picture shows above it */ if (!k.userData.pop) k.scale.setScalar(z); }
-    if (this.rob) { const u = this.rob.userData; u.disc.uniforms.t.value = t; u.d.rotation.z = t * 0.2; u.rim.lookAt(c); if (this.robBase && ![...this.anim].some((a) => a.d === 1.3)) this.rob.position.copy(this.robBase).setY(0.62 + Math.sin(t * 1.4) * 0.03); }
+    this.space.tick(this.calm ? 0 : t);
+    if (this.rob) { const u = this.rob.userData; if (u.disc) { u.disc.uniforms.t.value = t; u.d.rotation.z = t * 0.2; u.rim.lookAt(c); } if (this.robBase && ![...this.anim].some((a) => a.d === 1.3)) this.rob.position.copy(this.robBase).setY(this.robY + (u.still ? 0 : Math.sin(t * 1.4) * 0.03)); }
     this.docks?.forEach((d, i) => { d.rotation.y = t * 0.25 + i; const l = d.userData.label, k = Math.min(1, Math.max(0, l.position.distanceTo(c) - 1.8)); l.material.opacity = k; l.visible = k > 0; }); // signs fade out of the way when the camera is right behind them
     if (this.tMat) { this.tMat.opacity = 0.6 + 0.35 * Math.sin(t * 4); }
     this.hints.children.forEach((g, i) => { g.position.y = g.userData.y + Math.sin(t * 3.2 + i) * 0.05; g.rotation.y = t * 1.5; });
