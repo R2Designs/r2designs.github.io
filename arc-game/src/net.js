@@ -21,7 +21,8 @@ export async function signIn() {
   if (!s.external?.google) throw new Error('Google sign-in is not switched on yet. You can still play against AI.');
   const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } }); if (error) throw error;
 }
-export const signOut = () => sb?.auth.signOut();
+// Only this device: the default would also log the player out of their phone, tablet and any game in progress.
+export const signOut = () => sb?.auth.signOut({ scope: 'local' });
 
 export async function call(body) {
   let data;
