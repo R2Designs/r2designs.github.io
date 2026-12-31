@@ -4,6 +4,8 @@ import { advise, dress, stats, DNAME, DTEXT, RNAME, WORD, list } from '../shared
 import { COLORS, PIECE, PNAME } from '../three/models.js';
 import { T, artUrl } from '../theme.js';
 import { VIEWS } from '../three/board.js';
+import { choose, fallback } from '../shared/bot.js';
+import { pause } from '../play.js';
 import { play, soundOn, setSound } from '../sound.js';
 import { track } from '../track.js';
 import { CardFace, HUE, Reveal, awards, loot, preload, reveals, specialUrl } from './Cards.jsx';
@@ -85,13 +87,21 @@ export default function Game({ live, act, board, room, lost, says, onSay, onLeav
   const mine = !!S && !stale && actors(S).includes(S.me), turn = !!S && S.turn === S.me, me = S?.players[S.me];
   const canHelp = !(room?.forfeited), usual = useMemo(() => (S && help && canHelp ? advise(S) : null), [S, help, canHelp, T.id]);
   // Super AI thinks in its own worker. Until it answers there is no suggestion, so the helper never changes its mind on screen.
-  const deep = !!usual && !!sup && mine && S.phase !== 'over' && !(S.offer && turn), brain = useRef(null), [pick, setPick] = useState(null);
-  useEffect(() => { if (!sup || !help || !canHelp) return; const w = (brain.current = new Worker(new URL('../super.worker.js', import.meta.url), { type: 'module' })); w.onmessage = (e) => setPick(e.data); w.onerror = () => setPick({ v: 'failed' }); return () => { w.terminate(); brain.current = null; setPick(null); }; }, [sup, help, canHelp]);
-  useEffect(() => { if (deep) brain.current?.postMessage({ S: { ...S, log: [] }, me: S.me, ms: S.phase === 'setup' ? 3000 : S.offer ? 900 : 1500 }); }, [deep, S]);
-  const ready = pick && (pick.v === 'failed' || pick.v === S?.v), advice = useMemo(() => (!deep ? usual : ready ? dress(S, usual, pick.act) : { ...usual, title: 'Thinking', why: 'Playing out every option.', act: null, mark: null, others: [] }), [deep, usual, ready, pick, S]);
-  const flip = async () => { const v = await onSuper?.(); if (v && !help) { setHelp(true); localStorage.arcHelp = 'on'; } if (v != null) toast(v ? 'Super AI is on' : 'Super AI is off'); };
-  // Ten quick taps on the hand button or the helper's title. An even number, so the hand ends up as it was.
-  const taps = useRef([]), tap = () => { const t = Date.now(); taps.current = [...taps.current.filter((x) => t - x < 5000), t]; if (taps.current.length >= 10) { taps.current = []; flip(); } };
+  const alone = !room || room.members.length === 1, auto = !!sup && canHelp && alone;
+  const deep = !!sup && canHelp && (help || auto) && mine && S.phase !== 'over' && !(S.offer && turn), brain = useRef(null), [pick, setPick] = useState(null);
+  useEffect(() => { if (!sup || !canHelp || !(help || auto)) return; const w = (brain.current = new Worker(new URL('../super.worker.js', import.meta.url), { type: 'module' })); w.onmessage = (e) => setPick(e.data); w.onerror = () => setPick({ v: 'failed' }); return () => { w.terminate(); brain.current = null; setPick(null); }; }, [sup, help || auto, canHelp]);
+  useEffect(() => { if (deep) brain.current?.postMessage({ S: { ...S, log: [], players: S.players.map((p, i) => (i === S.me ? { ...p, level: 2 } : p)) }, me: S.me, ms: S.phase === 'setup' ? 3000 : S.offer ? 900 : 1500 }); }, [deep, S]);
+  const ready = pick && (pick.v === 'failed' || pick.v === S?.v), advice = useMemo(() => (!usual || !deep ? usual : ready ? dress(S, usual, pick.act) : { ...usual, title: 'Thinking', why: 'Playing out every option.', act: null, mark: null, others: [] }), [deep, usual, ready, pick, S]);
+  const flip = async () => { const v = await onSuper?.(); if (v && !help) { setHelp(true); localStorage.arcHelp = 'on'; } if (v != null) toast(!v ? "Super AI is off. You're playing" : alone ? 'Super AI is on and playing for you' : 'Super AI is on. You make the moves when other people are playing'); };
+  // Five quick taps on the hand button or the helper's title. True on the fifth, so that tap does nothing else.
+  const taps = useRef([]), tap = () => { const t = Date.now(); taps.current = [...taps.current.filter((x) => t - x < 3000), t]; if (taps.current.length < 5) return false; taps.current = []; flip(); return true; };
+  // Super AI plays the seat itself, but never against other people. A refused or lost move is tried again, then replaced by a safe one.
+  const tries = useRef({ v: -1, n: 0 });
+  useEffect(() => {
+    if (!auto || !mine || busy || S.phase === 'over' || (deep && !ready)) return; if (tries.current.v !== S.v) tries.current = { v: S.v, n: 0 };
+    const n = tries.current.n, act = n % 4 === 3 ? fallback(S, S.me) : (deep && pick.act) || choose(S, S.me, Math.random, false);
+    const t = setTimeout(() => { tries.current.n++; setMode(null); setSheet((x) => (x === 'trade' || x === 'dev' ? null : x)); go(act); }, n ? Math.min(8000, 1000 * 2 ** n) : pause(S, 700)); return () => clearTimeout(t);
+  }, [auto, mine, busy, S, deep, ready, pick, go]);
 
   useEffect(() => { const t = setTimeout(preload, 2500); return () => clearTimeout(t); }, [T.id]);
   const cine = view === 'cinema', inset = useMemo(() => (cine ? { l: 0, r: 0, t: 0, b: 0 } : wide ? { l: 232, r: help && canHelp ? 336 : 0, t: 68, b: 92 } : short ? { l: 0, r: 0, t: 56, b: 80 } : { l: 0, r: 0, t: 140, b: 184 }), [cine, wide, short, help, canHelp]);
@@ -106,12 +116,12 @@ export default function Game({ live, act, board, room, lost, says, onSay, onLeav
 
   // what may be tapped on the board right now
   const target = useMemo(() => {
-    if (!S || !mine || !me.res) return null; const color = me.color;
+    if (!S || !mine || !me.res || auto) return null; const color = me.color;
     if (S.phase === 'setup') return S.need === 'settle' ? { kind: 'vert', piece: 'settle', t: 'settle', ids: sites(S, S.me), color } : { kind: 'edge', piece: 'road', t: 'road', ids: roads(S, S.me), color };
     if (S.phase === 'robber') return { kind: 'hex', t: 'robber', ids: S.hexes.map((_, i) => i).filter((i) => i !== S.robber), color };
     if (S.free > 0 || mode === 'road') return { kind: 'edge', piece: 'road', t: 'road', ids: roads(S, S.me), color };
     if (mode === 'settle') return { kind: 'vert', piece: 'settle', t: 'settle', ids: sites(S, S.me), color }; if (mode === 'city') return { kind: 'vert', piece: 'city', t: 'city', ids: towns(S, S.me), color }; return null;
-  }, [S, mine, mode]);
+  }, [S, mine, mode, auto]);
   const place = useCallback(async (id) => {
     if (target.t !== 'robber') { if (await go({ t: target.t, at: id })) setMode(null); return; }
     const v = victims(S, S.me, id); if (v.length > 1) { setPend(null); setVic({ hex: id, v }); } else go({ t: 'robber', hex: id, ...(v.length && { from: v[0] }) });
@@ -127,18 +137,18 @@ export default function Game({ live, act, board, room, lost, says, onSay, onLeav
   const toggleHelp = () => { if (!wide && help) return setOpen((o) => !o); const v = !help; setHelp(v); localStorage.arcHelp = v ? 'on' : 'off'; setOpen(v); if (!v) setOdds(null); };
 
   if (!S) return <div className="center"><p className="pill glass">Setting up the board</p></div>;
-  const who = S.players[S.turn], status = say(S, mine, turn, mode, room);
+  const who = S.players[S.turn], status = auto && (mine || turn) && S.phase !== 'over' ? 'Super AI is playing for you' : say(S, mine, turn, mode, room);
   const kit = pieces(S, S.me), build = [
     { k: 'road', name: 'Arc', ok: kit.road < LIMIT.road && roads(S, S.me).length > 0 }, { k: 'settle', name: 'Outpost', ok: kit.settle < LIMIT.settle && sites(S, S.me).length > 0 && S.phase !== 'setup' },
     { k: 'city', name: 'Citadel', ok: kit.city < LIMIT.city && kit.settle > 0 }, { k: 'dev', name: 'Discovery', ok: S.deckN > 0 }];
-  const free = turn && !stale && S.phase === 'main' && !S.offer && !S.free && !busy, mem = (i) => room?.members.find((m) => m.seat === i);
+  const free = turn && !auto && !stale && S.phase === 'main' && !S.offer && !S.free && !busy, mem = (i) => room?.members.find((m) => m.seat === i);
   const idle = room && room.status === 'playing' ? room.idleAt + room.skew - Date.now() : null;
   const doHint = async (a) => { if (a.t === 'offer') { setSheet('trade'); return; } await go(a); setMode(null); };
   const devs = me?.dev ? sum(me.dev) + sum(me.fresh) : 0;
 
   const lastRoll = S.dice && S.phase !== 'setup' && <span className="status__roll" role="img" aria-label={`Last roll: ${S.dice[0]} and ${S.dice[1]}, total ${sum(S.dice)}`}><Die n={S.dice[0]} /><Die n={S.dice[1]} /><b className="status__dice">{sum(S.dice)}</b></span>;
 
-  const handBtn = <button className={'ib glass ib--hand' + (hand ? ' on' : '')} aria-pressed={hand} aria-label="Move the map" title="Drag to move the map (M). Pick a view to centre it again." onClick={() => { setViews(false); setHand(!hand); tap(); }}><Icon n="hand" /></button>;
+  const handBtn = <button className={'ib glass ib--hand' + (hand ? ' on' : '')} aria-pressed={hand} aria-label="Move the map" title="Drag to move the map (M). Pick a view to centre it again." onClick={() => { setViews(false); if (!tap()) setHand(!hand); }}><Icon n="hand" /></button>;
 
   const chat = room?.members.length > 1, sayBtn = chat && <SayButton onSay={onSay} color={me.color} />;
   const tools = <><button className="tool glass" disabled={!free} onClick={() => setSheet('trade')}><Icon n="swap" s={18} />Trade</button><button className="tool glass" onClick={() => setSheet('dev')}><Icon n="card" s={18} />Cards{devs > 0 && <i className="dot">{devs}</i>}</button></>;
@@ -173,20 +183,20 @@ export default function Game({ live, act, board, room, lost, says, onSay, onLeav
         <div className="builds">{build.map((b) => { const pay = me.res && has(me, COST[b.k]), ok = free && pay && b.ok; return <button key={b.k} className={'bld' + (ok ? ' bld--ok' : '') + (mode === b.k ? ' bld--on' : '')} disabled={!ok} onClick={() => (b.k === 'dev' ? go({ t: 'dev' }) : setMode(mode === b.k ? null : b.k))} aria-pressed={mode === b.k}>{b.k === 'dev' ? <img src={specialUrl('back')} alt="" /> : <PieceIcon k={b.k} color={me.color} />}<b>{b.name}</b><span className="bld__cost">{COST[b.k].map((n, r) => n > 0 && <span key={r}>{n > 1 && n}<ResIcon r={r} s={14} /></span>)}</span></button>; })}</div>
         <div className="acts">
           {wide && tools}
-          {turn && S.phase === 'roll' ? <button className="btn btn--main" disabled={busy || stale} onClick={() => go({ t: 'roll' })}>Roll dice</button> : S.free > 0 && turn ? <button className="btn btn--main" disabled={busy || stale} onClick={() => go({ t: 'skip' })}>Skip arcs</button> : <button className="btn btn--main" disabled={!free} onClick={() => go({ t: 'end' })}>End turn</button>}
+          {turn && S.phase === 'roll' ? <button className="btn btn--main" disabled={busy || stale || auto} onClick={() => go({ t: 'roll' })}>Roll dice</button> : S.free > 0 && turn ? <button className="btn btn--main" disabled={busy || stale || auto} onClick={() => go({ t: 'skip' })}>Skip arcs</button> : <button className="btn btn--main" disabled={!free} onClick={() => go({ t: 'end' })}>End turn</button>}
         </div>
       </div>
     </footer>}
     {cine && <button className="btn cineout glass" onClick={() => cam('orbit')}>Show controls</button>}
 
-    {showHelp && <Helper sup={sup} onTap={tap} S={S} a={advice} odds={odds} mine={mine} busy={busy} onDo={doHint} onClose={() => (wide ? toggleHelp() : setOpen(false))} onOff={wide ? null : () => { setHelp(false); setOpen(false); localStorage.arcHelp = 'off'; setOdds(null); }} />}
+    {showHelp && <Helper sup={sup} auto={auto} onTap={tap} onStop={flip} S={S} a={advice} odds={odds} mine={mine} busy={busy} onDo={doHint} onClose={() => (wide ? toggleHelp() : setOpen(false))} onOff={wide ? null : () => { setHelp(false); setOpen(false); localStorage.arcHelp = 'off'; setOdds(null); }} />}
     {show && <div className="stage" style={{ paddingLeft: inset.l, paddingRight: inset.r, paddingTop: short ? 8 : inset.t, paddingBottom: short ? 8 : inset.b }}><Reveal key={show.v.id} v={show.v} S={show.S} room={room} leaving={show.leaving} onSkip={skip} to={() => (show.v.c === 0 ? board.hexPoint(show.S.robber) : panel(show.v.p))} /></div>}
     {vic && <Sheet title="Take a card from" onClose={() => setVic(null)}><div className="rows">{vic.v.map((i) => <button key={i} className="row" onClick={() => go({ t: 'robber', hex: vic.hex, from: i })}><Avatar p={S.players[i]} /><b>{S.players[i].name}</b><span className="muted">{cards(S.players[i])} cards, {points(S, i, false)} points</span></button>)}</div></Sheet>}
-    {S.phase === 'discard' && S.discard[S.me] && <Discard key={S.turnNo} n={S.discard[S.me]} me={me} go={go} busy={busy} tip={advice?.act?.t === 'discard' ? advice.act.res : null} />}
-    {S.offer && (turn ? <Outgoing S={S} go={go} busy={busy} /> : S.offer.reply[S.me] == null && me.res && <Incoming key={S.logN} S={S} go={go} busy={busy} tip={advice} />)}
+    {S.phase === 'discard' && S.discard[S.me] && !auto && <Discard key={S.turnNo} n={S.discard[S.me]} me={me} go={go} busy={busy} tip={advice?.act?.t === 'discard' ? advice.act.res : null} />}
+    {S.offer && (turn ? <Outgoing S={S} go={go} busy={busy} /> : S.offer.reply[S.me] == null && me.res && !auto && <Incoming key={S.logN} S={S} go={go} busy={busy} tip={advice} />)}
     {sheet === 'log' && <Sheet title="Game log" onClose={() => setSheet(null)}><div className="log log--sheet"><LogList items={log} S={S} /></div></Sheet>}
     {sheet === 'trade' && free && <Trade S={S} go={go} busy={busy} onClose={() => setSheet(null)} start={advice?.act?.t === 'offer' ? advice.act : null} />}
-    {sheet === 'dev' && <Devs S={S} me={me} go={go} can={turn && !S.devPlayed && !S.offer && !S.free && ['roll', 'main'].includes(S.phase) && !busy && !stale} onClose={() => setSheet(null)} />}
+    {sheet === 'dev' && <Devs S={S} me={me} go={go} can={turn && !auto && !S.devPlayed && !S.offer && !S.free && ['roll', 'main'].includes(S.phase) && !busy && !stale} onClose={() => setSheet(null)} />}
     {sheet === 'menu' && <Menu room={room} solo={solo} onRules={() => setSheet('rules')} onLeave={onLeave} onClose={() => setSheet(null)} />}
     {sheet === 'rules' && <Rules onClose={() => setSheet(null)} />}
     {S.phase === 'over' && sheet !== 'board' && <Over S={S} room={room} says={says} onSay={chat && onSay} onRematch={room && onRematch} onAgain={onAgain} onLeave={onLeave} onLook={() => { setSheet('board'); cam('orbit'); }} />}
@@ -202,13 +212,14 @@ function say(S, mine, turn, mode, room) {
   if (S.free) return `Place ${S.free} free ${S.free > 1 ? 'arcs' : 'arc'}`; if (S.phase === 'roll') return 'Your turn. Roll the dice'; if (mode) return `Choose where to build your ${mode === 'road' ? 'arc' : mode === 'city' ? 'citadel' : 'outpost'}`; return 'Build, trade or end your turn';
 }
 
-function Helper({ sup, onTap, S, a, odds, mine, busy, onDo, onClose, onOff }) {
+function Helper({ sup, auto, onTap, onStop, S, a, odds, mine, busy, onDo, onClose, onOff }) {
   const st = useMemo(() => stats(S), [S]), max = Math.max(1, ...S.rolls.slice(2)), exp = (i) => (pips(i) / 36) * st.count;
   return <aside className="helper glass" aria-label="AI helper">
     <header className="sheet__head"><h2 onClick={onTap}><Icon n="spark" />{sup ? 'Super AI' : 'AI helper'}</h2><button className="ib" onClick={onClose} aria-label="Close helper"><Icon n="close" /></button></header>
     <div className="helper__body">
-      {a?.title && <section className="best"><small>{mine ? 'Best move' : 'While you wait'}</small><h3>{a.title}</h3>{a.why && <p>{a.why}</p>}{mine && a.act && <button className="btn btn--wide" disabled={busy} onClick={() => onDo(a.act)}>{a.act.t === 'offer' ? 'Set up this trade' : 'Do this for me'}</button>}
-        {mine && a.others.length > 0 && <div className="rows rows--tight">{a.others.map((o, i) => <button key={i} className="row row--alt" disabled={busy} onClick={() => onDo(o.act)}><span><b>{o.title}</b><small>{o.why}</small></span></button>)}</div>}</section>}
+      {a?.title && <section className="best"><small>{mine ? (auto ? 'Next move' : 'Best move') : 'While you wait'}</small><h3>{a.title}</h3>{a.why && <p>{a.why}</p>}{mine && !auto && a.act && <button className="btn btn--wide" disabled={busy} onClick={() => onDo(a.act)}>{a.act.t === 'offer' ? 'Set up this trade' : 'Do this for me'}</button>}
+        {mine && !auto && a.others.length > 0 && <div className="rows rows--tight">{a.others.map((o, i) => <button key={i} className="row row--alt" disabled={busy} onClick={() => onDo(o.act)}><span><b>{o.title}</b><small>{o.why}</small></span></button>)}</div>}</section>}
+      {auto && S.phase !== 'over' && <button className="btn btn--soft btn--wide" onClick={onStop}>Play it myself</button>}
       {a?.alerts.map((t) => <p key={t} className="alert">{t}</p>)}
       {a?.reserve && <section><h4>Save for {a.reserve.goal}</h4><div className="save">{a.reserve.hold.map((h, r) => (h + a.reserve.miss[r] > 0 ? Array.from({ length: h + a.reserve.miss[r] }, (_, i) => <span key={r + '-' + i} className={i < h ? '' : 'need'}><ResIcon r={r} s={32} /></span>) : null))}</div><p className="muted">{sum(a.reserve.miss) ? `Need ${list(a.reserve.miss)}. Likely ${a.reserve.when}.` : 'You have everything you need.'}{sum(a.reserve.spare) > 0 && ` Free to trade: ${list(a.reserve.spare)}.`}</p></section>}
       {sup && S.phase !== 'over' && <section><h4>Rivals' cards</h4>{S.players.map((p, i) => i !== S.me && p.res && <div key={i} className="spy" style={{ '--c': COLORS[p.color] }}><b>{p.name}</b><Bundle a={p.res} s={24} />{p.dev.some((n, k) => n + p.fresh[k]) && <small>{p.dev.map((n, k) => n + p.fresh[k] > 0 && DNAME[k] + (n + p.fresh[k] > 1 ? ' x' + (n + p.fresh[k]) : '')).filter(Boolean).join(', ')}</small>}</div>)}</section>}

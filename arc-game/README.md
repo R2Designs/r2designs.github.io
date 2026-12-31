@@ -88,6 +88,8 @@ Hidden since 31 December 2026. The code and its tests are kept, but nothing link
 
 ## Super AI
 
-Ten quick taps on the hand button or the AI helper's title switch it on for the owner's Google account (`src/shared/owner.js`). It plays every option out many times (`src/shared/super.js`) and sees rivals' hands. It works in solo games and live multiplayer rooms, whether the owner hosts or joins. Only the server-verified owner can request that view, and only for a room they have joined (`mayPeek` in `src/shared/rooms.js`). Other accounts keep the usual hidden-hand view, even if they send `peek` or `owner` in a request. Switching it off restores the usual view.
+Five quick taps (within 3 seconds) on the hand button or the AI helper's title switch it on for the owner's Google account (`src/shared/owner.js`). It plays every option out many times (`src/shared/super.js`) and sees rivals' hands. It works in solo games and live multiplayer rooms, whether the owner hosts or joins. Only the server-verified owner can request that view, and only for a room they have joined (`mayPeek` in `src/shared/rooms.js`). Other accounts keep the usual hidden-hand view, even if they send `peek` or `owner` in a request. Switching it off restores the usual view.
+
+In solo games, and in rooms where the owner is the only person, it also plays the seat by itself until it is switched off (`auto` in `src/ui/Game.jsx`). With other people in the room it never makes a move.
 
 Publish this change to the `arc` Supabase function before publishing the built site: include the updated `rooms.js` beside `index.js`, plus `engine.js`, `bot.js`, and `owner.js`. Updating the site alone cannot enable Super AI in live rooms, because `App.jsx` waits for the server's `room.peek` confirmation before starting its worker.
