@@ -89,7 +89,7 @@ export default function Game({ live, act, board, room, lost, says, onSay, onLeav
   useEffect(() => { if (!sup || !help || !canHelp) return; const w = (brain.current = new Worker(new URL('../super.worker.js', import.meta.url), { type: 'module' })); w.onmessage = (e) => setPick(e.data); w.onerror = () => setPick({ v: 'failed' }); return () => { w.terminate(); brain.current = null; setPick(null); }; }, [sup, help, canHelp]);
   useEffect(() => { if (deep) brain.current?.postMessage({ S: { ...S, log: [] }, me: S.me, ms: S.phase === 'setup' ? 3000 : S.offer ? 900 : 1500 }); }, [deep, S]);
   const ready = pick && (pick.v === 'failed' || pick.v === S?.v), advice = useMemo(() => (!deep ? usual : ready ? dress(S, usual, pick.act) : { ...usual, title: 'Thinking', why: 'Playing out every option.', act: null, mark: null, others: [] }), [deep, usual, ready, pick, S]);
-  const flip = async () => { const v = await onSuper?.(); if (v && !help) { setHelp(true); localStorage.arcHelp = 'on'; } if (v != null) toast(!v ? 'Super AI is off' : room && room.members.length > 1 ? 'Super AI is on. It stays off in this room, because other people are playing.' : 'Super AI is on'); };
+  const flip = async () => { const v = await onSuper?.(); if (v && !help) { setHelp(true); localStorage.arcHelp = 'on'; } if (v != null) toast(v ? 'Super AI is on' : 'Super AI is off'); };
   // Ten quick taps on the hand button or the helper's title. An even number, so the hand ends up as it was.
   const taps = useRef([]), tap = () => { const t = Date.now(); taps.current = [...taps.current.filter((x) => t - x < 5000), t]; if (taps.current.length >= 10) { taps.current = []; flip(); } };
 

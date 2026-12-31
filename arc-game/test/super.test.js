@@ -27,12 +27,32 @@ test('nobody else can peek', async () => {
   for (const u of [B, { ...B, owner: false }, { ...B, owner: 'true' }]) assert.ok(hidden((await call(u, { op: 'sync', room, peek: true, owner: true })).game));
 });
 
-test('no peeking in a room with another person, even after they leave', async () => {
+test('the owner can enable Super AI in a live multiplayer room, then turn it off', async () => {
   const { call } = setup(), r = await call(O, { op: 'create', config: { bots: 1 } }), room = r.room.id; await call(B, { op: 'join', code: r.room.code });
-  assert.ok(hidden((await call(O, { op: 'start', room, peek: true })).game));
-  await call(B, { op: 'leave', room }); let s = await call(O, { op: 'sync', room, peek: true }, 1000); if (s.game) assert.ok(hidden(s.game)); assert.equal(s.room.peek, undefined);
-  for (let i = 0; i < 5; i++) await call(O, { op: 'sync', room }, 70_000);
-  s = await call(O, { op: 'sync', room, peek: true }); assert.ok(hidden(s.game)); assert.equal(s.room.peek, undefined);
+  const start = await call(O, { op: 'start', room }); assert.ok(hidden(start.game));
+  const on = await call(O, { op: 'sync', room, v: 0, peek: true });
+  assert.equal(on.room.version, start.room.version); assert.equal(on.room.peek, true);
+  assert.ok(on.game.players.every((p) => p.res && p.dev && p.fresh));
+  assert.equal(on.game.deck, undefined); assert.equal(on.game.seed, undefined);
+  for (const extra of [{}, { peek: false }, { peek: 'true' }]) {
+    const off = await call(O, { op: 'sync', room, v: 0, ...extra });
+    assert.equal(off.room.peek, undefined); assert.ok(hidden(off.game));
+  }
+  const other = await call(B, { op: 'sync', room, peek: true, owner: true });
+  assert.equal(other.room.peek, undefined); assert.ok(hidden(other.game));
+  await call(B, { op: 'leave', room });
+  const left = await call(O, { op: 'sync', room, peek: true });
+  assert.equal(left.room.peek, true); assert.ok(left.game.players.every((p) => p.res));
+});
+
+test('Super AI is available to the owner as a guest, never to a non-member', async () => {
+  const { call } = setup(), r = await call(B, { op: 'create' }), room = r.room.id;
+  await assert.rejects(call(O, { op: 'sync', room, peek: true }), /not in this room/);
+  await call(O, { op: 'join', code: r.room.code }); await call(B, { op: 'start', room });
+  const on = await call(O, { op: 'sync', room, peek: true });
+  assert.equal(on.room.host, false); assert.equal(on.room.peek, true);
+  assert.ok(on.game.players.every((p) => p.res));
+  assert.ok(hidden((await call(B, { op: 'sync', room, peek: true })).game));
 });
 
 test('peeked games keep the real hands and every card in play', () => {

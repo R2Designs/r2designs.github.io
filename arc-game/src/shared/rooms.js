@@ -20,8 +20,8 @@ function named(want, user, others) {
 export const awayMs = (m, now) => (m.left_at ? now - m.left_at : Math.max(0, now - m.last_seen - AWAY_MS));
 const isAway = (m, now) => m.forfeited || !!m.left_at || now - m.last_seen > AWAY_MS;
 
-// Super AI sees every hand. Only the owner may ask, and only in a room no other person has a seat in, even one who left.
-const mayPeek = (user, body, members) => user.owner === true && body?.peek === true && members.length === 1 && members[0].user_id === user.id;
+// Super AI sees every hand. The server-verified owner must opt in and have a seat in this room.
+const mayPeek = (user, body, members) => user.owner === true && body?.peek === true && members.some((m) => m.user_id === user.id);
 
 function describe(room, members, me, now, v, peek = false) {
   const mine = members.find((m) => m.user_id === me);

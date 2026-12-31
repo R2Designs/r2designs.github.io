@@ -77,4 +77,6 @@ The game log carries what a Supply drop took (`res`) and who paid an Embargo (`b
 
 ## Super AI
 
-Ten quick taps on the hand button or the AI helper's title switch it on for the owner's Google account (`src/shared/owner.js`). It plays every option out many times (`src/shared/super.js`) and sees rivals' hands. It works only against AI: solo games, and rooms where no other person has a seat. The room server enforces that (`mayPeek` in `src/shared/rooms.js`), so `owner.js` must be deployed with the `arc` function.
+Ten quick taps on the hand button or the AI helper's title switch it on for the owner's Google account (`src/shared/owner.js`). It plays every option out many times (`src/shared/super.js`) and sees rivals' hands. It works in solo games and live multiplayer rooms, whether the owner hosts or joins. Only the server-verified owner can request that view, and only for a room they have joined (`mayPeek` in `src/shared/rooms.js`). Other accounts keep the usual hidden-hand view, even if they send `peek` or `owner` in a request. Switching it off restores the usual view.
+
+Publish this change to the `arc` Supabase function before publishing the built site: include the updated `rooms.js` beside `index.js`, plus `engine.js`, `bot.js`, and `owner.js`. Updating the site alone cannot enable Super AI in live rooms, because `App.jsx` waits for the server's `room.peek` confirmation before starting its worker.
