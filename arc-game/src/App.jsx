@@ -11,7 +11,9 @@ import History from './ui/History.jsx';
 import Game, { Rules } from './ui/Game.jsx';
 import { Avatar, Choice, Google, Icon, Mark, NameField, Sheet, ThemePick } from './ui/bits.jsx';
 
-const Coach = lazy(() => import('./coach/Coach.jsx')), CoachSetup = lazy(() => import('./coach/Coach.jsx').then((m) => ({ default: m.CoachSetup })));
+// "Coach a real board" is parked. Set COACH to true to bring it back; see the README for the privacy text it needs.
+const COACH = false;
+const Coach = COACH && lazy(() => import('./coach/Coach.jsx')), CoachSetup = COACH && lazy(() => import('./coach/Coach.jsx').then((m) => ({ default: m.CoachSetup })));
 const LEVEL = [[0, 'Cadet'], [1, 'Captain'], [2, 'Admiral']];
 const demo = () => newGame(['Vega', 'Orion', 'Lyra', 'Atlas'].map((name, color) => ({ name, color, bot: true, level: 2 })), (Math.random() * 2 ** 31) | 0);
 
@@ -58,7 +60,7 @@ export default function App() {
   // Counted once, when a room we were waiting in begins.
   const was = useRef(null), now = R.room?.status; useEffect(() => { if (was.current === 'lobby' && now === 'playing') track('game_start', { mode: 'friends', people: R.room.members.length, opponents: R.view ? R.view.players.length - 1 : undefined }); was.current = roomId ? now ?? was.current : null; }, [roomId, now]);
 
-  if (coach) return <><div className="space" ref={host} aria-hidden="true" /><Suspense fallback={null}><Coach setup={coach} onLeave={() => setCoach(null)} /></Suspense></>;
+  if (COACH && coach) return <><div className="space" ref={host} aria-hidden="true" /><Suspense fallback={null}><Coach setup={coach} onLeave={() => setCoach(null)} /></Suspense></>;
   return <><div className="space" ref={host} aria-hidden="true" />
     {!board && !fail && <div className="center"><Mark s={64} /><div className="load"><i style={{ transform: `scaleX(${pct})` }} /></div></div>}
     {!board && fail && <main className="home"><div className="hero"><Title /><p>A 3D strategy board game in space. Settle worlds, trade what you find, and be first to 10 points, against AI or with friends.</p><p className="alert" role="alert">{fail}</p><nav className="hero__links"><a className="link" href="how-to-play/">How to play</a><a className="link" href="privacy.html">Privacy</a></nav></div></main>}
@@ -69,9 +71,9 @@ export default function App() {
       <div className="hero"><Title /><p>Settle a star system. Build arcs between worlds, trade what you find, and be first to 10 points.</p>
         {back && <button className="resume glass" onClick={() => setRoomId(back.id)}><span><b>Return to room {back.code}</b><small>{back.status === 'playing' ? <Left ms={back.back} at={back.at} done={() => setBack(null)} /> : 'Your room is waiting'}</small></span><span className="btn btn--sm">Rejoin</span></button>}
         {again && !back && <button className="resume glass" onClick={() => setSolo(again)}><span><b>Continue your game</b><small>Turn {again.state.turnNo || 1} against AI</small></span><span className="btn btn--sm">Continue</span></button>}
-        <div className="hero__acts"><button className="btn btn--big" onClick={() => setSheet('solo')}>Play against AI</button><button className="btn btn--big btn--glass" disabled={busy} onClick={create}>Create a room</button><button className="btn btn--big btn--glass" onClick={() => setSheet(user ? 'join' : 'signin')}>Join with a code</button><button className="btn btn--big btn--glass" onClick={() => setSheet('coach')}><Icon n="camera" />Coach a real board</button></div>
+        <div className="hero__acts"><button className="btn btn--big" onClick={() => setSheet('solo')}>Play against AI</button><button className="btn btn--big btn--glass" disabled={busy} onClick={create}>Create a room</button><button className="btn btn--big btn--glass" onClick={() => setSheet(user ? 'join' : 'signin')}>Join with a code</button>{COACH && <button className="btn btn--big btn--glass" onClick={() => setSheet('coach')}><Icon n="camera" />Coach a real board</button>}</div>
         {msg && <p className="alert" role="alert">{msg}</p>}<nav className="hero__links"><a className="link" href="how-to-play/" onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); setSheet('rules'); }}>How to play</a><button className="link" onClick={() => setSheet(user ? 'history' : 'signin')}>History</button><button className="link" onClick={() => setSheet('theme')}>Theme</button><a className="link" href="privacy.html">Privacy</a></nav></div>
-      {sheet === 'coach' && <Suspense fallback={null}><CoachSetup onClose={() => setSheet(null)} onStart={(o) => { setSheet(null); setCoach(o); track('coach_start'); }} /></Suspense>}
+      {COACH && sheet === 'coach' && <Suspense fallback={null}><CoachSetup onClose={() => setSheet(null)} onStart={(o) => { setSheet(null); setCoach(o); track('coach_start'); }} /></Suspense>}
       {sheet === 'solo' && <SoloSetup user={user} onStart={startSolo} onClose={() => setSheet(null)} />}
       {sheet === 'join' && (user ? <Join onJoin={join} busy={busy} msg={msg} onClose={() => { setSheet(null); setMsg(''); }} /> : <SignIn invited={invite.get()} busy={busy} msg={msg} onGo={() => run(signIn)} onClose={() => { setSheet(null); setMsg(''); }} />)}
       {sheet === 'signin' && <SignIn busy={busy} msg={msg} onGo={() => run(signIn)} onClose={() => { setSheet(null); setMsg(''); }} />}{sheet === 'theme' && <Sheet title="Theme" onClose={() => setSheet(null)}><ThemePick bare /></Sheet>}{sheet === 'history' && <History onClose={() => setSheet(null)} />}{sheet === 'rules' && <Rules onClose={() => setSheet(null)} />}

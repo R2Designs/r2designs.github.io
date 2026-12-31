@@ -36,7 +36,7 @@ That shortcut and its local room server do not exist in the built site.
 1. In Google Cloud Console, create an OAuth client of type "Web application".
 2. Add this authorised redirect URI: `https://eilnzjezhpdvaukmgquw.supabase.co/auth/v1/callback`
 3. In Supabase, open Authentication > Sign In / Providers > Google, turn it on, and paste the client ID and secret.
-4. In Authentication > URL Configuration, add the site address (for example `https://r2designs.github.io/arc/`) to the redirect URLs.
+4. In Authentication > URL Configuration, add every site address (`https://cokoo.in/arc/` and `https://r2designs.github.io/arc/`) to the redirect URLs, and set the Site URL to `https://cokoo.in/arc/`.
 
 The project address and public key live in `src/config.js`.
 
@@ -59,7 +59,18 @@ Names are typed in the solo setup or the room lobby, tidied by `cleanName` in `e
 `src/ui/Cards.jsx` holds the special cards (art in `public/art/special/`, or a theme's own `special/` folder) and the reveal every player sees when a discovery is played or a bonus card changes hands. The `win-*` pictures there are the win screen's scenes. `useStage` in `Game.jsx` holds later moves back until the reveal ends, and `pause` in `play.js` makes automatic moves wait for it.
 The game log carries what a Supply drop took (`res`) and who paid an Embargo (`by`). An older `arc` function leaves those out and the reveal falls back to a general sentence, so publish the function before the site.
 
-## Coach a real board
+## Coach a real board (parked)
+
+Hidden since 31 December 2026. The code and its tests are kept, but nothing links to it and it is left out of the build. To bring it back, set `COACH` to `true` in `src/App.jsx` and put the first text below back in `public/privacy.html` and the second in `how-to-play/index.html`, after "With friends":
+
+```html
+<h2>Coaching a real board</h2>
+<p>This uses your camera, and only after you allow it. The pictures are read on your own device. They are never sent, saved or recorded, and the camera turns off when you leave the screen.</p>
+```
+
+```html
+<h3>At a real table</h3><p>Playing a hex trading game at home? Choose "Coach a real board", point your camera at it, and Arc suggests what to do. The pictures stay on your device.</p>
+```
 
 "Coach a real board" on the first screen opens the camera, reads a standard 19-tile Catan board and keeps telling you what to do. Everything runs on the device: no picture is uploaded and there is no AI key or cost.
 
