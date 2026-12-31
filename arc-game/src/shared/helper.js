@@ -109,6 +109,21 @@ export function advise(S) {
   }
   return out;
 }
+
+// The usual advice, with the Super AI's move put first and explained.
+export function dress(S, base, act) {
+  const me = S.me, same = (a) => JSON.stringify(a) === JSON.stringify(act); if (!act || !base.act || same(base.act)) return base;
+  const rest = [{ title: base.title, why: base.why, act: base.act, mark: base.mark }, ...base.others].filter((o) => !same(o.act)).slice(0, 2), known = base.others.find((o) => same(o.act));
+  const won = 'It won more often when every option was played out.', at = [act.at];
+  const [title, why, mark = null] = known ? [known.title, known.why, known.mark ?? (act.t === 'settle' ? { vert: at } : null)] : {
+    settle: () => [S.phase === 'setup' ? 'Settle the marked corner' : 'Build an outpost', `${spotText(S, act.at)}. ${won}`, { vert: at }], city: () => ['Upgrade to a citadel', `${spotText(S, act.at)}. ${won}`, { vert: at }],
+    road: () => [S.phase === 'setup' ? 'Point your arc this way' : 'Build an arc', won, { edge: at }], dev: () => ['Buy a discovery', won], roll: () => ['Roll the dice', won], end: () => ['End your turn', 'Holding your cards won more often than building now.'],
+    bank: () => [`Trade ${rates(S, me)[act.give]} ${RNAME[act.give].toLowerCase()} for ${RNAME[act.get].toLowerCase()}`, won], play: () => ['Play ' + DNAME[act.card], won], reply: () => [act.yes ? 'Accept this trade' : 'Decline this trade', won],
+    robber: () => { const h = S.hexes[act.hex]; return [`Send the ${WORD.thief} to ${RNAME[h.t]?.toLowerCase() ?? WORD.barren}${h.n ? ' ' + h.n : ''}`, act.from == null ? won : `It slows ${S.players[act.from].name} and takes one of their ${cards(S.players[act.from])} cards.`, { hex: [act.hex] }]; },
+    offer: () => { const w = S.players.filter((p, i) => i !== me && p.res && has(p, act.get) && dealValue(S, i, act.give, act.get) > 0.06); return [`Offer ${list(act.give)} for ${list(act.get)}`, w.length ? `${w.map((p) => p.name).join(' and ')} should accept.` : won]; },
+  }[act.t]?.() ?? [base.title, base.why];
+  return { ...base, title, why, act, mark, others: rest };
+}
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 
 export function gainChance(S, s) {
@@ -137,15 +152,15 @@ export function stats(S) {
 }
 
 // ---------- win odds: fill hidden cards at random, then play the game out ----------
-function guess(view) {
+export function guess(view) {
   const S = structuredClone(view), me = S.me; S.log = null; S.seed = (Math.random() * 2 ** 32) | 0;
   const mix = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const known = S.players[me], res = [], dev = [];
-  for (let r = 0; r < 5; r++) for (let i = 19 - S.bank[r] - known.res[r]; i > 0; i--) res.push(r);
-  DEV_COUNT.forEach((n, t) => { for (let i = n - sum(S.players.map((o) => o.used[t])) - known.dev[t] - known.fresh[t]; i > 0; i--) dev.push(t); });
+  const known = S.players.filter((p) => p.res), res = [], dev = []; // our own seat, or everyone when the Super AI is on
+  for (let r = 0; r < 5; r++) for (let i = 19 - S.bank[r] - sum(known.map((p) => p.res[r])); i > 0; i--) res.push(r);
+  DEV_COUNT.forEach((n, t) => { for (let i = n - sum(S.players.map((o) => o.used[t])) - sum(known.map((p) => p.dev[t] + p.fresh[t])); i > 0; i--) dev.push(t); });
   mix(res); mix(dev);
   S.players.forEach((p, i) => {
-    p.level = 2; if (i === me) return;
+    p.level = 2; if (p.res) return;
     p.res = [0, 0, 0, 0, 0]; for (let k = p.n; k-- > 0;) p.res[res.pop()]++;
     p.dev = [0, 0, 0, 0, 0]; p.fresh = [0, 0, 0, 0, 0]; for (let k = p.devN; k-- > 0;) p.dev[dev.pop()]++;
   });

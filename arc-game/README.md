@@ -74,3 +74,7 @@ The game log carries what a Supply drop took (`res`) and who paid an Embargo (`b
 - The main address is `https://cokoo.in/arc/`. The copy at `https://r2designs.github.io/arc/` points search engines there (canonical links).
 - `public/ga.js` holds the Google Analytics ID and sends visits. It only runs on those two addresses. Game events go through `src/track.js`: `game_start`, `game_end`, `room_create`, `room_join`, `invite_share`, `rematch`, `theme_pick`, `coach_start`, `login`. Never send names, emails or room codes.
 - `how-to-play/index.html` is the public guide. Keep it in step with the rules in `src/shared/engine.js`, and update `public/sitemap.xml` when pages are added.
+
+## Super AI
+
+Ten taps on the AI helper's title switch it on for the owner's Google account (`src/shared/owner.js`). It plays every option out many times (`src/shared/super.js`) and sees rivals' hands. It works only against AI: solo games, and rooms where no other person has a seat. The room server enforces that (`mayPeek` in `src/shared/rooms.js`), so `owner.js` must be deployed with the `arc` function.

@@ -2,6 +2,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
 import { track } from './track.js';
+import { isOwner } from './shared/owner.js';
 
 const params = new URLSearchParams(location.search); let back = params.has('code'); // just returned from Google
 export const devName = import.meta.env.DEV ? params.get('dev') : null;
@@ -16,6 +17,11 @@ const person = (u) => u && { id: u.id, name: u.user_metadata?.full_name || u.use
 export function watchUser(cb) {
   if (devName) { cb({ id: 'dev-' + devName, name: devName, avatar: null }); return () => {}; }
   const { data } = sb.auth.onAuthStateChange((_e, s) => { if (back && s) { back = false; track('login', { method: 'Google' }); } cb(person(s?.user) ?? null); }); return () => data.subscription.unsubscribe();
+}
+// Whether the signed-in account is the owner's. In rooms the server checks this again for itself.
+export async function amOwner() {
+  if (devName) return devName === 'Owner';
+  const { data } = await sb.auth.getSession(); return !!data.session && isOwner(data.session.user.email);
 }
 export async function signIn() {
   const s = await fetch(SUPABASE_URL + '/auth/v1/settings', { headers: { apikey: SUPABASE_KEY } }).then((r) => r.json()).catch(() => null);

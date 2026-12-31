@@ -347,3 +347,10 @@ export function viewFor(state, me) {
   S.log.forEach((l) => { if (l.k === 'steal' && l.p !== me && l.o !== me) delete l.r; });
   return S;
 }
+
+// The seat's normal view, plus what everyone holds. Dice and the order of the deck stay unknown.
+export function peekFor(state, me) {
+  const V = viewFor(state, me);
+  V.players.forEach((p, i) => { const o = state.players[i]; p.res = [...o.res]; p.dev = [...o.dev]; p.fresh = [...o.fresh]; });
+  return V;
+}

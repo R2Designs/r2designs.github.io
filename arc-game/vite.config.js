@@ -14,7 +14,7 @@ const localRooms = () => ({
       let raw = ''; req.on('data', (c) => (raw += c)); req.on('end', async () => {
         res.setHeader('content-type', 'application/json');
         const name = decodeURIComponent(req.headers['x-dev-user'] ?? '');
-        try { if (!name) throw Object.assign(new Error('Sign in first'), { code: 'auth' }); res.end(JSON.stringify(await handle(store, { id: 'dev-' + name, name, avatar: null }, JSON.parse(raw)))); } catch (e) { res.statusCode = 400; res.end(JSON.stringify({ error: e.message, code: e.code ?? 'error' })); }
+        try { if (!name) throw Object.assign(new Error('Sign in first'), { code: 'auth' }); res.end(JSON.stringify(await handle(store, { id: 'dev-' + name, name, avatar: null, owner: name === 'Owner' }, JSON.parse(raw)))); } catch (e) { res.statusCode = 400; res.end(JSON.stringify({ error: e.message, code: e.code ?? 'error' })); }
       });
     });
   },

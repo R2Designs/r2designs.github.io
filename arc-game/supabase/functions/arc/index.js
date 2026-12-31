@@ -1,6 +1,7 @@
 // Arc room server: checks who is calling, then runs the shared room logic on Postgres.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { handle } from './rooms.js';
+import { isOwner } from './owner.js';
 
 const URL_ = Deno.env.get('SUPABASE_URL'), KEY = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS')).default;
 const db = createClient(URL_, KEY, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -61,7 +62,8 @@ Deno.serve(async (req) => {
     const { data } = await db.auth.getUser(token);
     if (!data?.user) return reply({ error: 'Sign in to play with friends', code: 'auth' }, 401);
     const u = data.user, meta = u.user_metadata ?? {}, pic = meta.avatar_url;
-    const user = { id: u.id, name: String(meta.full_name || meta.name || 'Player').slice(0, 24), avatar: typeof pic === 'string' && pic.startsWith('https://') ? pic.slice(0, 400) : null };
+    const user = { id: u.id, name: String(meta.full_name || meta.name || 'Player').slice(0, 24), avatar: typeof pic === 'string' && pic.startsWith('https://') ? pic.slice(0, 400) : null,
+      owner: u.app_metadata?.provider === 'google' && (await isOwner(u.email)) };
     return reply(await handle(store, user, await req.json()));
   } catch (e) {
     if (e.code && ['refused', 'stale', 'closed'].includes(e.code)) return reply({ error: e.message, code: e.code });

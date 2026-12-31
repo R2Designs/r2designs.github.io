@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { COST, LIMIT, GOAL, actors, cards, has, pieces, pips, points, rates, roads, sites, sum, towns, victims, RES } from '../shared/engine.js';
-import { advise, stats, DNAME, DTEXT, RNAME, WORD, list } from '../shared/helper.js';
+import { advise, dress, stats, DNAME, DTEXT, RNAME, WORD, list } from '../shared/helper.js';
 import { COLORS, PIECE, PNAME } from '../three/models.js';
 import { T, artUrl } from '../theme.js';
 import { VIEWS } from '../three/board.js';
@@ -70,7 +70,7 @@ function tell(l, S) {
   }
 }
 
-export default function Game({ live, act, board, room, lost, says, onSay, onLeave, onAgain, onRematch, solo }) {
+export default function Game({ live, act, board, room, lost, says, onSay, onLeave, onAgain, onRematch, solo, sup, onSuper }) {
   const [S, events, show, skip] = useStage(live, board), log = useLog(S), wide = useMedia('(min-width: 960px)'), short = useMedia('(max-width: 959px) and (max-height: 480px)'), [mode, setMode] = useState(null), [sheet, setSheet] = useState(null), [pend, setPend] = useState(null), [vic, setVic] = useState(null);
   const [help, setHelp] = useState(() => localStorage.arcHelp !== 'off'), [open, setOpen] = useState(false), [toasts, setToasts] = useState([]), [view, setCam] = useState('orbit'), [views, setViews] = useState(false), [hand, setHand] = useState(false), [lit, setLit] = useState(null), [over, setOver] = useState(null), [busy, setBusy] = useState(false), [odds, setOdds] = useState(null);
   const was = useRef(null); useEffect(() => { if (S && was.current && was.current !== 'over' && S.phase === 'over') track('game_end', { mode: solo ? 'ai' : 'friends', result: S.winner === S.me ? 'won' : 'lost', turns: S.turnNo }); was.current = S?.phase ?? null; }, [S?.phase]);
@@ -83,7 +83,13 @@ export default function Game({ live, act, board, room, lost, says, onSay, onLeav
 
   const stale = !!S && !!live && live.v > S.v; // results still landing on the board
   const mine = !!S && !stale && actors(S).includes(S.me), turn = !!S && S.turn === S.me, me = S?.players[S.me];
-  const canHelp = !(room?.forfeited), advice = useMemo(() => (S && help && canHelp ? advise(S) : null), [S, help, canHelp, T.id]);
+  const canHelp = !(room?.forfeited), usual = useMemo(() => (S && help && canHelp ? advise(S) : null), [S, help, canHelp, T.id]);
+  // Super AI thinks in its own worker. Until it answers there is no suggestion, so the helper never changes its mind on screen.
+  const deep = !!usual && !!sup && mine && S.phase !== 'over' && !(S.offer && turn), brain = useRef(null), [pick, setPick] = useState(null);
+  useEffect(() => { if (!sup || !help || !canHelp) return; const w = (brain.current = new Worker(new URL('../super.worker.js', import.meta.url), { type: 'module' })); w.onmessage = (e) => setPick(e.data); w.onerror = () => setPick({ v: 'failed' }); return () => { w.terminate(); brain.current = null; setPick(null); }; }, [sup, help, canHelp]);
+  useEffect(() => { if (deep) brain.current?.postMessage({ S: { ...S, log: [] }, me: S.me, ms: S.phase === 'setup' ? 3000 : S.offer ? 900 : 1500 }); }, [deep, S]);
+  const ready = pick && (pick.v === 'failed' || pick.v === S?.v), advice = useMemo(() => (!deep ? usual : ready ? dress(S, usual, pick.act) : { ...usual, title: 'Thinking', why: 'Playing out every option.', act: null, mark: null, others: [] }), [deep, usual, ready, pick, S]);
+  const flip = async () => { const v = await onSuper?.(); if (v != null) toast(!v ? 'Super AI is off' : room && room.members.length > 1 ? 'Super AI is on. It stays off in this room, because other people are playing.' : 'Super AI is on'); };
 
   useEffect(() => { const t = setTimeout(preload, 2500); return () => clearTimeout(t); }, [T.id]);
   const cine = view === 'cinema', inset = useMemo(() => (cine ? { l: 0, r: 0, t: 0, b: 0 } : wide ? { l: 232, r: help && canHelp ? 336 : 0, t: 68, b: 92 } : short ? { l: 0, r: 0, t: 56, b: 80 } : { l: 0, r: 0, t: 140, b: 184 }), [cine, wide, short, help, canHelp]);
@@ -171,7 +177,7 @@ export default function Game({ live, act, board, room, lost, says, onSay, onLeav
     </footer>}
     {cine && <button className="btn cineout glass" onClick={() => cam('orbit')}>Show controls</button>}
 
-    {showHelp && <Helper S={S} a={advice} odds={odds} mine={mine} busy={busy} onDo={doHint} onClose={() => (wide ? toggleHelp() : setOpen(false))} onOff={wide ? null : () => { setHelp(false); setOpen(false); localStorage.arcHelp = 'off'; setOdds(null); }} />}
+    {showHelp && <Helper sup={sup} onFlip={flip} S={S} a={advice} odds={odds} mine={mine} busy={busy} onDo={doHint} onClose={() => (wide ? toggleHelp() : setOpen(false))} onOff={wide ? null : () => { setHelp(false); setOpen(false); localStorage.arcHelp = 'off'; setOdds(null); }} />}
     {show && <div className="stage" style={{ paddingLeft: inset.l, paddingRight: inset.r, paddingTop: short ? 8 : inset.t, paddingBottom: short ? 8 : inset.b }}><Reveal key={show.v.id} v={show.v} S={show.S} room={room} leaving={show.leaving} onSkip={skip} to={() => (show.v.c === 0 ? board.hexPoint(show.S.robber) : panel(show.v.p))} /></div>}
     {vic && <Sheet title="Take a card from" onClose={() => setVic(null)}><div className="rows">{vic.v.map((i) => <button key={i} className="row" onClick={() => go({ t: 'robber', hex: vic.hex, from: i })}><Avatar p={S.players[i]} /><b>{S.players[i].name}</b><span className="muted">{cards(S.players[i])} cards, {points(S, i, false)} points</span></button>)}</div></Sheet>}
     {S.phase === 'discard' && S.discard[S.me] && <Discard key={S.turnNo} n={S.discard[S.me]} me={me} go={go} busy={busy} tip={advice?.act?.t === 'discard' ? advice.act.res : null} />}
@@ -194,16 +200,18 @@ function say(S, mine, turn, mode, room) {
   if (S.free) return `Place ${S.free} free ${S.free > 1 ? 'arcs' : 'arc'}`; if (S.phase === 'roll') return 'Your turn. Roll the dice'; if (mode) return `Choose where to build your ${mode === 'road' ? 'arc' : mode === 'city' ? 'citadel' : 'outpost'}`; return 'Build, trade or end your turn';
 }
 
-function Helper({ S, a, odds, mine, busy, onDo, onClose, onOff }) {
+function Helper({ sup, onFlip, S, a, odds, mine, busy, onDo, onClose, onOff }) {
   const st = useMemo(() => stats(S), [S]), max = Math.max(1, ...S.rolls.slice(2)), exp = (i) => (pips(i) / 36) * st.count;
+  const taps = useRef([]), tap = () => { const t = Date.now(); taps.current = [...taps.current.filter((x) => t - x < 5000), t]; if (taps.current.length >= 10) { taps.current = []; onFlip(); } };
   return <aside className="helper glass" aria-label="AI helper">
-    <header className="sheet__head"><h2><Icon n="spark" />AI helper</h2><button className="ib" onClick={onClose} aria-label="Close helper"><Icon n="close" /></button></header>
+    <header className="sheet__head"><h2 onClick={tap}><Icon n="spark" />{sup ? 'Super AI' : 'AI helper'}</h2><button className="ib" onClick={onClose} aria-label="Close helper"><Icon n="close" /></button></header>
     <div className="helper__body">
       {a?.title && <section className="best"><small>{mine ? 'Best move' : 'While you wait'}</small><h3>{a.title}</h3>{a.why && <p>{a.why}</p>}{mine && a.act && <button className="btn btn--wide" disabled={busy} onClick={() => onDo(a.act)}>{a.act.t === 'offer' ? 'Set up this trade' : 'Do this for me'}</button>}
         {mine && a.others.length > 0 && <div className="rows rows--tight">{a.others.map((o, i) => <button key={i} className="row row--alt" disabled={busy} onClick={() => onDo(o.act)}><span><b>{o.title}</b><small>{o.why}</small></span></button>)}</div>}</section>}
       {a?.alerts.map((t) => <p key={t} className="alert">{t}</p>)}
       {a?.reserve && <section><h4>Save for {a.reserve.goal}</h4><div className="save">{a.reserve.hold.map((h, r) => (h + a.reserve.miss[r] > 0 ? Array.from({ length: h + a.reserve.miss[r] }, (_, i) => <span key={r + '-' + i} className={i < h ? '' : 'need'}><ResIcon r={r} s={32} /></span>) : null))}</div><p className="muted">{sum(a.reserve.miss) ? `Need ${list(a.reserve.miss)}. Likely ${a.reserve.when}.` : 'You have everything you need.'}{sum(a.reserve.spare) > 0 && ` Free to trade: ${list(a.reserve.spare)}.`}</p></section>}
-      {S.phase !== 'over' && <section><h4>Chance to win</h4><div className="odds">{S.players.map((p, i) => { const o = odds?.odds[i] ?? null; return <div key={i} className="odds__r" style={{ '--c': COLORS[p.color] }}><span>{i === S.me ? 'You' : p.name}</span><i><b style={{ transform: `scaleX(${o ?? 0})` }} /></i><strong>{o == null ? '' : Math.round(o * 100) + '%'}</strong></div>; })}</div><p className="muted small">{odds ? `From ${odds.n} simulated games, guessing hidden cards.` : 'Simulating games.'}</p></section>}
+      {sup && S.phase !== 'over' && <section><h4>Rivals' cards</h4>{S.players.map((p, i) => i !== S.me && p.res && <div key={i} className="spy" style={{ '--c': COLORS[p.color] }}><b>{p.name}</b><Bundle a={p.res} s={24} />{p.dev.some((n, k) => n + p.fresh[k]) && <small>{p.dev.map((n, k) => n + p.fresh[k] > 0 && DNAME[k] + (n + p.fresh[k] > 1 ? ' x' + (n + p.fresh[k]) : '')).filter(Boolean).join(', ')}</small>}</div>)}</section>}
+      {S.phase !== 'over' && <section><h4>Chance to win</h4><div className="odds">{S.players.map((p, i) => { const o = odds?.odds[i] ?? null; return <div key={i} className="odds__r" style={{ '--c': COLORS[p.color] }}><span>{i === S.me ? 'You' : p.name}</span><i><b style={{ transform: `scaleX(${o ?? 0})` }} /></i><strong>{o == null ? '' : Math.round(o * 100) + '%'}</strong></div>; })}</div><p className="muted small">{odds ? `From ${odds.n} simulated games, ${sup ? 'using the real cards' : 'guessing hidden cards'}.` : 'Simulating games.'}</p></section>}
       {S.phase !== 'setup' && <section><h4>Before your next turn</h4><div className="chance">{st.mine.map((c, r) => <div key={r}><ResIcon r={r} s={32} /><b>{c}%</b></div>)}</div><p className="muted small">Chance of collecting each resource. You earn about {st.income[S.me].toFixed(1)} cards a round.</p></section>}
       {st.count > 0 && <section><h4>Dice so far</h4><div className="dice" role="img" aria-label={'Rolls: ' + S.rolls.map((n, i) => (i > 1 ? `${i}: ${n}` : '')).filter(Boolean).join(', ')}>{S.rolls.slice(2).map((n, k) => <div key={k} className={k === 5 ? 'seven' : ''}><i><b style={{ height: `${(n / Math.max(max, exp(7))) * 100}%` }} /><u style={{ bottom: `${(exp(k + 2) / Math.max(max, exp(7))) * 100}%` }} /></i><span>{k + 2}</span></div>)}</div><p className="muted small">Bars are actual rolls. Lines are the average you would expect.</p></section>}
       {S.phase !== 'setup' && S.deckN > 0 && <section><h4>Next discovery</h4><div className="deck">{st.dev.map((d, i) => d.n > 0 && <span key={i}>{DNAME[i]} <b>{Math.round(d.p)}%</b></span>)}</div></section>}
@@ -228,7 +236,7 @@ function Outgoing({ S, go, busy }) {
   return <Sheet title="Your offer"><Swap a={S.offer.give} b={S.offer.get} la="You give" lb="You get" /><div className="rows">{S.players.map((p, i) => i !== S.me && <div key={i} className="row"><Avatar p={p} /><b>{p.name}</b>{S.offer.reply[i] == null ? <span className="muted">Thinking</span> : S.offer.reply[i] ? <button className="btn btn--sm" disabled={busy} onClick={() => go({ t: 'deal', with: i })}>Trade</button> : <span className="muted">Said no</span>}</div>)}</div><footer className="sheet__foot"><button className="btn btn--ghost" disabled={busy} onClick={() => go({ t: 'cancel' })}>Withdraw offer</button></footer></Sheet>;
 }
 function Incoming({ S, go, busy, tip }) {
-  const [left, set] = useState(30), can = has(S.players[S.me], S.offer.get), g = useRef(go); g.current = go;
+  const [left, set] = useState(7), can = has(S.players[S.me], S.offer.get), g = useRef(go); g.current = go;
   useEffect(() => { const t = setInterval(() => set((n) => n - 1), 1000); return () => clearInterval(t); }, []); useEffect(() => { if (left === 0) g.current({ t: 'reply', yes: false }); }, [left]);
   return <Sheet title={`${S.players[S.turn].name} offers a trade`}><Swap a={S.offer.get} b={S.offer.give} la="You give" lb="You get" />{tip?.act?.t === 'reply' && <p className="tipline"><Icon n="spark" s={18} /><span><b>{tip.title}.</b> {tip.why}</span></p>}{!can && <p className="muted">You do not have these cards.</p>}<footer className="sheet__foot"><button className="btn btn--ghost" disabled={busy} onClick={() => go({ t: 'reply', yes: false })}>Decline ({Math.max(0, left)})</button><button className="btn" disabled={!can || busy} onClick={() => go({ t: 'reply', yes: true })}>Accept</button></footer></Sheet>;
 }

@@ -3,7 +3,7 @@ import { Board } from './three/board.js';
 import { PIECE, PNAME } from './three/models.js';
 import { cleanName, newGame, viewFor } from './shared/engine.js';
 import { BOTS, myName, newSolo, saved, stepBot, useRoom, useSolo } from './play.js';
-import { call, invite, inviteLink, signIn, signOut, watchUser } from './net.js';
+import { amOwner, call, invite, inviteLink, signIn, signOut, watchUser } from './net.js';
 import { play } from './sound.js';
 import { useTheme } from './theme.js';
 import { track } from './track.js';
@@ -17,7 +17,7 @@ const demo = () => newGame(['Vega', 'Orion', 'Lyra', 'Atlas'].map((name, color) 
 
 export default function App() {
   const host = useRef(null), [board, setBoard] = useState(null), [pct, setPct] = useState(0), [fail, setFail] = useState(''), [user, setUser] = useState(undefined);
-  const [solo, setSolo] = useState(null), [roomId, setRoomId] = useState(null), [sheet, setSheet] = useState(null), [msg, setMsg] = useState(''), [back, setBack] = useState(null), [busy, setBusy] = useState(false), [coach, setCoach] = useState(null);
+  const [solo, setSolo] = useState(null), [roomId, setRoomId] = useState(null), [sheet, setSheet] = useState(null), [msg, setMsg] = useState(''), [back, setBack] = useState(null), [busy, setBusy] = useState(false), [coach, setCoach] = useState(null), [sup, setSup] = useState(false);
 
   useEffect(() => {
     let b, dead = false;
@@ -27,10 +27,13 @@ export default function App() {
     return () => { dead = true; b.dispose(); };
   }, []);
   useEffect(() => watchUser(setUser), []);
+  // Super AI belongs to the owner's account: checked when it is switched on and again at every sign-in.
+  useEffect(() => { let on = true; if (!user || localStorage.arcSuper !== 'on') setSup(false); else amOwner().then((ok) => on && setSup(ok)).catch(() => {}); return () => { on = false; }; }, [user]);
+  const flipSuper = useCallback(async () => { if (!(await amOwner().catch(() => false))) return null; const v = localStorage.arcSuper !== 'on'; if (v) localStorage.arcSuper = 'on'; else delete localStorage.arcSuper; setSup(v); return v; }, []);
   const theme = useTheme(); useEffect(() => { document.documentElement.style.setProperty('--deep', theme.deep); document.documentElement.dataset.theme = theme.id; board?.setTheme().catch(() => setMsg('Could not load that theme. Check your connection.')); }, [board, theme]);
 
   const closed = useCallback((m) => { setRoomId(null); setMsg(m); }, []);
-  const S = useSolo(solo), R = useRoom(roomId, closed), playing = (roomId && R.room && R.room.status !== 'lobby' && R.view) || solo, home = !playing;
+  const S = useSolo(solo, sup), R = useRoom(roomId, closed, sup), playing = (roomId && R.room && R.room.status !== 'lobby' && R.view) || solo, home = !playing;
 
   // AI players keep a game going behind the menus
   useEffect(() => {
@@ -59,7 +62,7 @@ export default function App() {
   return <><div className="space" ref={host} aria-hidden="true" />
     {!board && !fail && <div className="center"><Mark s={64} /><div className="load"><i style={{ transform: `scaleX(${pct})` }} /></div></div>}
     {!board && fail && <main className="home"><div className="hero"><Title /><p>A 3D strategy board game in space. Settle worlds, trade what you find, and be first to 10 points, against AI or with friends.</p><p className="alert" role="alert">{fail}</p><nav className="hero__links"><a className="link" href="how-to-play/">How to play</a><a className="link" href="privacy.html">Privacy</a></nav></div></main>}
-    {board && playing && (roomId ? <Game key={roomId} live={R.view} act={R.act} room={R.room} lost={R.lost} says={R.says} onSay={R.react} board={board} onLeave={leave} onRematch={async () => { enter(await call({ op: 'rematch', room: roomId })); track('rematch'); }} /> : <Game key={solo.state.seed0 ?? 'solo'} live={S.view} act={S.act} board={board} solo onLeave={leave} onAgain={() => { setSolo(null); setTimeout(() => startSolo(JSON.parse(localStorage.arcOpts)), 0); }} />)}
+    {board && playing && (roomId ? <Game key={roomId} sup={sup && !!R.room.peek} onSuper={flipSuper} live={R.view} act={R.act} room={R.room} lost={R.lost} says={R.says} onSay={R.react} board={board} onLeave={leave} onRematch={async () => { enter(await call({ op: 'rematch', room: roomId })); track('rematch'); }} /> : <Game key={solo.state.seed0 ?? 'solo'} sup={sup} onSuper={flipSuper} live={S.view} act={S.act} board={board} solo onLeave={leave} onAgain={() => { setSolo(null); setTimeout(() => startSolo(JSON.parse(localStorage.arcOpts)), 0); }} />)}
     {board && home && roomId && <Lobby R={R} user={user} onLeave={leave} />}
     {board && home && !roomId && <main className="home">
       <header className="home__top">{user ? <div className="me glass"><Avatar p={{ name: user.name }} src={user.avatar} s={32} /><b>{user.name}</b><button className="ib" onClick={() => signOut()} aria-label="Sign out"><Icon n="out" /></button></div> : user === null && <button className="btn btn--glass" disabled={busy} onClick={() => run(signIn)}><Google />Sign in with Google</button>}</header>

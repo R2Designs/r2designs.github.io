@@ -1,6 +1,6 @@
 // Room server logic. Storage is passed in, so the same code runs in the Supabase
 // function and in the local dev server. All timing is judged by the server clock.
-import { newGame, apply, actors, points, viewFor, cleanName } from './engine.js';
+import { newGame, apply, actors, points, viewFor, peekFor, cleanName } from './engine.js';
 import { botAction, fallback } from './bot.js';
 
 export const AWAY_MS = 25_000, RETURN_MS = 5 * 60_000, IDLE_MS = 120_000, BOT_MS = 900;
@@ -20,13 +20,16 @@ function named(want, user, others) {
 export const awayMs = (m, now) => (m.left_at ? now - m.left_at : Math.max(0, now - m.last_seen - AWAY_MS));
 const isAway = (m, now) => m.forfeited || !!m.left_at || now - m.last_seen > AWAY_MS;
 
-function describe(room, members, me, now, v) {
+// Super AI sees every hand. Only the owner may ask, and only in a room no other person has a seat in, even one who left.
+const mayPeek = (user, body, members) => user.owner === true && body?.peek === true && members.length === 1 && members[0].user_id === user.id;
+
+function describe(room, members, me, now, v, peek = false) {
   const mine = members.find((m) => m.user_id === me);
   return {
     now,
-    room: { id: room.id, code: room.code, status: room.status, config: room.config, host: room.host === me, version: room.version, idleAt: room.updated_at + IDLE_MS, seat: mine?.seat ?? -1, forfeited: !!mine?.forfeited,
+    room: { id: room.id, code: room.code, status: room.status, config: room.config, host: room.host === me, version: room.version, idleAt: room.updated_at + IDLE_MS, seat: mine?.seat ?? -1, forfeited: !!mine?.forfeited, ...(peek && { peek }),
       members: members.map((m) => ({ seat: m.seat, name: m.name, avatar: m.avatar, host: m.user_id === room.host, away: isAway(m, now), gone: m.forfeited || awayMs(m, now) > RETURN_MS, back: Math.max(0, RETURN_MS - awayMs(m, now)) })) },
-    game: room.state && mine && v !== room.version ? viewFor(room.state, mine.seat) : null,
+    game: room.state && mine && v !== room.version ? (peek ? peekFor : viewFor)(room.state, mine.seat) : null,
   };
 }
 
@@ -177,9 +180,9 @@ export async function handle(store, user, body, now = Date.now()) {
     if (autoStep(room, members, now)) {
       try { await save(room, { state: room.state, status: finish(room) }); } catch (e) {
         if (e.code !== 'stale') throw e;
-        const fresh = await store.room(room.id); return describe(fresh, members, user.id, now, body.v);
+        const fresh = await store.room(room.id); return describe(fresh, members, user.id, now, body.v, mayPeek(user, body, members));
       }
     }
   } else no('Unknown request');
-  return describe(room, members, user.id, now, op === 'sync' ? body.v : undefined);
+  return describe(room, members, user.id, now, op === 'sync' ? body.v : undefined, mayPeek(user, body, members));
 }
