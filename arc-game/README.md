@@ -77,4 +77,4 @@ The game log carries what a Supply drop took (`res`) and who paid an Embargo (`b
 
 ## Super AI
 
-Ten taps on the AI helper's title switch it on for the owner's Google account (`src/shared/owner.js`). It plays every option out many times (`src/shared/super.js`) and sees rivals' hands. It works only against AI: solo games, and rooms where no other person has a seat. The room server enforces that (`mayPeek` in `src/shared/rooms.js`), so `owner.js` must be deployed with the `arc` function.
+Ten quick taps on the hand button or the AI helper's title switch it on for the owner's Google account (`src/shared/owner.js`). It plays every option out many times (`src/shared/super.js`) and sees rivals' hands. It works only against AI: solo games, and rooms where no other person has a seat. The room server enforces that (`mayPeek` in `src/shared/rooms.js`), so `owner.js` must be deployed with the `arc` function.
